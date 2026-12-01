@@ -1,0 +1,21 @@
+{
+  "name": "elora-web-marketing",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@elora/shared": "workspace:*",
+    "next": "16.2.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "scripts": {
+    "dev": "next dev --port 5101",
+    "build": "next build",
+    "start": "next start --port 5101",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4"
+  }
+}
