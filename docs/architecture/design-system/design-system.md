@@ -36,22 +36,15 @@ apps/app/
     app/_components/theme-provider.tsx
     shared/ui/               # app-only primitives
 
-apps/marketing/
-  components.json            # registry CLI config (marketing workspace)
-  src/
-    app/globals.css          # imports shared tokens
-    app/_components/theme-provider.tsx
-    shared/ui/navigation-menu.tsx
 ```
 
 | Layer | Location | Scope | Details |
 | --- | --- | --- | --- |
-| Tokens | `packages/shared/styles/globals.css` | both apps | [Tokens](./tokens.md) |
-| Theme provider | `packages/shared/src/components/create-theme-provider.tsx` | both apps | [Theme](./theme.md) |
-| Shared primitives | `packages/shared/src/components/ui/` | both apps | [Primitives](./primitives.md) |
+| Tokens | `packages/shared/styles/globals.css` | app | [Tokens](./tokens.md) |
+| Theme provider | `packages/shared/src/components/create-theme-provider.tsx` | app | [Theme](./theme.md) |
+| Shared primitives | `packages/shared/src/components/ui/` | app | [Primitives](./primitives.md) |
 | App primitives | `apps/app/src/shared/ui/` | app only | [Primitives](./primitives.md) |
-| Marketing primitives | `apps/marketing/src/shared/ui/` | marketing only | [Primitives](./primitives.md) |
-| Registry config | `packages/shared/components.json`, `apps/*/components.json` | CLI only | [Registry CLI](./registry-cli.md) |
+| Registry config | `packages/shared/components.json`, `apps/app/components.json` | CLI only | [Registry CLI](./registry-cli.md) |
 
 ## Gallery
 

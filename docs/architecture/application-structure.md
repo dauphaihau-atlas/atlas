@@ -38,15 +38,12 @@ Route-specific code should be co-located under private `_` folders:
 
 ```text
 app/
-  atlas/
+  [locale]/
     page.tsx
     _components/
     _hooks/
-  places/
-    page.tsx
-    [placeId]/
+    design/
       page.tsx
-      _components/
 ```
 
 A file belongs in `app/` when it is only useful inside that route subtree.
@@ -64,11 +61,8 @@ Example:
 ```text
 domains/
   places/
-    api/
-    hooks/
-    components/
-    stores/
-    places-routes.ts
+    places-api.ts
+    places-types.ts
     index.ts
 
   journeys/

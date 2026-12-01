@@ -8,13 +8,6 @@ on:
 
 permissions:
   contents: read
-  # `bun install` resolves @dauphaihau-elora/api-spec from GitHub Packages,
-  # so every job that installs needs registry read access.
-  packages: read
-
-env:
-  NODE_AUTH_TOKEN: ${{ secrets.NPM_READ_TOKEN || secrets.GITHUB_TOKEN }}
-  REGISTRY_TOKEN_SOURCE: ${{ secrets.NPM_READ_TOKEN && 'NPM_READ_TOKEN' || 'GITHUB_TOKEN' }}
 
 jobs:
   validate:
@@ -22,9 +15,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:5100
-      NEXT_PUBLIC_API_VERSION: v1
-      NEXT_PUBLIC_MARKETING_HOST: http://localhost:5101
 
     steps:
       - name: Check out repository
@@ -32,6 +22,8 @@ jobs:
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
 
       - name: Restore Bun and Turbo caches
         uses: actions/cache@v5
@@ -46,71 +38,17 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Generate data artifacts
+        run: bun run generate:data
+
       - name: Lint
         run: bun run lint
 
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Unit and integration tests
+      - name: Unit tests
         run: bun run test
 
-      - name: Build
+      - name: Build static export
         run: bun run build
-
-  contract:
-    name: Generated API types match the published contract
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: read
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_READ_TOKEN || secrets.GITHUB_TOKEN }}
-      REGISTRY_TOKEN_SOURCE: ${{ secrets.NPM_READ_TOKEN && 'NPM_READ_TOKEN' || 'GITHUB_TOKEN' }}
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Verify registry access for @dauphaihau-elora
-        run: |
-          echo "Resolving @dauphaihau-elora/api-spec with token from ${REGISTRY_TOKEN_SOURCE}."
-          status=$(curl \
-            --silent \
-            --output /dev/null \
-            --write-out '%{http_code}' \
-            --header "Authorization: Bearer ${NODE_AUTH_TOKEN}" \
-            --header 'Accept: application/vnd.npm.install-v1+json' \
-            'https://npm.pkg.github.com/@dauphaihau-elora%2Fapi-spec')
-
-          case "$status" in
-            200)
-              echo "Registry access confirmed."
-              ;;
-            401)
-              echo "::error::GitHub Packages rejected the credentials (401). NPM_READ_TOKEN is unset or expired, and GITHUB_TOKEN cannot authenticate to ${GITHUB_REPOSITORY} packages from this job."
-              exit 1
-              ;;
-            403)
-              echo "::error::The token is valid but lacks read access (403) for @dauphaihau-elora/api-spec. Add read:packages or set NPM_READ_TOKEN with access to the dauphaihau-elora packages."
-              exit 1
-              ;;
-            404)
-              echo "::error::GitHub Packages returned 404. The package is not missing: this token cannot see @dauphaihau-elora/api-spec. Grant dauphaihau-elora/web read access to the package repository, or set NPM_READ_TOKEN with read:packages for the dauphaihau-elora account."
-              exit 1
-              ;;
-            *)
-              echo "::error::Unexpected response from the GitHub Packages registry (HTTP ${status})."
-              exit 1
-              ;;
-          esac
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Check generated API types are current
-        run: bun run generate:api-types -- --check

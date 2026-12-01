@@ -39,7 +39,7 @@ Marketing has `navigation-menu.tsx` only.
 
 Every primitive listed here is rendered at `/design` in development (`apps/app/src/app/design`), which is what the [visual regression suite](./design-system.md#gallery) screenshots. Add a section there when you add a primitive so it is covered.
 
-These live in the app because they depend on app-only state (for example `sidebar.tsx` uses `@/shared/hooks/use-mobile`) or are only needed by one app. Move a primitive into `packages/shared/src/components/ui/` when marketing genuinely needs it, and update both apps' imports in the same change.
+These live in the app because they depend on app-only state (for example `sidebar.tsx` uses `@/shared/hooks/use-mobile`) or are only needed by the app. Move a primitive into `packages/shared/src/components/ui/` when a second app genuinely needs it, and update both apps' imports in the same change.
 
 ## Variant API
 
@@ -65,7 +65,7 @@ Rules:
 
 ## Imports
 
-Both apps alias `@shared/*` to `packages/shared/src/*` (`apps/app/tsconfig.json`, `apps/marketing/tsconfig.json`); `packages/shared/tsconfig.json` maps the same alias to `./src/*` for its own tooling.
+The app aliases `@shared/*` to `packages/shared/src/*` (`apps/app/tsconfig.json`); `packages/shared/tsconfig.json` maps the same alias to `./src/*` for its own tooling.
 
 | What | Import |
 | --- | --- |

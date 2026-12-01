@@ -5,13 +5,6 @@
   "schedule": ["before 6am on monday"],
   "packageRules": [
     {
-      "groupName": "contract tooling",
-      "matchPackageNames": ["@dauphaihau-elora/api-spec", "openapi-typescript"],
-      "rangeStrategy": "pin",
-      "labels": ["deps"],
-      "automerge": false
-    },
-    {
       "groupName": "test tooling",
       "matchPackageNames": ["@playwright/test", "vitest", "@testing-library/*"],
       "labels": ["deps"]

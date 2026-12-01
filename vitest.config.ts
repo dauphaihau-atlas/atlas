@@ -21,6 +21,8 @@ export default defineConfig({
       '**/.next/**',
       '**/tests/e2e/**',
       '**/tests/visual/**',
+      // packages/data runs its own suite with `bun test` (bun:test).
+      'packages/data/**',
     ],
     globals: true,
     setupFiles: ['./packages/shared/src/test/setup.ts'],

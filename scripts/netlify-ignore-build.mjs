@@ -5,10 +5,6 @@ const targets = {
     name: 'elora-web-app',
     paths: ['apps/app/', 'packages/shared/'],
   },
-  marketing: {
-    name: 'elora-web-marketing',
-    paths: ['apps/marketing/', 'packages/shared/'],
-  },
 };
 
 const globalBuildFiles = new Set([
@@ -20,7 +16,7 @@ const globalBuildFiles = new Set([
 
 function usage() {
   return [
-    'Usage: node ./scripts/netlify-ignore-build.mjs <app|marketing>',
+    'Usage: node ./scripts/netlify-ignore-build.mjs <app>',
     '',
     'Netlify ignore-build contract:',
     '  exit 0 = skip build',

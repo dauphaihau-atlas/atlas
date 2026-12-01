@@ -8,12 +8,11 @@ It lives at `packages/shared/src/components/create-theme-provider.tsx`.
 
 ## Behavior
 
-Each app passes a predicate for routes that must render light.
+The app passes a predicate for routes that must render light.
 
 | App | Forced-light routes |
 | --- | --- |
 | app | `/` |
-| marketing | `/` |
 
 ## Per-app provider
 
@@ -33,9 +32,7 @@ function shouldForceLightTheme(pathname: string | null) {
 export default createThemeProvider(shouldForceLightTheme);
 ```
 
-`apps/marketing/src/app/_components/theme-provider.tsx` follows the same shape with `'/'`.
-
-Apps wrap their root layout with that provider.
+The app wraps its root layout with that provider.
 
 ## Rules
 

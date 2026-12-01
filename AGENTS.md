@@ -3,84 +3,59 @@
 Follow the focused rules in [`agent-skills/`](./agent-skills/).
 
 Current rules:
-- [`agent-skills/src-structure.md`](./agent-skills/src-structure.md): place source files under `app/`, `domains/`, and `shared/` ownership.
+- [`agent-skills/src-structure.md`](./agent-skills/src-structure.md): place source files under `app/`, `domains/`, `features/`, and `shared/` ownership.
 - [`agent-skills/co-located-files.md`](./agent-skills/co-located-files.md): keep page-specific files under `app/` route-local folders.
 
-## API Types
+## Architecture
 
-API request and response types come from the published
-`@dauphaihau-elora/api-spec` OpenAPI contract. The generated module is
-committed at `packages/shared/src/api/generated/openapi.d.ts`. Never edit
-generated files.
+This monorepo builds two statically exported Next.js apps. There is no API client
+and no runtime backend.
 
-```bash
-bun run generate:api-types
-bun run generate:api-types -- --check
-```
+- `apps/app` - atlas application; `output: 'export'`, locale routes under `src/app/[locale]`.
+- `apps/landing` - reserved empty workspace; no app exists yet. Do not add code here without an explicit request.
+- `packages/shared` - UI kit, providers, utilities, and test harness.
+- `packages/data` - build-time data pipeline (`@elora/data`).
 
-- Adopting a new published contract version is automated:
-  `.github/workflows/contract-update.yml` runs daily, bumps the pinned
-  devDependency, regenerates the types, opens or updates a
-  `contract/api-spec-<version>` pull request titled
-  `chore(deps): adopt contract <version>`, and dispatches CI on it. It never
-  merges and never publishes; review the generated diff and merge manually.
-- Manual fallback only (for example when the workflow cannot reach the
-  registry): `bun add -D --save-exact @dauphaihau-elora/api-spec@<version>`
-  then `bun run generate:api-types`, and commit `package.json`, `bun.lock` and
-  the generated types together. Do not hand-fix types. The spec resolves from
-  `--spec <path>`, then `API_SPEC_PATH`, then
-  `node_modules/@dauphaihau-elora/api-spec/openapi.json`. The offline
-  `API_SPEC_PATH=../api/api/openapi.json` form is only for bootstrapping a
-  checkout that has neither the package nor registry access.
-- Installing the package needs `NODE_AUTH_TOKEN` with `read:packages` for the
-  `dauphaihau-elora` account (see `.npmrc`). A registry `404` means the token
-  cannot see the package, not that the package is missing.
-- The `contract` CI job runs `bun run generate:api-types -- --check` against the
-  committed artifact with `@dauphaihau-elora/api-spec` pinned exactly in
-  `package.json`. Never commit the spec itself, only the generated types.
-- `packages/shared/src/api/generated/README.md` documents the generator
-  commands; keep it in sync when the workflow changes.
+Static export means no proxy/middleware. `/` is redirected to `/vi` by
+`public/_redirects` on the host; in `next dev` open `/vi` directly.
 
-### Consuming contract types
+## Data
 
-Contract types are generated into
-`packages/shared/src/api/generated/openapi.d.ts`. Import the operation types
-from there and pass them as the generics of the `apiGet` / `apiPost` /
-`apiPut` / `apiPatch` / `apiDelete` helpers instead of hand-written response
-shapes:
+Editorial data is versioned source code; generated artifacts are not committed.
 
-```ts
-import type { operations } from '@shared/api/generated/openapi';
-```
+- Source: `packages/data/src/sources/*.ts`, validated by Zod in `src/schema.ts`.
+- Generate: `bun run generate:data` (from `apps/web`), writes gitignored
+  `apps/app/public/data/` with `manifest.json` and one GeoJSON file per locale.
+- The app reads `manifest.json` first and fetches the versioned dataset path;
+  never hardcode a JSON path or fetch an API.
+- The output is deterministic: same source, same bytes and version. Do not edit
+  generated files by hand.
 
-Domain Zod schemas remain the source of truth for runtime parsing. When a
-contract type and the Zod input genuinely differ (nullable or optional
-transforms, for example), keep the Zod-inferred type and note the mismatch
-instead of forcing the contract type.
+## Routing and languages
 
-### Errors
+- Locales are `vi` (default) and `en`, always prefixed by URL.
+- Routing config `src/i18n/routing.ts`, request config `src/i18n/request.ts`,
+  navigation wrappers `src/i18n/navigation.ts`, metadata/`hreflang` helper
+  `src/i18n/metadata.ts`.
+- All user-facing chrome text lives in `messages/{vi,en}.json`. Biblical content
+  arrives localized from the generated datasets, never from catalogs.
 
-Every failing API route returns the `ApiErrorResponseDto` envelope:
+## Map
 
-- `status_code` - HTTP status code; always matches the response status line.
-- `code` - stable `UPPER_SNAKE_CASE` machine-readable code. Branch on this,
-  not on `message`, and never on internal class names.
-- `message` - human-readable summary.
-- `request_id` - optional correlation id, also echoed in the `X-Request-Id`
-  response header.
-- `details` - optional structured context.
+- `src/features/atlas/map/` owns MapLibre: client-only via a dynamic
+  `ssr: false` wrapper, gold place markers, selected marker, fly-to.
+- `NEXT_PUBLIC_MAP_STYLE_URL` selects the style; empty uses the public MapLibre
+  demo style.
+- MapLibre's worker is copied to `public/maplibre/` by
+  `apps/app/scripts/copy-maplibre-worker.mjs` on `predev`/`prebuild`; keep that
+  script and `setWorkerUrl` in place for Turbopack.
 
-Validation failures always return `message: "Validation failed"` with the
-per-field reasons in `details.fields` as `{ field, messages: string[] }[]`.
-Use `getApiError(error)` from `packages/shared/src/lib/api-error.ts` to read
-the envelope from a ky `HTTPError` synchronously, then branch on `code`.
-`isApiError` remains available for already-parsed payloads.
+## Verification and evidence
 
-### Netlify builds
+From the repository root: `./scripts/verify` runs `data` and `web`; focused
+targets include `app`, `shared`, `e2e`, `export`, `generate`.
+`packages/data` tests use `bun test`; the web monorepo uses Vitest.
 
-Netlify runs `bun install` for both sites, which installs the private
-`@dauphaihau-elora/api-spec` package. `NODE_AUTH_TOKEN` (a token with
-`read:packages` for the `dauphaihau-elora` account) must be set in the
-Netlify environment for **both** the app and marketing sites, exactly as CI
-provides it. Without it the build fails during install with a registry
-`401`/`404`.
+After a change verifies, capture the evidence its class requires (see
+`docs/agents/evidence.md`): a screenshot pair for UI, generator summary and
+version for `packages/data`, none for docs.

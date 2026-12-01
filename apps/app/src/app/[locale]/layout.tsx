@@ -9,7 +9,6 @@ import { cn } from '@shared/lib/utils';
 import { routing } from '@/i18n/routing';
 
 import AppProviders from '../_components/app-providers';
-import { LanguageSwitcher } from './_components/language-switcher';
 import '../globals.css';
 
 const geist = Geist({ subsets:['latin'],variable:'--font-sans' });
@@ -62,9 +61,6 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AppProviders>
-            <div className="fixed top-3 right-4 z-50">
-              <LanguageSwitcher />
-            </div>
             {children}
           </AppProviders>
         </NextIntlClientProvider>

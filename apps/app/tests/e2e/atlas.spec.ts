@@ -1,41 +1,39 @@
 import { expect, test } from '@playwright/test';
 
-test('default locale renders the atlas landing and links to every section', async ({
-  page,
-}) => {
+test('atlas shell renders the header, map, count, and empty panel on /vi', async ({ page }) => {
   await page.goto('/vi');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(
-    page.getByRole('heading', {
-      level: 1,
-      name: 'Khám phá vùng đất, địa danh và hành trình trong Kinh Thánh.',
-    }),
-  ).toBeVisible();
-
-  await page.locator('a[href="/vi/places"]').click();
-  await expect(page).toHaveURL(/\/vi\/places$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Địa danh' }),
-  ).toBeVisible();
+  await expect(page.getByRole('link', { name: /Elora/ })).toBeVisible();
+  await expect(page.getByTestId('atlas-map')).toBeVisible();
+  await expect(page.getByText('30 địa danh')).toBeVisible();
+  await expect(page.getByText('Chọn một địa danh')).toBeVisible();
 });
 
-test('language switcher keeps the current page in the other locale', async ({
-  page,
-}) => {
-  await page.goto('/vi/places');
+test('selected place is URL-driven and can be closed', async ({ page }) => {
+  await page.goto('/vi?place=jerusalem');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(page.getByRole('heading', { name: 'Giê-ru-sa-lem' })).toBeVisible();
+  await expect(panel.getByText('Thành phố')).toBeVisible();
+  await expect(panel.getByText('Độ tin cậy cao')).toBeVisible();
+  await expect(panel.getByText('35.2137, 31.7683')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Đóng' }).click();
+
+  await expect(page).toHaveURL(/\/vi\/?$/);
+  await expect(page.getByRole('heading', { name: 'Giê-ru-sa-lem' })).toBeHidden();
+  await expect(page.getByText('Chọn một địa danh')).toBeVisible();
+});
+
+test('language switcher navigates to the English atlas', async ({ page }) => {
+  await page.goto('/vi');
 
   await page.getByRole('link', { name: 'English' }).click();
 
-  await expect(page).toHaveURL(/\/en\/places$/);
+  await expect(page).toHaveURL(/\/en\/?$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Places' }),
-  ).toBeVisible();
-});
-
-test('root path negotiates to a supported locale', async ({ page }) => {
-  await page.goto('/');
-
-  await expect(page).toHaveURL(/\/(vi|en)$/);
+  await expect(page.getByPlaceholder('Search places…')).toBeVisible();
+  await expect(page.getByText('Select a place')).toBeVisible();
 });

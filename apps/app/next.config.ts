@@ -2,12 +2,15 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  output: 'export',
+  trailingSlash: true,
   allowedDevOrigins: ['127.0.0.1'],
   experimental: {
     externalDir: true,
   },
   images: {
     qualities: [75, 100],
+    unoptimized: true,
   },
 };
 

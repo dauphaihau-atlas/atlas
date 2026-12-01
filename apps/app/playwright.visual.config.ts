@@ -16,13 +16,8 @@ export default defineConfig({
   },
   webServer: {
     command: 'bun run dev',
-    url: 'http://127.0.0.1:5102',
+    url: 'http://127.0.0.1:5102/vi',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: {
-      NEXT_PUBLIC_API_BASE_URL: 'http://localhost:5100',
-      NEXT_PUBLIC_API_VERSION: 'v1',
-      NEXT_PUBLIC_MARKETING_HOST: 'http://localhost:5101',
-    },
   },
 });

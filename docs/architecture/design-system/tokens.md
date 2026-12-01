@@ -68,9 +68,7 @@ Both apps import the shared file and add only app-specific CSS on top.
 
 Order matters: Tailwind and its plugins first, then `@source` declarations so the shared package's class names are scanned, then the token file.
 
-`apps/marketing/src/app/globals.css` uses the same preamble and token import.
-
-The app file additionally owns app-only CSS that must not leak to marketing:
+The app file additionally owns app-only CSS that must not leak to the shared package:
 
 - `.app-scrollbar` — thin themed scrollbars
 - `fade-in`

@@ -18,7 +18,7 @@ export default defineConfig([
     },
     settings: {
       next: {
-        rootDir: ['apps/app', 'apps/marketing'],
+        rootDir: ['apps/app'],
       },
     },
     rules: nextRules,
@@ -38,11 +38,14 @@ export default defineConfig([
   },
   {
     ignores: [
-      'out/**',
+      '**/out/**',
+      '**/.next/**',
       '**/next-env.d.ts',
       // Generated from the OpenAPI contract; formatting it would make
       // `generate:api-types -- --check` report false drift.
       'packages/shared/src/api/generated/**',
+      // Vendored MapLibre worker copied from node_modules before dev/build.
+      'apps/app/public/maplibre/**',
     ],
   },
 ]);

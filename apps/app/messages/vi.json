@@ -3,45 +3,37 @@
     "title": "Elora — Bản đồ Kinh Thánh",
     "description": "Khám phá vùng đất, địa danh và hành trình trong Kinh Thánh."
   },
-  "Home": {
-    "eyebrow": "Elora Atlas",
-    "title": "Khám phá vùng đất, địa danh và hành trình trong Kinh Thánh.",
-    "description": "Tìm hiểu địa lý và lịch sử phía sau văn bản, rồi lần theo những hành trình kết nối chúng.",
-    "sectionsLabel": "Các mục trong bản đồ",
-    "sections": {
-      "places": {
-        "title": "Địa danh",
-        "description": "Khám phá các thành phố, vùng đất và di tích khắp thế giới Kinh Thánh."
-      },
-      "journeys": {
-        "title": "Hành trình",
-        "description": "Lần theo những tuyến đường của các tổ phụ, tiên tri và sứ đồ."
-      },
-      "bible": {
-        "title": "Kinh Thánh",
-        "description": "Kết nối mỗi địa danh và hành trình với câu Kinh Thánh liên quan."
-      },
-      "timeline": {
-        "title": "Dòng thời gian",
-        "description": "Đi qua các thời kỳ của lịch sử Kinh Thánh theo thứ tự."
-      }
-    }
+  "Header": {
+    "brand": "Elora",
+    "brandSubtitle": "Bản đồ Kinh Thánh",
+    "searchPlaceholder": "Tìm địa danh…",
+    "journeys": "Hành trình",
+    "filters": "Bộ lọc",
+    "searchUnavailable": "Tìm kiếm địa danh chưa khả dụng"
   },
-  "Places": {
+  "Atlas": {
+    "mapLabel": "Bản đồ địa danh",
+    "placesCount": "{count, plural, =0 {Chưa có địa danh} other {# địa danh}}",
+    "loadingPlaces": "Đang tải địa danh…",
+    "placesLoadError": "Không tải được địa danh."
+  },
+  "Panel": {
     "title": "Địa danh",
-    "description": "Các thành phố, vùng đất và di tích của thế giới Kinh Thánh."
-  },
-  "Journeys": {
-    "title": "Hành trình",
-    "description": "Những tuyến đường đi qua vùng đất của Kinh Thánh."
-  },
-  "Bible": {
-    "title": "Kinh Thánh",
-    "description": "Các đoạn Kinh Thánh và địa danh, hành trình liên quan."
-  },
-  "Timeline": {
-    "title": "Dòng thời gian",
-    "description": "Các thời kỳ của lịch sử Kinh Thánh được sắp xếp theo trình tự."
+    "emptyTitle": "Chọn một địa danh",
+    "emptyDescription": "Chạm hoặc bấm vào một điểm trên bản đồ để xem thông tin.",
+    "close": "Đóng",
+    "detailsNext": "Bài viết lịch sử đầy đủ sẽ có trên trang địa danh.",
+    "coordinates": "Tọa độ",
+    "category": {
+      "city": "Thành phố",
+      "region": "Vùng đất",
+      "landmark": "Di tích"
+    },
+    "confidence": {
+      "high": "Độ tin cậy cao",
+      "medium": "Độ tin cậy vừa",
+      "uncertain": "Chưa chắc chắn"
+    }
   },
   "NotFound": {
     "title": "Không tìm thấy trang",

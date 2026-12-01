@@ -37,16 +37,13 @@ Example:
 
 ```text
 app/
-  places/
+  [locale]/
+    page.tsx
     _components/
     _hooks/
-    page.tsx
-    [placeId]/
-      _components/
-      _hooks/
+    design/
       page.tsx
-  journeys/
-    page.tsx
+      _components/
 ```
 
 Route-local code should not be imported by `domains/` or `shared/`.

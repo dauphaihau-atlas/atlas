@@ -2,7 +2,7 @@
 
 Part of the [design system](./design-system.md). Primitives are described in [Primitives](./primitives.md); token edits belong in [Tokens](./tokens.md).
 
-Every workspace has a `components.json` so `bunx shadcn@4.12.0 add` routes files to the right place instead of guessing.
+Every app workspace has a `components.json` so `bunx shadcn@4.12.0 add` routes files to the right place instead of guessing.
 
 ## Configuration
 
@@ -10,9 +10,8 @@ Every workspace has a `components.json` so `bunx shadcn@4.12.0 add` routes files
 | --- | --- | --- | --- |
 | shared | `packages/shared/components.json` | `@shared/components/ui` | `@shared/components` |
 | app | `apps/app/components.json` | `@shared/components/ui` | `@/app/_components` |
-| marketing | `apps/marketing/components.json` | `@shared/components/ui` | `@/app/_components` |
 
-All three share:
+Both share:
 
 - `style: "base-nova"` — the Base UI style. It matches the `@base-ui/react` primitives; the default Radix style would inject `radix-ui` dependencies and a second primitive convention.
 - `baseColor: "neutral"` — the palette is OKLCH gray.
