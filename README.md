@@ -12,6 +12,15 @@ Bun + Turborepo monorepo for the Elora web clients.
 
 The app talks to the API at `http://localhost:5100` (`api.elora.hau.sarl`).
 
+## Languages
+
+Both web apps are localized with [`next-intl`](https://next-intl.dev/). Locales are `vi` (default) and `en`, always prefixed in the URL: `/vi/places`, `/en/places`. `/` negotiates a locale and redirects.
+
+- Routing config: `apps/*/src/i18n/routing.ts`, request config: `apps/*/src/i18n/request.ts`, proxy: `apps/*/src/proxy.ts`.
+- UI copy lives in `apps/app/messages/{vi,en}.json` and `apps/marketing/messages/{vi,en}.json`. Catalogs hold interface chrome only; place, journey, period, and Bible book content is localized in the database per locale.
+- Navigation and links go through `src/i18n/navigation.ts`, which keeps the active locale prefix.
+- Page metadata sets `alternates.languages` (`hreflang`) through `src/i18n/metadata.ts`.
+
 ## Commands
 
 ```bash

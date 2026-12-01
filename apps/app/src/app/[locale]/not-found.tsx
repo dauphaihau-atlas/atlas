@@ -1,8 +1,12 @@
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@shared/components/ui/button';
 
-export default function NotFound() {
+import { Link } from '@/i18n/navigation';
+
+export default async function NotFound() {
+  const translate = await getTranslations('NotFound');
+
   return (
     <main className="flex min-h-svh flex-col bg-background text-foreground">
       <header className="flex h-16 shrink-0 items-center px-6">
@@ -18,16 +22,15 @@ export default function NotFound() {
         <div className="w-full max-w-sm space-y-5 text-center">
           <div className="space-y-2">
             <h1 className="text-xl font-semibold tracking-normal">
-              This page could not be found
+              {translate('title')}
             </h1>
             <p className="text-sm leading-6 text-muted-foreground">
-              The place, journey, or page you are looking for may have moved.
-              Check the link and try again.
+              {translate('description')}
             </p>
           </div>
 
           <Button variant="outline" render={<Link href="/" />}>
-            Back to Elora
+            {translate('back')}
           </Button>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { setRequestLocale } from 'next-intl/server';
 
 import { DesignGallery } from './_components/design-gallery';
 
@@ -8,7 +9,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function DesignPage() {
+type Props = {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function DesignPage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
   if (process.env.NODE_ENV === 'production') {
     notFound();
   }

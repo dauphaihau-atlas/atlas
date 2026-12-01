@@ -1,0 +1,17 @@
+{
+  "Metadata": {
+    "title": "Elora — Bản đồ Kinh Thánh",
+    "description": "Một tấm bản đồ về địa lý, hành trình và lịch sử phía sau văn bản Kinh Thánh."
+  },
+  "Home": {
+    "eyebrow": "Elora",
+    "title": "Khám phá vùng đất, địa danh và hành trình trong Kinh Thánh.",
+    "description": "Một tấm bản đồ về địa lý, hành trình và lịch sử phía sau văn bản Kinh Thánh.",
+    "cta": "Mở bản đồ"
+  },
+  "LanguageSwitcher": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  }
+}

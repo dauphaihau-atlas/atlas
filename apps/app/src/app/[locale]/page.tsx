@@ -1,34 +1,34 @@
-import Link from 'next/link';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { atlasRoutes } from '@/domains/atlas';
 import { bibleRoutes } from '@/domains/bible-references';
 import { journeysRoutes } from '@/domains/journeys';
 import { placesRoutes } from '@/domains/places';
+import { Link } from '@/i18n/navigation';
+import { pageMetadata } from '@/i18n/metadata';
 
-const sections = [
-  {
-    href: placesRoutes.list,
-    title: 'Places',
-    description: 'Explore cities, regions, and landmarks across the biblical world.',
-  },
-  {
-    href: journeysRoutes.list,
-    title: 'Journeys',
-    description: 'Trace the routes travelled by patriarchs, prophets, and apostles.',
-  },
-  {
-    href: bibleRoutes.list,
-    title: 'Bible',
-    description: 'Connect every place and journey to its biblical reference.',
-  },
-  {
-    href: '/timeline',
-    title: 'Timeline',
-    description: 'Move through the periods of biblical history in order.',
-  },
-] as const;
+type Props = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function HomePage() {
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+
+  return pageMetadata(locale, '/', 'Metadata');
+}
+
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const translate = await getTranslations('Home');
+  const sections = [
+    { href: placesRoutes.list, key: 'places' },
+    { href: journeysRoutes.list, key: 'journeys' },
+    { href: bibleRoutes.list, key: 'bible' },
+    { href: '/timeline', key: 'timeline' },
+  ] as const;
+
   return (
     <main className="min-h-svh bg-background text-foreground">
       <div className="mx-auto flex max-w-5xl flex-col gap-16 px-6 py-20">
@@ -37,28 +37,29 @@ export default function HomePage() {
             href={atlasRoutes.home}
             className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase"
           >
-            Elora Atlas
+            {translate('eyebrow')}
           </Link>
           <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            Explore the lands, places, and journeys of the Bible.
+            {translate('title')}
           </h1>
           <p className="max-w-xl text-base leading-7 text-muted-foreground">
-            Browse the geography and history behind the text, then follow the
-            routes that connect them.
+            {translate('description')}
           </p>
         </header>
 
-        <nav aria-label="Atlas sections">
+        <nav aria-label={translate('sectionsLabel')}>
           <ul className="grid gap-4 sm:grid-cols-2">
-            {sections.map(section => (
+            {sections.map((section) => (
               <li key={section.href}>
                 <Link
                   href={section.href}
                   className="flex h-full flex-col gap-2 rounded-xl border border-border bg-card p-6 transition-colors hover:bg-muted"
                 >
-                  <span className="text-lg font-semibold">{section.title}</span>
+                  <span className="text-lg font-semibold">
+                    {translate(`sections.${section.key}.title`)}
+                  </span>
                   <span className="text-sm leading-6 text-muted-foreground">
-                    {section.description}
+                    {translate(`sections.${section.key}.description`)}
                   </span>
                 </Link>
               </li>

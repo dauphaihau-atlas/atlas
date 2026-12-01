@@ -16,6 +16,8 @@ For rationale and examples, see [`docs/architecture/application-structure.md`](.
 ## Top-level ownership
 
 - `app/`: Next.js routes, layouts, route handlers, loading/error/not-found files, and route-local code.
+- `app/[locale]/`: the localized route tree; every user-facing route lives under it and reads its copy through `next-intl`.
+- `i18n/`: `routing.ts`, `request.ts`, `navigation.ts`, and the `pageMetadata` helper; message catalogs live in `messages/`.
 - `domains/`: business/domain code grouped by product concept.
 - `shared/`: domain-neutral reusable building blocks.
 

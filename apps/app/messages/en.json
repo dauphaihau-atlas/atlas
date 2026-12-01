@@ -1,0 +1,56 @@
+{
+  "Metadata": {
+    "title": "Elora — Biblical Atlas",
+    "description": "Explore the lands, places, and journeys of the Bible."
+  },
+  "Home": {
+    "eyebrow": "Elora Atlas",
+    "title": "Explore the lands, places, and journeys of the Bible.",
+    "description": "Browse the geography and history behind the text, then follow the routes that connect them.",
+    "sectionsLabel": "Atlas sections",
+    "sections": {
+      "places": {
+        "title": "Places",
+        "description": "Explore cities, regions, and landmarks across the biblical world."
+      },
+      "journeys": {
+        "title": "Journeys",
+        "description": "Trace the routes travelled by patriarchs, prophets, and apostles."
+      },
+      "bible": {
+        "title": "Bible",
+        "description": "Connect every place and journey to its biblical reference."
+      },
+      "timeline": {
+        "title": "Timeline",
+        "description": "Move through the periods of biblical history in order."
+      }
+    }
+  },
+  "Places": {
+    "title": "Places",
+    "description": "Cities, regions, and landmarks of the biblical world."
+  },
+  "Journeys": {
+    "title": "Journeys",
+    "description": "Routes travelled across the lands of the Bible."
+  },
+  "Bible": {
+    "title": "Bible",
+    "description": "Passages and references connected to places and journeys."
+  },
+  "Timeline": {
+    "title": "Timeline",
+    "description": "The periods of biblical history arranged in chronological order."
+  },
+  "NotFound": {
+    "title": "This page could not be found",
+    "description": "The place, journey, or page you are looking for may have moved. Check the link and try again.",
+    "back": "Back to Elora"
+  },
+  "LanguageSwitcher": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  }
+}

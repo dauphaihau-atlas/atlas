@@ -1,0 +1,56 @@
+{
+  "Metadata": {
+    "title": "Elora — Bản đồ Kinh Thánh",
+    "description": "Khám phá vùng đất, địa danh và hành trình trong Kinh Thánh."
+  },
+  "Home": {
+    "eyebrow": "Elora Atlas",
+    "title": "Khám phá vùng đất, địa danh và hành trình trong Kinh Thánh.",
+    "description": "Tìm hiểu địa lý và lịch sử phía sau văn bản, rồi lần theo những hành trình kết nối chúng.",
+    "sectionsLabel": "Các mục trong bản đồ",
+    "sections": {
+      "places": {
+        "title": "Địa danh",
+        "description": "Khám phá các thành phố, vùng đất và di tích khắp thế giới Kinh Thánh."
+      },
+      "journeys": {
+        "title": "Hành trình",
+        "description": "Lần theo những tuyến đường của các tổ phụ, tiên tri và sứ đồ."
+      },
+      "bible": {
+        "title": "Kinh Thánh",
+        "description": "Kết nối mỗi địa danh và hành trình với câu Kinh Thánh liên quan."
+      },
+      "timeline": {
+        "title": "Dòng thời gian",
+        "description": "Đi qua các thời kỳ của lịch sử Kinh Thánh theo thứ tự."
+      }
+    }
+  },
+  "Places": {
+    "title": "Địa danh",
+    "description": "Các thành phố, vùng đất và di tích của thế giới Kinh Thánh."
+  },
+  "Journeys": {
+    "title": "Hành trình",
+    "description": "Những tuyến đường đi qua vùng đất của Kinh Thánh."
+  },
+  "Bible": {
+    "title": "Kinh Thánh",
+    "description": "Các đoạn Kinh Thánh và địa danh, hành trình liên quan."
+  },
+  "Timeline": {
+    "title": "Dòng thời gian",
+    "description": "Các thời kỳ của lịch sử Kinh Thánh được sắp xếp theo trình tự."
+  },
+  "NotFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Địa danh, hành trình hoặc trang bạn tìm có thể đã được di chuyển. Hãy kiểm tra lại liên kết và thử lại.",
+    "back": "Về Elora"
+  },
+  "LanguageSwitcher": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  }
+}
