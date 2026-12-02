@@ -13,6 +13,7 @@ import {
 import type {
   JourneyFeatureCollection,
   LocalizedBook,
+  LocalizedModernSite,
   LocalizedTradition,
   PendingPlaceRecord,
   PlaceFeatureCollection,
@@ -88,6 +89,10 @@ function books(out: PlaceArtifacts, locale: PlaceLocale) {
   return JSON.parse(out.files[`books/${locale}.json`]) as LocalizedBook[];
 }
 
+function modernSites(out: PlaceArtifacts, locale: PlaceLocale) {
+  return JSON.parse(out.files[`modern-sites/${locale}.json`]) as LocalizedModernSite[];
+}
+
 function journeys(out: PlaceArtifacts, locale: PlaceLocale) {
   return JSON.parse(out.files[`journeys/${locale}.json`]) as JourneyFeatureCollection;
 }
@@ -141,7 +146,7 @@ describe('place artifacts', () => {
       ...PLACES_SOURCE,
       modernSites: [
         ...PLACES_SOURCE.modernSites,
-        { id: 'site-jerusalem-alt', coordinates: [35.3, 31.8] },
+        { id: 'site-jerusalem-alt', name: { vi: 'Giê-ru-sa-lem (khác)', en: 'Jerusalem (alternate)' }, coordinates: [35.3, 31.8] },
       ],
       places: [
         {
@@ -288,12 +293,22 @@ describe('place artifacts', () => {
         status: 'identified',
         confidence: 'high',
       },
+      identifications: [
+        {
+          id: 'identification-jerusalem',
+          modernSiteId: 'site-jerusalem',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
       identificationCount: 1,
     });
     expect(Object.keys(feature.properties).sort()).toEqual([
       'category',
       'identification',
       'identificationCount',
+      'identifications',
       'name',
       'slug',
       'tier',
@@ -328,6 +343,12 @@ describe('place artifacts', () => {
     )!;
     expect(feature.geometry.coordinates).toEqual([34.87, 31.58]);
     expect(feature.properties.identification.id).toBe('identification-libnah');
+    expect(feature.properties.identifications).toHaveLength(2);
+    expect(feature.properties.identifications.filter((entry) => entry.primary)).toHaveLength(1);
+    expect(feature.properties.identifications[0]).toMatchObject({
+      id: 'identification-libnah',
+      primary: true,
+    });
     expect(feature.properties.identificationCount).toBe(2);
   });
 
@@ -372,6 +393,27 @@ describe('place artifacts', () => {
       expect(pending(out, locale).some((entry) => entry.slug === 'jordan-river')).toBe(false);
     }
     expect(out.manifest.counts.lines).toBe(1);
+  });
+
+  test('every modern site has a localized name and Jericho resolves to Tell es-Sultan', () => {
+    const out = buildPlaceArtifacts(PLACES_SOURCE);
+
+    for (const locale of ['vi', 'en'] as const) {
+      const artifact = modernSites(out, locale);
+      expect(artifact).toHaveLength(SEED_COUNTS.modernSites);
+      expect(artifact.map((site) => site.id)).toEqual(
+        [...artifact.map((site) => site.id)].sort(),
+      );
+      expect(artifact.every((site) => site.name.length > 0)).toBe(true);
+    }
+
+    expect(modernSites(out, 'en').find((site) => site.id === 'site-jericho')).toEqual({
+      id: 'site-jericho',
+      name: 'Tell es-Sultan',
+    });
+    expect(modernSites(out, 'vi').find((site) => site.id === 'site-jericho')!.name).toBe(
+      'Tell es-Sultan',
+    );
   });
 
   test('the canonical book list is 73 ordered, unique books with seven deuterocanonical', () => {
@@ -514,12 +556,12 @@ describe('place artifacts', () => {
     );
   });
 
-  test('manifest matches the v3 contract with counts and dataset paths', () => {
+  test('manifest matches the v5 contract with counts and dataset paths', () => {
     const manifest = JSON.parse(
       buildPlaceArtifacts(PLACES_SOURCE).files['manifest.json'],
     ) as PlacesManifest;
 
-    expect(manifest.schemaVersion).toBe(3);
+    expect(manifest.schemaVersion).toBe(5);
     expect(manifest.version).toMatch(/^[0-9a-f]{8}$/);
     expect(manifest.defaultLocale).toBe('en');
     expect(manifest.locales).toEqual(['vi', 'en']);
@@ -528,6 +570,14 @@ describe('place artifacts', () => {
       license: 'proprietary',
       attribution: 'Elora illustrative seed data; not a verified gazetteer.',
       locales: { vi: '/data/places/vi.json', en: '/data/places/en.json' },
+    });
+    expect(manifest.datasets.modernSites).toMatchObject({
+      license: 'proprietary',
+      attribution: 'Elora illustrative seed data; not a verified gazetteer.',
+      locales: {
+        vi: '/data/modern-sites/vi.json',
+        en: '/data/modern-sites/en.json',
+      },
     });
     expect(manifest.datasets.pending.locales.en).toBe('/data/pending/en.json');
     expect(manifest.datasets.lines.locales.vi).toBe('/data/lines/vi.json');
@@ -561,6 +611,7 @@ describe('place artifacts', () => {
 
     const expectedLengths: Record<string, number> = {
       places: manifest.counts.mapped,
+      modernSites: manifest.counts.modernSites,
       pending: manifest.counts.pending,
       lines: manifest.counts.lines,
       books: manifest.counts.books,
@@ -568,9 +619,9 @@ describe('place artifacts', () => {
       traditions: manifest.counts.traditions,
     };
 
-    for (const key of ['places', 'pending', 'lines', 'books', 'journeys', 'traditions'] as const) {
+    for (const key of ['places', 'modernSites', 'pending', 'lines', 'books', 'journeys', 'traditions'] as const) {
       const dataset = manifest.datasets[key];
-      expect(entries).toContain(key);
+      expect(entries).toContain(key === 'modernSites' ? 'modern-sites' : key);
       for (const locale of manifest.locales) {
         const path = dataset.locales[locale as PlaceLocale];
         const payload = JSON.parse(

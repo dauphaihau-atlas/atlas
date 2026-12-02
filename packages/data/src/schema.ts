@@ -49,6 +49,7 @@ const nameSchema = z.object({ vi: nonEmptyName, en: nonEmptyName });
 /** A modern site: the actual point on the ground that identifications target. */
 export const modernSiteSchema = z.object({
   id: idSchema,
+  name: nameSchema,
   coordinates: coordinatesSchema,
   precisionMeters: z.number().finite().positive().optional(),
   coordSource: z.enum(MODERN_SITE_COORD_SOURCES).optional(),
@@ -168,12 +169,17 @@ export interface PlaceFeatureIdentification {
   confidence: IdentificationConfidence;
 }
 
+export interface PlaceFeatureCandidate extends PlaceFeatureIdentification {
+  primary: boolean;
+}
+
 export interface PlaceFeatureProperties {
   slug: string;
   name: string;
   category: PlaceCategory;
   tier: PlaceTier;
   identification: PlaceFeatureIdentification;
+  identifications: PlaceFeatureCandidate[];
   identificationCount: number;
 }
 
@@ -230,6 +236,12 @@ export interface PlaceLineFeature {
 export interface PlaceLineFeatureCollection {
   type: 'FeatureCollection';
   features: PlaceLineFeature[];
+}
+
+/** A localized modern site: the ground point an identification resolves to. */
+export interface LocalizedModernSite {
+  id: string;
+  name: string;
 }
 
 /** A localized canonical book. */
@@ -308,13 +320,14 @@ export interface PlacesManifestCounts {
 
 /** `manifest.json` shape consumed by the static site. */
 export interface PlacesManifest {
-  schemaVersion: 3;
+  schemaVersion: 5;
   version: string;
   defaultLocale: PlaceLocale;
   locales: PlaceLocale[];
   referenceNumbering: 'editorial';
   datasets: {
     places: ManifestDataset;
+    modernSites: ManifestDataset;
     pending: ManifestDataset;
     lines: ManifestDataset;
     books: ManifestDataset;

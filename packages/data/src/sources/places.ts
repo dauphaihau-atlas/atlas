@@ -21,194 +21,242 @@ export const PLACES_SOURCE: PlacesSource = {
   modernSites: [
     {
       id: 'site-jerusalem',
+      name: { vi: 'Giê-ru-sa-lem', en: 'Jerusalem' },
       coordinates: [35.2137, 31.7683],
     },
     {
       id: 'site-bethlehem',
+      name: { vi: 'Bết-lê-hem', en: 'Bethlehem' },
       coordinates: [35.2024, 31.7054],
     },
     {
       id: 'site-nazareth',
+      name: { vi: 'Na-xa-rét', en: 'Nazareth' },
       coordinates: [35.3035, 32.6996],
     },
     {
       id: 'site-jericho',
+      name: { vi: 'Tell es-Sultan', en: 'Tell es-Sultan' },
       coordinates: [35.4444, 31.8667],
     },
     {
       id: 'site-capernaum',
+      name: { vi: 'Ca-bê-na-um', en: 'Capernaum' },
       coordinates: [35.575, 32.8808],
     },
     {
       id: 'site-hebron',
+      name: { vi: 'Hếp-rôn', en: 'Hebron' },
       coordinates: [35.0998, 31.5326],
     },
     {
       id: 'site-beersheba',
+      name: { vi: 'Bê-e-sê-ba', en: 'Beersheba' },
       coordinates: [34.7915, 31.2518],
     },
     {
       id: 'site-gaza',
+      name: { vi: 'Ga-xa', en: 'Gaza' },
       coordinates: [34.4667, 31.5017],
     },
     {
       id: 'site-ashkelon',
+      name: { vi: 'Át-kê-lôn', en: 'Ashkelon' },
       coordinates: [34.5715, 31.6688],
     },
     {
       id: 'site-jaffa',
+      name: { vi: 'Gia-phô', en: 'Jaffa' },
       coordinates: [34.752, 32.054],
     },
     {
       id: 'site-caesarea',
+      name: { vi: 'Sê-sa-rê', en: 'Caesarea Maritima' },
       coordinates: [34.8917, 32.5],
     },
     {
       id: 'site-samaria',
+      name: { vi: 'Sa-ma-ri', en: 'Samaria (Sebastia)' },
       coordinates: [35.1907, 32.2764],
     },
     {
       id: 'site-shechem',
+      name: { vi: 'Si-khem', en: 'Shechem (Tell Balata)' },
       coordinates: [35.281, 32.221],
     },
     {
       id: 'site-bethel',
+      name: { vi: 'Bê-tên', en: 'Bethel (Beitin)' },
       coordinates: [35.238, 31.927],
     },
     {
       id: 'site-dan',
+      name: { vi: 'Đan', en: 'Tel Dan' },
       coordinates: [35.652, 33.248],
     },
     {
       id: 'site-hazor',
+      name: { vi: 'Hát-so', en: 'Tel Hazor' },
       coordinates: [35.5667, 33.0167],
     },
     {
       id: 'site-megiddo',
+      name: { vi: 'Mê-ghi-đô', en: 'Tel Megiddo' },
       coordinates: [35.1844, 32.5853],
     },
     {
       id: 'site-jezreel',
+      name: { vi: 'Gít-rê-ên', en: 'Tel Jezreel' },
       coordinates: [35.329, 32.557],
     },
     {
       id: 'site-jerash',
+      name: { vi: 'Giê-ra-sa', en: 'Jerash (Gerasa)' },
       coordinates: [35.891, 32.274],
     },
     {
       id: 'site-amman',
+      name: { vi: 'Am-man', en: 'Amman (Philadelphia)' },
       coordinates: [35.9106, 31.9539],
     },
     {
       id: 'site-petra',
+      name: { vi: 'Pê-tra', en: 'Petra' },
       coordinates: [35.4444, 30.3285],
     },
     {
       id: 'site-damascus',
+      name: { vi: 'Đa-mách', en: 'Damascus' },
       coordinates: [36.2913, 33.5102],
     },
     {
       id: 'site-antioch',
+      name: { vi: 'An-ti-ốt', en: 'Antakya (Antioch)' },
       coordinates: [36.1606, 36.2022],
     },
     {
       id: 'site-ephesus',
+      name: { vi: 'Ê-phê-sô', en: 'Ephesus (Selçuk)' },
       coordinates: [27.3417, 37.9397],
     },
     {
       id: 'site-philippi',
+      name: { vi: 'Phi-líp', en: 'Philippi' },
       coordinates: [24.2867, 41.0136],
     },
     {
       id: 'site-thessalonica',
+      name: { vi: 'Tê-sa-lô-ni-ca', en: 'Thessaloniki' },
       coordinates: [22.9449, 40.6366],
     },
     {
       id: 'site-athens',
+      name: { vi: 'A-thên', en: 'Athens' },
       coordinates: [23.7275, 37.9838],
     },
     {
       id: 'site-corinth',
+      name: { vi: 'Cô-rinh-tô', en: 'Corinth' },
       coordinates: [22.879, 37.906],
     },
     {
       id: 'site-rome',
+      name: { vi: 'Rô-ma', en: 'Rome' },
       coordinates: [12.4964, 41.9028],
     },
     {
       id: 'site-alexandria',
+      name: { vi: 'A-lịch-sơn', en: 'Alexandria' },
       coordinates: [29.9187, 31.2001],
     },
     {
       id: 'site-libnah',
+      name: { vi: 'Líp-na', en: 'Libnah' },
       coordinates: [34.87, 31.58],
     },
     {
       id: 'site-libnah-alt',
+      name: { vi: 'Líp-na (địa điểm khác)', en: 'Libnah (alternate site)' },
       coordinates: [34.92, 31.62],
     },
     {
       id: 'site-modein',
+      name: { vi: 'Mô-đin', en: 'Modi’in' },
       coordinates: [35.0, 31.89],
     },
     {
       id: 'site-bethulia',
+      name: { vi: 'Bê-tu-li-a', en: 'Bethulia' },
       coordinates: [35.28, 32.48],
     },
     {
       id: 'site-sinai',
+      name: { vi: 'Núi Si-na-i', en: 'Mount Sinai' },
       coordinates: [33.95, 28.54],
     },
     {
       id: 'site-nineveh',
+      name: { vi: 'Ni-ni-ve', en: 'Nineveh (Mosul)' },
       coordinates: [43.15, 36.36],
     },
     {
       id: 'site-babylon',
+      name: { vi: 'Ba-by-lôn', en: 'Babylon' },
       coordinates: [44.42, 32.54],
     },
     {
       id: 'site-susa',
+      name: { vi: 'Su-sơ', en: 'Susa (Shush)' },
       coordinates: [48.25, 32.19],
     },
     {
       id: 'site-emmaus',
+      name: { vi: 'Em-ma-út', en: 'Emmaus (Nicopolis)' },
       coordinates: [34.99, 31.84],
     },
     {
       id: 'site-bethany',
+      name: { vi: 'Bê-tha-ni', en: 'Bethany (al-Eizariya)' },
       coordinates: [35.26, 31.77],
     },
     {
       id: 'site-cana',
+      name: { vi: 'Ca-na', en: 'Cana (Khirbet Qana)' },
       coordinates: [35.34, 32.75],
     },
     {
       id: 'site-magdala',
+      name: { vi: 'Ma-ga-đan', en: 'Magdala (Migdal)' },
       coordinates: [35.51, 32.83],
     },
     {
       id: 'site-caesarea-philippi',
+      name: { vi: 'Sê-sa-rê Phi-líp', en: 'Caesarea Philippi (Banias)' },
       coordinates: [35.69, 33.25],
     },
     {
       id: 'site-tyre',
+      name: { vi: 'Ty-rơ', en: 'Tyre (Sour)' },
       coordinates: [35.2, 33.27],
     },
     {
       id: 'site-sidon',
+      name: { vi: 'Si-đôn', en: 'Sidon (Saida)' },
       coordinates: [35.37, 33.56],
     },
     {
       id: 'site-sychar',
+      name: { vi: 'Si-kha', en: 'Sychar (Askar)' },
       coordinates: [35.29, 32.21],
     },
     {
       id: 'site-sepphoris',
+      name: { vi: 'Sép-phô-rít', en: 'Sepphoris (Zippori)' },
       coordinates: [35.27, 32.75],
     },
     {
       id: 'site-rameses',
+      name: { vi: 'Pi-Ra-me-se', en: 'Pi-Ramesses (Qantir)' },
       coordinates: [31.83, 30.8],
     },
   ],

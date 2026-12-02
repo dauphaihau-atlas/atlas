@@ -13,6 +13,7 @@ import {
   type JourneyFeatureCollection,
   type JourneyStop,
   type LocalizedBook,
+  type LocalizedModernSite,
   type LocalizedTradition,
   type ModernSite,
   type PendingPlaceRecord,
@@ -35,7 +36,7 @@ import {
   type ValidatedPlacesSource,
 } from './validate';
 
-const SCHEMA_VERSION = 3 as const;
+const SCHEMA_VERSION = 5 as const;
 const REFERENCE_NUMBERING = 'editorial' as const;
 const LICENSE = 'proprietary';
 /**
@@ -144,7 +145,11 @@ function canonicalSharedSource(source: PlacesSource): string {
 
 /** First 8 hex chars of the SHA-256 of the canonical shared source. */
 export function computeVersion(source: PlacesSource): string {
-  return createHash('sha256').update(canonicalSharedSource(source)).digest('hex').slice(0, 8);
+  return createHash('sha256')
+    .update(`v${SCHEMA_VERSION}:`)
+    .update(canonicalSharedSource(source))
+    .digest('hex')
+    .slice(0, 8);
 }
 
 function buildFeatureCollection(
@@ -182,6 +187,18 @@ function buildFeatureCollection(
             status: identification.status,
             confidence: identification.confidence,
           },
+          identifications: [...place.identifications]
+            .sort((left, right) => (
+              Number(right.primary === true) - Number(left.primary === true)
+              || byString(left.id, right.id)
+            ))
+            .map((candidate) => ({
+              id: candidate.id,
+              modernSiteId: candidate.modernSiteId,
+              status: candidate.status,
+              confidence: candidate.confidence,
+              primary: candidate.primary === true,
+            })),
           identificationCount: place.identifications.length,
         },
       };
@@ -228,6 +245,18 @@ function buildLineArtifact(
     }));
 
   return { type: 'FeatureCollection', features };
+}
+
+function buildModernSitesArtifact(
+  source: PlacesSource,
+  locale: PlaceLocale,
+): LocalizedModernSite[] {
+  return [...source.modernSites]
+    .sort((left, right) => byString(left.id, right.id))
+    .map((site: ModernSite) => ({
+      id: site.id,
+      name: site.name[locale],
+    }));
 }
 
 function buildBooksArtifact(source: PlacesSource, locale: PlaceLocale): LocalizedBook[] {
@@ -331,6 +360,7 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
   const files: Record<string, string> = {};
   for (const locale of PLACE_LOCALES) {
     files[`places/${locale}.json`] = toJson(buildFeatureCollection(source, locale));
+    files[`modern-sites/${locale}.json`] = toJson(buildModernSitesArtifact(source, locale));
     files[`pending/${locale}.json`] = toJson(buildPendingArtifact(source, locale));
     files[`lines/${locale}.json`] = toJson(buildLineArtifact(source, locale));
     files[`books/${locale}.json`] = toJson(buildBooksArtifact(source, locale));
@@ -362,6 +392,11 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
         license: LICENSE,
         attribution: ATTRIBUTION,
         locales: localizedDataset('places'),
+      },
+      modernSites: {
+        license: LICENSE,
+        attribution: ATTRIBUTION,
+        locales: localizedDataset('modern-sites'),
       },
       pending: {
         license: LICENSE,

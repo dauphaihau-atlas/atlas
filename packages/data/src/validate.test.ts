@@ -19,7 +19,11 @@ import {
 import { PLACES_SOURCE } from './sources/places';
 import { summarizeSource, validateSource } from './validate';
 
-const modernSite: ModernSite = { id: 'site-test', coordinates: [35, 31] };
+const modernSite: ModernSite = {
+  id: 'site-test',
+  name: { vi: 'Nơi thử', en: 'Test site' },
+  coordinates: [35, 31],
+};
 const identification: Identification = {
   id: 'identification-test',
   modernSiteId: 'site-test',
@@ -268,9 +272,13 @@ describe('validateSource', () => {
     expect(source.references).toHaveLength(43);
     expect(source.journeys).toHaveLength(3);
     expect(source.traditions).toHaveLength(4);
-    expect(source.places.every((entry) => entry.name.vi.length > 0 && entry.name.en.length > 0)).toBe(
+    expect(source.modernSites.every((site) => site.name.vi.length > 0 && site.name.en.length > 0)).toBe(
       true,
     );
+    expect(source.modernSites.find((site) => site.id === 'site-jericho')!.name).toEqual({
+      vi: 'Tell es-Sultan',
+      en: 'Tell es-Sultan',
+    });
   });
 
   test('summarizes mapped, pending, lines, identifications and modern sites', () => {

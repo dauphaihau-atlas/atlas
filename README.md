@@ -31,12 +31,12 @@ path from `datasets.places.locales[locale]`, and fetches that GeoJSON file with
 the manifest version as a cache-busting query. Data is cached per locale in the
 browser; there is no API client in the web apps.
 
-The manifest is schema version 3 and reports `counts` (`places`, `mapped`,
+The manifest is schema version 5 and reports `counts` (`places`, `mapped`,
 `pending`, `lines`, `identifications`, `modernSites`, `books`, `references`,
 `journeys`, `traditions`) plus `referenceNumbering: "editorial"`. The seed is
 illustrative, never a verified gazetteer, and the manifest carries that
 attribution on every dataset. `datasets.places` is the app-facing catalog; the
-other entries are served to future UI surfaces and validators:
+other entries feed the v4 app surfaces and validators:
 
 | Dataset | Artifact | Shape |
 | --- | --- | --- |
@@ -49,8 +49,9 @@ other entries are served to future UI surfaces and validators:
 | `traditions` | `traditions/{vi,en}.json` | localized claimed-site traditions |
 
 Each localized place dataset contains only mapped point places: a `Feature`
-carries the point geometry and flat `slug`, `name`, `category` and `tier`, plus
-a nested `identification` (`id`, `modernSiteId`, `status`, `confidence`) and
+carries the point geometry and flat `slug`, `name`, `category` and `tier`, the
+primary `identification` (`id`, `modernSiteId`, `status`, `confidence`), the
+full `identifications` candidate array (each with `primary`), and
 `identificationCount`. Pending places (no geometry, no identifications) and
 waterway lines never appear there, so the app contract stays point-only.
 `references.json` uses one editorial numbering; book identity is the canonical
