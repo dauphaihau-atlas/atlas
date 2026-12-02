@@ -4,7 +4,7 @@ test('atlas shell renders for visual review', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByTestId('atlas-map')).toBeVisible();
-  await expect(page.getByText('30 places')).toBeVisible();
+  await expect(page.getByText(/\d+ places/)).toBeVisible();
   await expect(page.getByText('Select a place')).toBeVisible();
 
   await page.screenshot({

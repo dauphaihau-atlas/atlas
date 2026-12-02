@@ -6,7 +6,7 @@ test('English atlas is the default at /', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('link', { name: /Elora/ })).toBeVisible();
   await expect(page.getByTestId('atlas-map')).toBeVisible();
-  await expect(page.getByText('30 places')).toBeVisible();
+  await expect(page.getByText(/\d+ places/)).toBeVisible();
   await expect(page.getByText('Select a place')).toBeVisible();
 });
 

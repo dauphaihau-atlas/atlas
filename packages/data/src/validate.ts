@@ -1,8 +1,12 @@
 import {
   placesSourceSchema,
+  type Book,
+  type Journey,
   type ModernSite,
   type PlaceRecord,
   type PlacesSource,
+  type Reference,
+  type Tradition,
 } from './schema';
 import { PLACES_SOURCE } from './sources/places';
 
@@ -10,14 +14,18 @@ import { PLACES_SOURCE } from './sources/places';
 export interface ValidatedPlacesSource {
   modernSites: ModernSite[];
   places: PlaceRecord[];
+  books: Book[];
+  references: Reference[];
+  journeys: Journey[];
+  traditions: Tradition[];
 }
 
 /**
  * Validate the editorial source and its cross-record rules.
  *
  * Validation is a generation gate: any malformed record, duplicate id, or
- * broken identification reference aborts with a readable error instead of
- * producing artifacts the site would later choke on.
+ * broken reference aborts with a readable error instead of producing
+ * artifacts the site would later choke on.
  */
 export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesSource {
   const parsed = placesSourceSchema.safeParse(input);
@@ -30,7 +38,9 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
     throw new Error(`Invalid place source:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
   }
 
-  const { modernSites, places } = parsed.data;
+  const {
+    modernSites, places, books, references, journeys, traditions,
+  } = parsed.data;
   const errors: string[] = [];
 
   const modernSiteIds = new Set<string>();
@@ -51,6 +61,10 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
       errors.push(`places.${index}.slug: duplicate slug "${place.slug}"`);
     }
     placeSlugs.add(place.slug);
+
+    if (place.geometry && place.identifications.length > 0) {
+      errors.push(`${prefix}: a place with geometry must not have identifications`);
+    }
 
     const siteIdsInPlace = new Set<string>();
     let primaryCount = 0;
@@ -89,11 +103,107 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
     }
   });
 
+  const bookIds = new Set<string>();
+  const bookOrders = new Set<number>();
+  books.forEach((book, index) => {
+    if (bookIds.has(book.id)) {
+      errors.push(`books.${index}.id: duplicate book id "${book.id}"`);
+    }
+    bookIds.add(book.id);
+    if (bookOrders.has(book.order)) {
+      errors.push(`books.${index}.order: duplicate book order ${book.order}`);
+    }
+    bookOrders.add(book.order);
+  });
+
+  const placesBySlug = new Map(places.map((place) => [place.slug, place]));
+  const journeyIds = new Set<string>();
+  journeys.forEach((journey, index) => {
+    if (journeyIds.has(journey.id)) {
+      errors.push(`journeys.${index}.id: duplicate journey id "${journey.id}"`);
+    }
+    journeyIds.add(journey.id);
+  });
+
+  journeys.forEach((journey, index) => {
+    const prefix = `journeys.${index} (${journey.id})`;
+
+    const seenStops = new Set<string>();
+    journey.stopSlugs.forEach((slug, stopIndex) => {
+      const place = placesBySlug.get(slug);
+      if (!place) {
+        errors.push(`${prefix}.stopSlugs.${stopIndex}: unknown place "${slug}"`);
+        return;
+      }
+      if (!primaryIdentification(place)) {
+        errors.push(
+          `${prefix}.stopSlugs.${stopIndex}: place "${slug}" is not mapped (needs a primary identification)`,
+        );
+      }
+      if (seenStops.has(slug)) {
+        errors.push(`${prefix}.stopSlugs.${stopIndex}: duplicate stop "${slug}"`);
+      }
+      seenStops.add(slug);
+    });
+
+    journey.referenceIds.forEach((referenceId, referenceIndex) => {
+      if (!references.some((reference) => reference.id === referenceId)) {
+        errors.push(
+          `${prefix}.referenceIds.${referenceIndex}: unknown reference "${referenceId}"`,
+        );
+      }
+    });
+  });
+
+  const referenceIds = new Set<string>();
+  references.forEach((reference, index) => {
+    const prefix = `references.${index} (${reference.id})`;
+
+    if (referenceIds.has(reference.id)) {
+      errors.push(`references.${index}.id: duplicate reference id "${reference.id}"`);
+    }
+    referenceIds.add(reference.id);
+
+    if (!bookIds.has(reference.bookId)) {
+      errors.push(`${prefix}.bookId: unknown book "${reference.bookId}"`);
+    }
+
+    reference.placeSlugs.forEach((slug, placeIndex) => {
+      if (!placeSlugs.has(slug)) {
+        errors.push(`${prefix}.placeSlugs.${placeIndex}: unknown place "${slug}"`);
+      }
+    });
+
+    reference.journeyIds?.forEach((journeyId, journeyIndex) => {
+      if (!journeyIds.has(journeyId)) {
+        errors.push(
+          `${prefix}.journeyIds.${journeyIndex}: unknown journey "${journeyId}"`,
+        );
+      }
+    });
+  });
+
+  const traditionIds = new Set<string>();
+  traditions.forEach((tradition, index) => {
+    const prefix = `traditions.${index} (${tradition.id})`;
+
+    if (traditionIds.has(tradition.id)) {
+      errors.push(`traditions.${index}.id: duplicate tradition id "${tradition.id}"`);
+    }
+    traditionIds.add(tradition.id);
+
+    if (!placesBySlug.has(tradition.placeSlug)) {
+      errors.push(`${prefix}.placeSlug: unknown place "${tradition.placeSlug}"`);
+    }
+  });
+
   if (errors.length > 0) {
     throw new Error(`Invalid place source:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
   }
 
-  return { modernSites, places };
+  return {
+    modernSites, places, books, references, journeys, traditions,
+  };
 }
 
 /** The primary identification of a mapped place, or `undefined` when pending. */
@@ -103,30 +213,49 @@ export function primaryIdentification(
   return place.identifications.find((identification) => identification.primary === true);
 }
 
+/** Whether a place is drawn as a point because it has a primary identification. */
+export function isMappedPlace(place: PlaceRecord): boolean {
+  return primaryIdentification(place) !== undefined;
+}
+
+/** Whether a place is catalogued but has neither a point nor a line. */
+export function isPendingPlace(place: PlaceRecord): boolean {
+  return !place.geometry && place.identifications.length === 0;
+}
+
 /** Short human-readable summary of a validated source. */
 export function summarizeSource(source: PlacesSource): string {
-  const byCategory = { city: 0, region: 0, landmark: 0 };
+  const byCategory = {
+    city: 0, region: 0, landmark: 0, waterway: 0,
+  };
   const byConfidence = {
-    high: 0, medium: 0, low: 0, uncertain: 0, 
+    high: 0, medium: 0, low: 0, uncertain: 0,
   };
   let mapped = 0;
+  let pending = 0;
+  let lines = 0;
   let identifications = 0;
 
   for (const place of source.places) {
     byCategory[place.category] += 1;
     identifications += place.identifications.length;
-    if (primaryIdentification(place)) {
+    if (isMappedPlace(place)) {
       mapped += 1;
+    }
+    else if (place.geometry) {
+      lines += 1;
+    }
+    else {
+      pending += 1;
     }
     for (const identification of place.identifications) {
       byConfidence[identification.confidence] += 1;
     }
   }
 
-  const pending = source.places.length - mapped;
-  const categories = `cities ${byCategory.city}, regions ${byCategory.region}, landmarks ${byCategory.landmark}`;
+  const categories = `cities ${byCategory.city}, regions ${byCategory.region}, landmarks ${byCategory.landmark}, waterways ${byCategory.waterway}`;
   const confidences = `high ${byConfidence.high}, medium ${byConfidence.medium}, low ${byConfidence.low}, uncertain ${byConfidence.uncertain}`;
-  return `${source.places.length} places (${mapped} mapped, ${pending} pending), ${identifications} identifications, ${source.modernSites.length} modern sites; ${categories}; confidence: ${confidences}`;
+  return `${source.places.length} places (${mapped} mapped, ${pending} pending, ${lines} lines), ${identifications} identifications, ${source.modernSites.length} modern sites; ${categories}; confidence: ${confidences}; ${source.books.length} books, ${source.references.length} references, ${source.journeys.length} journeys, ${source.traditions.length} traditions`;
 }
 
 if (import.meta.main) {

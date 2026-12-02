@@ -1,4 +1,8 @@
 import type { PlacesSource } from '../schema';
+import { BOOKS } from './books';
+import { JOURNEYS } from './journeys';
+import { REFERENCES } from './references';
+import { TRADITIONS } from './traditions';
 
 /**
  * Illustrative places seed for the Elora map.
@@ -134,6 +138,78 @@ export const PLACES_SOURCE: PlacesSource = {
     {
       id: 'site-alexandria',
       coordinates: [29.9187, 31.2001],
+    },
+    {
+      id: 'site-libnah',
+      coordinates: [34.87, 31.58],
+    },
+    {
+      id: 'site-libnah-alt',
+      coordinates: [34.92, 31.62],
+    },
+    {
+      id: 'site-modein',
+      coordinates: [35.0, 31.89],
+    },
+    {
+      id: 'site-bethulia',
+      coordinates: [35.28, 32.48],
+    },
+    {
+      id: 'site-sinai',
+      coordinates: [33.95, 28.54],
+    },
+    {
+      id: 'site-nineveh',
+      coordinates: [43.15, 36.36],
+    },
+    {
+      id: 'site-babylon',
+      coordinates: [44.42, 32.54],
+    },
+    {
+      id: 'site-susa',
+      coordinates: [48.25, 32.19],
+    },
+    {
+      id: 'site-emmaus',
+      coordinates: [34.99, 31.84],
+    },
+    {
+      id: 'site-bethany',
+      coordinates: [35.26, 31.77],
+    },
+    {
+      id: 'site-cana',
+      coordinates: [35.34, 32.75],
+    },
+    {
+      id: 'site-magdala',
+      coordinates: [35.51, 32.83],
+    },
+    {
+      id: 'site-caesarea-philippi',
+      coordinates: [35.69, 33.25],
+    },
+    {
+      id: 'site-tyre',
+      coordinates: [35.2, 33.27],
+    },
+    {
+      id: 'site-sidon',
+      coordinates: [35.37, 33.56],
+    },
+    {
+      id: 'site-sychar',
+      coordinates: [35.29, 32.21],
+    },
+    {
+      id: 'site-sepphoris',
+      coordinates: [35.27, 32.75],
+    },
+    {
+      id: 'site-rameses',
+      coordinates: [31.83, 30.8],
     },
   ],
   places: [
@@ -587,5 +663,295 @@ export const PLACES_SOURCE: PlacesSource = {
         },
       ],
     },
+    {
+      slug: 'libnah',
+      name: { vi: 'Líp-na', en: 'Libnah' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-libnah',
+          modernSiteId: 'site-libnah',
+          status: 'proposed',
+          confidence: 'medium',
+          primary: true,
+        },
+        {
+          id: 'identification-libnah-alt',
+          modernSiteId: 'site-libnah-alt',
+          status: 'proposed',
+          confidence: 'low',
+        },
+      ],
+    },
+    {
+      slug: 'eden',
+      name: { vi: 'Ê-đen', en: 'Eden' },
+      category: 'region',
+      tier: 3,
+      identifications: [],
+    },
+    {
+      slug: 'modein',
+      name: { vi: 'Mô-đin', en: 'Modein' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-modein',
+          modernSiteId: 'site-modein',
+          status: 'proposed',
+          confidence: 'low',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'bethulia',
+      name: { vi: 'Bê-thu-li-a', en: 'Bethulia' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-bethulia',
+          modernSiteId: 'site-bethulia',
+          status: 'proposed',
+          confidence: 'uncertain',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'jordan-river',
+      name: { vi: 'Sông Gio-đan', en: 'Jordan River' },
+      category: 'waterway',
+      tier: 2,
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [35.57, 33.25],
+          [35.56, 32.9],
+          [35.55, 32.6],
+          [35.52, 32.2],
+          [35.47, 31.87],
+          [35.44, 31.7],
+        ],
+      },
+      identifications: [],
+    },
+    {
+      slug: 'sinai',
+      name: { vi: 'Xi-nai', en: 'Sinai' },
+      category: 'landmark',
+      tier: 1,
+      identifications: [
+        {
+          id: 'identification-sinai',
+          modernSiteId: 'site-sinai',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'nineveh',
+      name: { vi: 'Ni-ni-vê', en: 'Nineveh' },
+      category: 'city',
+      tier: 2,
+      identifications: [
+        {
+          id: 'identification-nineveh',
+          modernSiteId: 'site-nineveh',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'babylon',
+      name: { vi: 'Ba-by-lôn', en: 'Babylon' },
+      category: 'city',
+      tier: 2,
+      identifications: [
+        {
+          id: 'identification-babylon',
+          modernSiteId: 'site-babylon',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'susa',
+      name: { vi: 'Su-sơ', en: 'Susa' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-susa',
+          modernSiteId: 'site-susa',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'emmaus',
+      name: { vi: 'Em-ma-út', en: 'Emmaus' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-emmaus',
+          modernSiteId: 'site-emmaus',
+          status: 'proposed',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'bethany',
+      name: { vi: 'Bê-ta-ni-a', en: 'Bethany' },
+      category: 'city',
+      tier: 2,
+      identifications: [
+        {
+          id: 'identification-bethany',
+          modernSiteId: 'site-bethany',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'cana',
+      name: { vi: 'Ca-na', en: 'Cana' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-cana',
+          modernSiteId: 'site-cana',
+          status: 'proposed',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'magdala',
+      name: { vi: 'Ma-đa-la', en: 'Magdala' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-magdala',
+          modernSiteId: 'site-magdala',
+          status: 'identified',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'caesarea-philippi',
+      name: { vi: 'Sê-sa-rê Phi-líp', en: 'Caesarea Philippi' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-caesarea-philippi',
+          modernSiteId: 'site-caesarea-philippi',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'tyre',
+      name: { vi: 'Tia', en: 'Tyre' },
+      category: 'city',
+      tier: 2,
+      identifications: [
+        {
+          id: 'identification-tyre',
+          modernSiteId: 'site-tyre',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'sidon',
+      name: { vi: 'Si-đôn', en: 'Sidon' },
+      category: 'city',
+      tier: 2,
+      identifications: [
+        {
+          id: 'identification-sidon',
+          modernSiteId: 'site-sidon',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'sychar',
+      name: { vi: 'Si-kha', en: 'Sychar' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-sychar',
+          modernSiteId: 'site-sychar',
+          status: 'identified',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'sepphoris',
+      name: { vi: 'Xép-phô-ris', en: 'Sepphoris' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-sepphoris',
+          modernSiteId: 'site-sepphoris',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'rameses',
+      name: { vi: 'Ram-se', en: 'Rameses' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-rameses',
+          modernSiteId: 'site-rameses',
+          status: 'proposed',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
   ],
+  books: BOOKS,
+  references: REFERENCES,
+  journeys: JOURNEYS,
+  traditions: TRADITIONS,
 };

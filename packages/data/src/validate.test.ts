@@ -1,10 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  bookSchema,
   identificationSchema,
+  journeySchema,
   modernSiteSchema,
+  placeGeometrySchema,
   placeRecordSchema,
   placesSourceSchema,
+  referenceSchema,
+  traditionSchema,
+  type Book,
   type Identification,
   type ModernSite,
   type PlaceRecord,
@@ -28,7 +34,21 @@ const validPlace: PlaceRecord = {
   tier: 1,
   identifications: [identification],
 };
-const validSource: PlacesSource = { modernSites: [modernSite], places: [validPlace] };
+const genesis: Book = {
+  id: 'genesis',
+  name: { vi: 'Sáng Thế', en: 'Genesis' },
+  order: 1,
+  testament: 'old',
+  deuterocanonical: false,
+};
+const validSource: PlacesSource = {
+  modernSites: [modernSite],
+  places: [validPlace],
+  books: [genesis],
+  references: [],
+  journeys: [],
+  traditions: [],
+};
 
 function place(slug: string, overrides: Partial<PlaceRecord> = {}): PlaceRecord {
   return {
@@ -36,7 +56,7 @@ function place(slug: string, overrides: Partial<PlaceRecord> = {}): PlaceRecord 
     slug,
     identifications: [
       {
-        ...identification, id: `identification-${slug}`, modernSiteId: 'site-test', primary: true, 
+        ...identification, id: `identification-${slug}`, modernSiteId: 'site-test', primary: true,
       },
     ],
     ...overrides,
@@ -77,6 +97,29 @@ describe('placeRecordSchema', () => {
   test('accepts a valid record with and without identifications', () => {
     expect(placeRecordSchema.safeParse(validPlace).success).toBe(true);
     expect(placeRecordSchema.safeParse({ ...validPlace, identifications: [] }).success).toBe(true);
+  });
+
+  test('accepts a line geometry record and rejects a one-point line', () => {
+    const line = {
+      ...validPlace,
+      category: 'waterway',
+      identifications: [],
+      geometry: { type: 'LineString', coordinates: [[35.5, 33], [35.4, 31]] },
+    };
+    expect(placeRecordSchema.safeParse(line).success).toBe(true);
+    expect(
+      placeRecordSchema.safeParse({
+        ...line,
+        geometry: { type: 'LineString', coordinates: [[35.5, 33]] },
+      }).success,
+    ).toBe(false);
+    expect(
+      placeRecordSchema.safeParse({
+        ...line,
+        geometry: { type: 'LineString', coordinates: [[181, 33], [35.4, 31]] },
+      }).success,
+    ).toBe(false);
+    expect(placeGeometrySchema.safeParse(line.geometry).success).toBe(true);
   });
 
   test('accepts optional external identifiers without leaking dataset shapes', () => {
@@ -137,9 +180,78 @@ describe('identificationSchema', () => {
   });
 });
 
+describe('bookSchema', () => {
+  test('accepts a canonical book and rejects a bad order or testament', () => {
+    expect(bookSchema.safeParse(genesis).success).toBe(true);
+    expect(bookSchema.safeParse({ ...genesis, order: 0 }).success).toBe(false);
+    expect(bookSchema.safeParse({ ...genesis, order: 74 }).success).toBe(false);
+    expect(bookSchema.safeParse({ ...genesis, testament: 'apocrypha' }).success).toBe(false);
+  });
+
+  test('rejects an invalid book id', () => {
+    expect(bookSchema.safeParse({ ...genesis, id: 'Genesis' }).success).toBe(false);
+  });
+});
+
+describe('referenceSchema', () => {
+  const reference = {
+    id: 'ref-test',
+    bookId: 'genesis',
+    chapter: 1,
+    verseStart: 3,
+    verseEnd: 5,
+    placeSlugs: ['test-place'],
+  };
+
+  test('accepts a range and a single verse', () => {
+    expect(referenceSchema.safeParse(reference).success).toBe(true);
+    expect(referenceSchema.safeParse({ ...reference, verseEnd: undefined }).success).toBe(true);
+  });
+
+  test('rejects an inverted range, empty places, and bad chapter numbers', () => {
+    expect(referenceSchema.safeParse({ ...reference, verseEnd: 2 }).success).toBe(false);
+    expect(referenceSchema.safeParse({ ...reference, placeSlugs: [] }).success).toBe(false);
+    expect(referenceSchema.safeParse({ ...reference, chapter: 0 }).success).toBe(false);
+    expect(referenceSchema.safeParse({ ...reference, verseStart: 0 }).success).toBe(false);
+  });
+});
+
+describe('journeySchema', () => {
+  test('requires at least two stops', () => {
+    const journey = {
+      id: 'journey-test',
+      name: { vi: 'Hành trình', en: 'Test journey' },
+      stopSlugs: ['test-place', 'test-place-2'],
+      referenceIds: [],
+    };
+    expect(journeySchema.safeParse(journey).success).toBe(true);
+    expect(journeySchema.safeParse({ ...journey, stopSlugs: ['test-place'] }).success).toBe(false);
+  });
+});
+
+describe('traditionSchema', () => {
+  test('accepts a claim and rejects an unknown confidence', () => {
+    const tradition = {
+      id: 'tradition-test',
+      placeSlug: 'test-place',
+      claim: { vi: 'Truyền thống', en: 'Test tradition' },
+      siteName: 'Test site',
+      confidence: 'medium',
+    };
+    expect(traditionSchema.safeParse(tradition).success).toBe(true);
+    expect(traditionSchema.safeParse({ ...tradition, confidence: 'sure' }).success).toBe(false);
+    expect(traditionSchema.safeParse({ ...tradition, siteName: '   ' }).success).toBe(false);
+  });
+});
+
 describe('placesSourceSchema', () => {
-  test('accepts a valid source container', () => {
+  test('accepts a valid source container and defaults new collections', () => {
     expect(placesSourceSchema.safeParse(validSource).success).toBe(true);
+    const parsed = placesSourceSchema.parse({ modernSites: [modernSite], places: [validPlace] });
+    expect(parsed.books).toEqual([]);
+    expect(parsed.references).toEqual([]);
+    expect(parsed.journeys).toEqual([]);
+    expect(parsed.traditions).toEqual([]);
   });
 
   test('rejects a missing modernSites container', () => {
@@ -150,41 +262,50 @@ describe('placesSourceSchema', () => {
 describe('validateSource', () => {
   test('accepts the shipped editorial source', () => {
     const source = validateSource(PLACES_SOURCE);
-    expect(source.modernSites).toHaveLength(30);
-    expect(source.places).toHaveLength(30);
-    expect(
-      source.places.every(
-        (entry) => entry.identifications.length === 1 && entry.identifications[0]!.primary === true,
-      ),
-    ).toBe(true);
+    expect(source.modernSites).toHaveLength(48);
+    expect(source.places).toHaveLength(49);
+    expect(source.books).toHaveLength(73);
+    expect(source.references).toHaveLength(43);
+    expect(source.journeys).toHaveLength(3);
+    expect(source.traditions).toHaveLength(4);
     expect(source.places.every((entry) => entry.name.vi.length > 0 && entry.name.en.length > 0)).toBe(
       true,
     );
   });
 
-  test('summarizes mapped, pending, identifications and modern sites', () => {
+  test('summarizes mapped, pending, lines, identifications and modern sites', () => {
     expect(summarizeSource(PLACES_SOURCE)).toContain(
-      '30 places (30 mapped, 0 pending), 30 identifications, 30 modern sites',
+      '49 places (47 mapped, 1 pending, 1 lines), 48 identifications, 48 modern sites',
     );
 
     const withPending: PlacesSource = {
-      modernSites: PLACES_SOURCE.modernSites,
+      ...PLACES_SOURCE,
       places: [
         ...PLACES_SOURCE.places,
         place('pending-place', { identifications: [] }),
       ],
     };
     expect(summarizeSource(withPending)).toContain(
-      '31 places (30 mapped, 1 pending), 30 identifications, 30 modern sites',
+      '50 places (47 mapped, 2 pending, 1 lines), 48 identifications, 48 modern sites',
     );
   });
 
-  test('accepts a place with no identifications as pending', () => {
+  test('accepts a place with no identifications as pending and geometry without identifications', () => {
     const source = validateSource({
       modernSites: [modernSite],
-      places: [{ ...validPlace, identifications: [] }],
+      places: [
+        { ...validPlace, identifications: [] },
+        {
+          ...validPlace,
+          slug: 'line-place',
+          category: 'waterway',
+          identifications: [],
+          geometry: { type: 'LineString', coordinates: [[35, 31], [35.5, 31.5]] },
+        },
+      ],
     });
     expect(source.places[0]!.identifications).toEqual([]);
+    expect(source.places[1]!.geometry?.type).toBe('LineString');
   });
 
   test('accepts one modern site matched by several places', () => {
@@ -264,6 +385,20 @@ describe('validateSource', () => {
     ).toThrow(/a place with identifications needs a primary/);
   });
 
+  test('rejects a geometry place that also has identifications', () => {
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [
+          place('line-with-id', {
+            category: 'waterway',
+            geometry: { type: 'LineString', coordinates: [[35, 31], [35.5, 31.5]] },
+          }),
+        ],
+      }),
+    ).toThrow(/a place with geometry must not have identifications/);
+  });
+
   test('rejects a place matching the same modern site twice', () => {
     expect(() =>
       validateSource({
@@ -278,6 +413,121 @@ describe('validateSource', () => {
         ],
       }),
     ).toThrow(/matches modern site "site-test" more than once/);
+  });
+
+  test('rejects duplicate book ids and orders', () => {
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [],
+        books: [genesis, { ...genesis, order: 2 }],
+      }),
+    ).toThrow(/duplicate book id "genesis"/);
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [],
+        books: [genesis, { ...genesis, id: 'exodus' }],
+      }),
+    ).toThrow(/duplicate book order 1/);
+  });
+
+  test('rejects references with unknown books, places or journeys', () => {
+    const reference = {
+      id: 'ref-test',
+      bookId: 'genesis',
+      chapter: 1,
+      verseStart: 1,
+      placeSlugs: ['test-place'],
+    };
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace],
+        books: [genesis],
+        references: [{ ...reference, bookId: 'nowhere' }],
+      }),
+    ).toThrow(/unknown book "nowhere"/);
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace],
+        books: [genesis],
+        references: [{ ...reference, placeSlugs: ['nowhere'] }],
+      }),
+    ).toThrow(/unknown place "nowhere"/);
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace],
+        books: [genesis],
+        references: [{ ...reference, journeyIds: ['nowhere'] }],
+      }),
+    ).toThrow(/unknown journey "nowhere"/);
+  });
+
+  test('rejects journeys with unknown, unmapped or duplicate stops and unknown references', () => {
+    const journey = {
+      id: 'journey-test',
+      name: { vi: 'Hành trình', en: 'Test journey' },
+      stopSlugs: ['test-place', 'test-place-2'],
+      referenceIds: [],
+    };
+
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace],
+        journeys: [journey],
+      }),
+    ).toThrow(/stopSlugs.1: unknown place "test-place-2"/);
+
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace, place('pending-place', { identifications: [] })],
+        journeys: [{ ...journey, stopSlugs: ['test-place', 'pending-place'] }],
+      }),
+    ).toThrow(/is not mapped/);
+
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace, place('test-place-2')],
+        journeys: [{ ...journey, stopSlugs: ['test-place', 'test-place', 'test-place-2'] }],
+      }),
+    ).toThrow(/duplicate stop "test-place"/);
+
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace, place('test-place-2')],
+        journeys: [{ ...journey, referenceIds: ['ref-nowhere'] }],
+      }),
+    ).toThrow(/unknown reference "ref-nowhere"/);
+  });
+
+  test('rejects traditions for unknown places and duplicate ids', () => {
+    const tradition = {
+      id: 'tradition-test',
+      placeSlug: 'test-place',
+      claim: { vi: 'Truyền thống', en: 'Test tradition' },
+      siteName: 'Test site',
+    };
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace],
+        traditions: [{ ...tradition, placeSlug: 'nowhere' }],
+      }),
+    ).toThrow(/unknown place "nowhere"/);
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace],
+        traditions: [tradition, { ...tradition }],
+      }),
+    ).toThrow(/duplicate tradition id "tradition-test"/);
   });
 
   test('rejects malformed records with a readable error', () => {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Categories a catalogued place can belong to. */
-export const PLACE_CATEGORIES = ['city', 'region', 'landmark'] as const;
+export const PLACE_CATEGORIES = ['city', 'region', 'landmark', 'waterway'] as const;
 export type PlaceCategory = (typeof PLACE_CATEGORIES)[number];
 
 /** How certain the identification of a modern site is. */
@@ -44,6 +44,8 @@ const coordinatesSchema = z.tuple([
   z.number().finite().min(-90, 'latitude must be >= -90').max(90, 'latitude must be <= 90'),
 ]);
 
+const nameSchema = z.object({ vi: nonEmptyName, en: nonEmptyName });
+
 /** A modern site: the actual point on the ground that identifications target. */
 export const modernSiteSchema = z.object({
   id: idSchema,
@@ -65,14 +67,23 @@ export const identificationSchema = z.object({
 
 export type Identification = z.infer<typeof identificationSchema>;
 
+/** Non-point place geometry, `[longitude, latitude]` pairs. */
+export const placeGeometrySchema = z.object({
+  type: z.literal('LineString'),
+  coordinates: z.array(coordinatesSchema).min(2, 'a line needs at least two coordinates'),
+});
+
+export type PlaceGeometry = z.infer<typeof placeGeometrySchema>;
+
 const externalId = z.string().trim().min(1, 'external id must not be empty');
 
 /** Editorial place record as authored in `src/sources/places.ts`. */
 export const placeRecordSchema = z.object({
   slug: idSchema,
-  name: z.object({ vi: nonEmptyName, en: nonEmptyName }),
+  name: nameSchema,
   category: z.enum(PLACE_CATEGORIES),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  geometry: placeGeometrySchema.optional(),
   identifications: z.array(identificationSchema),
   externalIds: z
     .object({
@@ -85,10 +96,66 @@ export const placeRecordSchema = z.object({
 
 export type PlaceRecord = z.infer<typeof placeRecordSchema>;
 
+/** A book of the fixed Catholic canon, in NABRE-style order. */
+export const bookSchema = z.object({
+  id: idSchema,
+  name: nameSchema,
+  order: z.number().int().min(1).max(73),
+  testament: z.enum(['old', 'new']),
+  deuterocanonical: z.boolean(),
+});
+
+export type Book = z.infer<typeof bookSchema>;
+
+/** A structured Bible reference; numbering is editorial, declared in the manifest. */
+export const referenceSchema = z
+  .object({
+    id: idSchema,
+    bookId: idSchema,
+    chapter: z.number().int().min(1),
+    verseStart: z.number().int().min(1),
+    verseEnd: z.number().int().min(1).optional(),
+    placeSlugs: z.array(idSchema).min(1, 'a reference needs at least one place'),
+    journeyIds: z.array(idSchema).optional(),
+  })
+  .refine(
+    (reference) =>
+      reference.verseEnd === undefined || reference.verseEnd >= reference.verseStart,
+    { message: 'verseEnd must not precede verseStart', path: ['verseEnd'] },
+  );
+
+export type Reference = z.infer<typeof referenceSchema>;
+
+/** An ordered itinerary between mapped places. */
+export const journeySchema = z.object({
+  id: idSchema,
+  name: nameSchema,
+  description: nameSchema.optional(),
+  stopSlugs: z.array(idSchema).min(2, 'a journey needs at least two stops'),
+  referenceIds: z.array(idSchema),
+});
+
+export type Journey = z.infer<typeof journeySchema>;
+
+/** An editorial tradition attaching a claimed site to a place. */
+export const traditionSchema = z.object({
+  id: idSchema,
+  placeSlug: idSchema,
+  claim: nameSchema,
+  siteName: nonEmptyName,
+  confidence: z.enum(IDENTIFICATION_CONFIDENCES).optional(),
+});
+
+export type Tradition = z.infer<typeof traditionSchema>;
+
 /** The locale-independent editorial source. */
 export const placesSourceSchema = z.object({
   modernSites: z.array(modernSiteSchema),
   places: z.array(placeRecordSchema),
+  books: z.array(bookSchema).default([]),
+  references: z.array(referenceSchema).default([]),
+  journeys: z.array(journeySchema).default([]),
+  traditions: z.array(traditionSchema).default([]),
 });
 
 export type PlacesSource = z.infer<typeof placesSourceSchema>;
@@ -130,11 +197,99 @@ export interface PlaceFeatureCollection {
   features: PlaceFeature[];
 }
 
-/** Dataset entry in `manifest.json`. */
+/** A pending place: catalogued but not yet locatable on the map. */
+export interface PendingPlaceProperties {
+  slug: string;
+  name: string;
+  category: PlaceCategory;
+  tier: PlaceTier;
+}
+
+export type PendingPlaceRecord = PendingPlaceProperties;
+
+/** A line feature for a geometry place. */
+export interface PlaceLineFeatureProperties {
+  slug: string;
+  name: string;
+  category: PlaceCategory;
+  tier: PlaceTier;
+}
+
+export interface PlaceLineGeometry {
+  type: 'LineString';
+  coordinates: [number, number][];
+}
+
+export interface PlaceLineFeature {
+  type: 'Feature';
+  id: string;
+  geometry: PlaceLineGeometry;
+  properties: PlaceLineFeatureProperties;
+}
+
+export interface PlaceLineFeatureCollection {
+  type: 'FeatureCollection';
+  features: PlaceLineFeature[];
+}
+
+/** A localized canonical book. */
+export interface LocalizedBook {
+  id: string;
+  name: string;
+  order: number;
+  testament: Book['testament'];
+  deuterocanonical: boolean;
+}
+
+/** A localized journey stop carrying its primary site coordinates. */
+export interface JourneyStop {
+  slug: string;
+  name: string;
+  order: number;
+  coordinates: [number, number];
+}
+
+export interface JourneyFeatureProperties {
+  id: string;
+  name: string;
+  description?: string;
+  stops: JourneyStop[];
+  referenceIds: string[];
+}
+
+export interface JourneyFeature {
+  type: 'Feature';
+  id: string;
+  geometry: PlaceLineGeometry;
+  properties: JourneyFeatureProperties;
+}
+
+export interface JourneyFeatureCollection {
+  type: 'FeatureCollection';
+  features: JourneyFeature[];
+}
+
+/** A localized tradition claim. */
+export interface LocalizedTradition {
+  id: string;
+  placeSlug: string;
+  claim: string;
+  siteName: string;
+  confidence?: IdentificationConfidence;
+}
+
+/** A localized maintenance dataset entry in `manifest.json`. */
 export interface ManifestDataset {
   license: string;
   attribution: string;
   locales: Record<PlaceLocale, string>;
+}
+
+/** A locale-independent dataset entry in `manifest.json`. */
+export interface ManifestSharedDataset {
+  license: string;
+  attribution: string;
+  path: string;
 }
 
 /** Counts of the whole catalog, including places that are not on the map. */
@@ -142,16 +297,30 @@ export interface PlacesManifestCounts {
   places: number;
   mapped: number;
   pending: number;
+  lines: number;
   identifications: number;
   modernSites: number;
+  books: number;
+  references: number;
+  journeys: number;
+  traditions: number;
 }
 
 /** `manifest.json` shape consumed by the static site. */
 export interface PlacesManifest {
-  schemaVersion: 2;
+  schemaVersion: 3;
   version: string;
   defaultLocale: PlaceLocale;
   locales: PlaceLocale[];
-  datasets: { places: ManifestDataset };
+  referenceNumbering: 'editorial';
+  datasets: {
+    places: ManifestDataset;
+    pending: ManifestDataset;
+    lines: ManifestDataset;
+    books: ManifestDataset;
+    journeys: ManifestDataset;
+    traditions: ManifestDataset;
+    references: ManifestSharedDataset;
+  };
   counts: PlacesManifestCounts;
 }

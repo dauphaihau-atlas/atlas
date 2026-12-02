@@ -18,7 +18,7 @@ backend in this repository.
 `packages/data` generates the atlas data into `apps/app/public/data`:
 
 ```bash
-bun run generate:data   # writes public/data/{manifest.json,places/{vi,en}.json}
+bun run generate:data   # writes the manifest and every dataset under public/data
 bun run check:data      # validates the generated output
 ```
 
@@ -31,12 +31,32 @@ path from `datasets.places.locales[locale]`, and fetches that GeoJSON file with
 the manifest version as a cache-busting query. Data is cached per locale in the
 browser; there is no API client in the web apps.
 
-The manifest is schema version 2 and reports `counts` (`places`, `mapped`,
-`pending`, `identifications`, `modernSites`). Each localized dataset contains
-only mapped places: a `Feature` carries the point geometry and flat `slug`,
-`name`, `category` and `tier`, plus a nested `identification` (`id`,
-`modernSiteId`, `status`, `confidence`) and `identificationCount`. Pending
-places are counted in the manifest but have no feature in the dataset yet.
+The manifest is schema version 3 and reports `counts` (`places`, `mapped`,
+`pending`, `lines`, `identifications`, `modernSites`, `books`, `references`,
+`journeys`, `traditions`) plus `referenceNumbering: "editorial"`. The seed is
+illustrative, never a verified gazetteer, and the manifest carries that
+attribution on every dataset. `datasets.places` is the app-facing catalog; the
+other entries are served to future UI surfaces and validators:
+
+| Dataset | Artifact | Shape |
+| --- | --- | --- |
+| `places` | `places/{vi,en}.json` | GeoJSON points, mapped places only |
+| `pending` | `pending/{vi,en}.json` | `{slug, name, category, tier}` array |
+| `lines` | `lines/{vi,en}.json` | GeoJSON `LineString` features |
+| `books` | `books/{vi,en}.json` | 73 localized canonical books by order |
+| `references` | `references.json` | shared structured references |
+| `journeys` | `journeys/{vi,en}.json` | GeoJSON journey routes and ordered stops |
+| `traditions` | `traditions/{vi,en}.json` | localized claimed-site traditions |
+
+Each localized place dataset contains only mapped point places: a `Feature`
+carries the point geometry and flat `slug`, `name`, `category` and `tier`, plus
+a nested `identification` (`id`, `modernSiteId`, `status`, `confidence`) and
+`identificationCount`. Pending places (no geometry, no identifications) and
+waterway lines never appear there, so the app contract stays point-only.
+`references.json` uses one editorial numbering; book identity is the canonical
+Catholic list (Letter of Jeremiah inside Baruch, Susanna and Bel inside Daniel),
+and only Tobit, Judith, Wisdom, Sirach, Baruch, 1 Maccabees and 2 Maccabees are
+flagged deuterocanonical.
 
 ### Static hosting
 
