@@ -4,11 +4,14 @@ export type PlaceCategory = 'city' | 'region' | 'landmark';
 
 export type PlaceConfidence = 'high' | 'medium' | 'uncertain';
 
+export type PlaceTier = 1 | 2 | 3;
+
 export type PlaceFeatureProperties = {
   slug: string;
   name: string;
   category: PlaceCategory;
   confidence: PlaceConfidence;
+  tier: PlaceTier;
 };
 
 export type PlaceFeature = {
@@ -29,6 +32,8 @@ export type PlaceFeatureCollection = {
 const PLACE_CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark'];
 
 const PLACE_CONFIDENCES: readonly PlaceConfidence[] = ['high', 'medium', 'uncertain'];
+
+const PLACE_TIERS: readonly PlaceTier[] = [1, 2, 3];
 
 type UnknownFeature = {
   type?: unknown;
@@ -77,12 +82,13 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
   }
 
   const {
-    slug, name, category, confidence, 
+    slug, name, category, confidence, tier,
   } = properties as {
     slug?: unknown;
     name?: unknown;
     category?: unknown;
     confidence?: unknown;
+    tier?: unknown;
   };
 
   return (
@@ -90,6 +96,7 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     && typeof name === 'string'
     && PLACE_CATEGORIES.includes(category as PlaceCategory)
     && PLACE_CONFIDENCES.includes(confidence as PlaceConfidence)
+    && PLACE_TIERS.includes(tier as PlaceTier)
   );
 }
 

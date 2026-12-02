@@ -45,8 +45,8 @@ Editorial data is versioned source code; generated artifacts are not committed.
 
 - `src/features/atlas/map/` owns MapLibre: client-only via a dynamic
   `ssr: false` wrapper, gold place markers, selected marker, fly-to.
-- `NEXT_PUBLIC_MAP_STYLE_URL` selects the style; empty uses the public MapLibre
-  demo style.
+- The map always loads the bundled `/styles/atlas.json`; there is no style URL
+  environment override.
 - MapLibre's worker is copied to `public/maplibre/` by
   `apps/app/scripts/copy-maplibre-worker.mjs` on `predev`/`prebuild`; keep that
   script and `setWorkerUrl` in place for Turbopack.

@@ -22,6 +22,10 @@ import {
   MAP_STYLE_URL,
   MAP_WORKER_URL,
   PLACES_CIRCLE_PAINT,
+  PLACES_LABELS_FONT,
+  PLACES_LABELS_LAYER_ID,
+  PLACES_LABELS_MINOR_LAYER_ID,
+  PLACES_LABELS_PAINT,
   PLACES_LAYER_ID,
   PLACES_SOURCE_ID,
   SELECTED_CIRCLE_PAINT,
@@ -122,6 +126,57 @@ export default function MapCanvasInner({
         source: PLACES_SOURCE_ID,
         filter: ['==', ['get', 'slug'], ''] as FilterSpecification,
         paint: SELECTED_CIRCLE_PAINT,
+      });
+      map.addLayer({
+        id: PLACES_LABELS_LAYER_ID,
+        type: 'symbol',
+        source: PLACES_SOURCE_ID,
+        minzoom: 4,
+        filter: ['<=', ['get', 'tier'], 2] as FilterSpecification,
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': PLACES_LABELS_FONT,
+          'text-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            4, 11,
+            7, 12,
+            9, 13,
+            12, 14,
+          ],
+          'symbol-sort-key': ['get', 'tier'],
+          'text-anchor': 'top',
+          'text-offset': [0, 0.9],
+          'text-allow-overlap': false,
+          'text-ignore-placement': false,
+        },
+        paint: PLACES_LABELS_PAINT,
+      });
+      map.addLayer({
+        id: PLACES_LABELS_MINOR_LAYER_ID,
+        type: 'symbol',
+        source: PLACES_SOURCE_ID,
+        minzoom: 8,
+        filter: ['==', ['get', 'tier'], 3] as FilterSpecification,
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': PLACES_LABELS_FONT,
+          'text-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            8, 12,
+            10, 13,
+            12, 14,
+          ],
+          'symbol-sort-key': ['get', 'tier'],
+          'text-anchor': 'top',
+          'text-offset': [0, 0.9],
+          'text-allow-overlap': false,
+          'text-ignore-placement': false,
+        },
+        paint: PLACES_LABELS_PAINT,
       });
     });
 

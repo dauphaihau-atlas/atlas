@@ -55,6 +55,26 @@ describe('place artifacts', () => {
     }
   });
 
+  test('every localized feature carries a tier between 1 and 3', () => {
+    const { files } = buildPlaceArtifacts(PLACES_SOURCE);
+
+    for (const locale of ['vi', 'en'] as const) {
+      const collection = JSON.parse(files[`places/${locale}.json`]) as PlaceFeatureCollection;
+
+      for (const feature of collection.features) {
+        expect([1, 2, 3]).toContain(feature.properties.tier);
+      }
+    }
+  });
+
+  test('version changes when an editorial tier changes', () => {
+    const changed = PLACES_SOURCE.map((place) =>
+      place.slug === 'jerusalem' ? { ...place, tier: 3 as const } : place,
+    );
+
+    expect(computeVersion(changed)).not.toBe(computeVersion(PLACES_SOURCE));
+  });
+
   test('manifest matches the public contract', () => {
     const manifest = JSON.parse(buildPlaceArtifacts(PLACES_SOURCE).files['manifest.json']) as PlacesManifest;
 

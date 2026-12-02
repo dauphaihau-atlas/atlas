@@ -17,6 +17,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Giê-ru-sa-lem', en: 'Jerusalem' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [35.2137, 31.7683],
   },
   {
@@ -24,6 +25,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Bết-lê-hem', en: 'Bethlehem' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [35.2024, 31.7054],
   },
   {
@@ -31,6 +33,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Na-xa-rét', en: 'Nazareth' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [35.3035, 32.6996],
   },
   {
@@ -38,6 +41,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Giê-ri-cô', en: 'Jericho' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [35.4444, 31.8667],
   },
   {
@@ -45,6 +49,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Ca-bê-na-um', en: 'Capernaum' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [35.575, 32.8808],
   },
   {
@@ -52,6 +57,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Hếp-rôn', en: 'Hebron' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [35.0998, 31.5326],
   },
   {
@@ -59,6 +65,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Bê-e-sê-ba', en: 'Beersheba' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [34.7915, 31.2518],
   },
   {
@@ -66,6 +73,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Ga-xa', en: 'Gaza' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [34.4667, 31.5017],
   },
   {
@@ -73,6 +81,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Át-kê-lôn', en: 'Ashkelon' },
     category: 'city',
     confidence: 'high',
+    tier: 3,
     coordinates: [34.5715, 31.6688],
   },
   {
@@ -80,6 +89,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Gia-phô', en: 'Jaffa' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [34.752, 32.054],
   },
   {
@@ -87,6 +97,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Sê-sa-rê', en: 'Caesarea' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [34.8917, 32.5],
   },
   {
@@ -94,6 +105,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Sa-ma-ri', en: 'Samaria' },
     category: 'region',
     confidence: 'high',
+    tier: 2,
     coordinates: [35.1907, 32.2764],
   },
   {
@@ -101,6 +113,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Si-chem', en: 'Shechem' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [35.281, 32.221],
   },
   {
@@ -108,6 +121,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Bê-tên', en: 'Bethel' },
     category: 'city',
     confidence: 'uncertain',
+    tier: 3,
     coordinates: [35.238, 31.927],
   },
   {
@@ -115,6 +129,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Đan', en: 'Dan' },
     category: 'city',
     confidence: 'high',
+    tier: 3,
     coordinates: [35.652, 33.248],
   },
   {
@@ -122,6 +137,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Hát-so', en: 'Hazor' },
     category: 'city',
     confidence: 'high',
+    tier: 3,
     coordinates: [35.5667, 33.0167],
   },
   {
@@ -129,6 +145,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Mê-ghi-đô', en: 'Megiddo' },
     category: 'landmark',
     confidence: 'high',
+    tier: 2,
     coordinates: [35.1844, 32.5853],
   },
   {
@@ -136,6 +153,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Gít-rê-ên', en: 'Jezreel' },
     category: 'region',
     confidence: 'medium',
+    tier: 3,
     coordinates: [35.329, 32.557],
   },
   {
@@ -143,6 +161,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Giê-ra-sa', en: 'Jerash' },
     category: 'landmark',
     confidence: 'high',
+    tier: 3,
     coordinates: [35.891, 32.274],
   },
   {
@@ -150,6 +169,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Am-man', en: 'Amman' },
     category: 'city',
     confidence: 'high',
+    tier: 3,
     coordinates: [35.9106, 31.9539],
   },
   {
@@ -157,6 +177,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Pê-tra', en: 'Petra' },
     category: 'landmark',
     confidence: 'high',
+    tier: 3,
     coordinates: [35.4444, 30.3285],
   },
   {
@@ -164,6 +185,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Đa-mách', en: 'Damascus' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [36.2913, 33.5102],
   },
   {
@@ -171,6 +193,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'An-ti-ốt', en: 'Antioch' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [36.1606, 36.2022],
   },
   {
@@ -178,6 +201,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Ê-phê-sô', en: 'Ephesus' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [27.3417, 37.9397],
   },
   {
@@ -185,6 +209,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Phi-líp', en: 'Philippi' },
     category: 'city',
     confidence: 'high',
+    tier: 3,
     coordinates: [24.2867, 41.0136],
   },
   {
@@ -192,6 +217,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Tê-sa-lô-ni-ca', en: 'Thessalonica' },
     category: 'city',
     confidence: 'high',
+    tier: 3,
     coordinates: [22.9449, 40.6366],
   },
   {
@@ -199,6 +225,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'A-thên', en: 'Athens' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [23.7275, 37.9838],
   },
   {
@@ -206,6 +233,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Cô-rinh-tô', en: 'Corinth' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [22.879, 37.906],
   },
   {
@@ -213,6 +241,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'Rô-ma', en: 'Rome' },
     category: 'city',
     confidence: 'high',
+    tier: 1,
     coordinates: [12.4964, 41.9028],
   },
   {
@@ -220,6 +249,7 @@ export const PLACES_SOURCE: readonly PlaceRecord[] = [
     name: { vi: 'A-lịch-sơn', en: 'Alexandria' },
     category: 'city',
     confidence: 'high',
+    tier: 2,
     coordinates: [29.9187, 31.2001],
   },
 ];

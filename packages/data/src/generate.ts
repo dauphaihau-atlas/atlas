@@ -45,6 +45,7 @@ function canonicalSharedPlaces(places: readonly PlaceRecord[]): string {
       slug: place.slug,
       category: place.category,
       confidence: place.confidence,
+      tier: place.tier,
       coordinates: [place.coordinates[0], place.coordinates[1]],
     })),
   );
@@ -72,6 +73,7 @@ function buildFeatureCollection(
         name: place.name[locale],
         category: place.category,
         confidence: place.confidence,
+        tier: place.tier,
       },
     })),
   };

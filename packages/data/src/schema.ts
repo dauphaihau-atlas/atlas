@@ -8,6 +8,10 @@ export type PlaceCategory = (typeof PLACE_CATEGORIES)[number];
 export const PLACE_CONFIDENCES = ['high', 'medium', 'low', 'uncertain'] as const;
 export type PlaceConfidence = (typeof PLACE_CONFIDENCES)[number];
 
+/** Editorial display priority, not a claim about historical importance. */
+export const PLACE_TIERS = [1, 2, 3] as const;
+export type PlaceTier = (typeof PLACE_TIERS)[number];
+
 /** Locales the place catalog is translated into. */
 export const PLACE_LOCALES = ['vi', 'en'] as const;
 export type PlaceLocale = (typeof PLACE_LOCALES)[number];
@@ -36,6 +40,7 @@ export const placeRecordSchema = z.object({
   name: z.object({ vi: nonEmptyName, en: nonEmptyName }),
   category: z.enum(PLACE_CATEGORIES),
   confidence: z.enum(PLACE_CONFIDENCES),
+  tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   coordinates: coordinatesSchema,
 });
 
@@ -47,6 +52,7 @@ export interface PlaceFeatureProperties {
   name: string;
   category: PlaceCategory;
   confidence: PlaceConfidence;
+  tier: PlaceTier;
 }
 
 /** GeoJSON Point geometry, `[longitude, latitude]`. */

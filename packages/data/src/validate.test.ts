@@ -9,6 +9,7 @@ const validPlace: PlaceRecord = {
   name: { vi: 'Nơi thử', en: 'Test place' },
   category: 'city',
   confidence: 'high',
+  tier: 1,
   coordinates: [35, 31],
 };
 
@@ -33,6 +34,23 @@ describe('placeRecordSchema', () => {
   test('rejects unknown category and confidence', () => {
     expect(placeRecordSchema.safeParse({ ...validPlace, category: 'village' }).success).toBe(false);
     expect(placeRecordSchema.safeParse({ ...validPlace, confidence: 'sure' }).success).toBe(false);
+  });
+
+  test('requires a tier between 1 and 3', () => {
+    expect(placeRecordSchema.safeParse({ ...validPlace, tier: 1 }).success).toBe(true);
+    expect(placeRecordSchema.safeParse({ ...validPlace, tier: 3 }).success).toBe(true);
+    expect(placeRecordSchema.safeParse({ ...validPlace, tier: 0 }).success).toBe(false);
+    expect(placeRecordSchema.safeParse({ ...validPlace, tier: 4 }).success).toBe(false);
+    expect(placeRecordSchema.safeParse({ ...validPlace, tier: 1.5 }).success).toBe(false);
+    expect(
+      placeRecordSchema.safeParse({
+        slug: validPlace.slug,
+        name: validPlace.name,
+        category: validPlace.category,
+        confidence: validPlace.confidence,
+        coordinates: validPlace.coordinates,
+      }).success,
+    ).toBe(false);
   });
 
   test('rejects a missing or empty locale name', () => {

@@ -102,11 +102,26 @@ bun run test:e2e         # Playwright smoke suite for apps/app
 The `apps/app` build writes `apps/app/out`. Serve that directory with any static
 file server.
 
-## Configuration
+## Map style and labels
 
-`NEXT_PUBLIC_MAP_STYLE_URL` selects the MapLibre style used by the atlas map;
-when empty it falls back to the public MapLibre demo style. `NEXT_PUBLIC_APP_HOST`
-is unused until a second app exists.
+The atlas ships its own editorial MapLibre style at
+`apps/app/public/styles/atlas.json`, served as `/styles/atlas.json`. It is a
+trimmed copy of [OpenFreeMap Liberty](https://openfreemap.org/): roads, water,
+boundaries, water names and airport labels stay, while POIs, road names/shields
+and modern settlement labels (towns, villages, suburbs, neighbourhoods) are
+removed. Country/continent and state labels keep their low zooms; modern city
+labels are capped at rank 6 and disappear by zoom 7 so they never compete with
+biblical places.
+
+The style URL is fixed to `/styles/atlas.json`; the app no longer reads a
+style from the environment. `apps/app/scripts/check-map-style.mjs` runs from
+`prebuild` and fails the build if the trimmed rules or map attribution drift.
+
+Biblical places carry an editorial `tier` (1 = most narrative-critical, 3 = the
+rest) in the generated GeoJSON. On the map, tier 1–2 labels appear from zoom 4,
+tier 3 labels wait until zoom 8, collision is on, and labels sort by tier so
+the most important names win. The tier is display priority only, not a
+historical claim. `NEXT_PUBLIC_APP_HOST` is unused until a second app exists.
 
 ## Layout
 
