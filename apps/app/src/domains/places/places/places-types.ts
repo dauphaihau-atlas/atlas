@@ -15,12 +15,17 @@ export type PlaceIdentification = {
   confidence: PlaceConfidence;
 };
 
+export type PlaceFeatureCandidate = PlaceIdentification & {
+  primary: boolean;
+};
+
 export type PlaceFeatureProperties = {
   slug: string;
   name: string;
   category: PlaceCategory;
   tier: PlaceTier;
   identification: PlaceIdentification;
+  identifications: PlaceFeatureCandidate[];
   identificationCount: number;
 };
 
@@ -80,6 +85,13 @@ function isPlaceIdentification(value: unknown): value is PlaceIdentification {
   );
 }
 
+function isPlaceFeatureCandidate(value: unknown): value is PlaceFeatureCandidate {
+  return (
+    isPlaceIdentification(value)
+    && typeof (value as { primary?: unknown }).primary === 'boolean'
+  );
+}
+
 function isPlaceFeature(value: unknown): value is PlaceFeature {
   if (typeof value !== 'object' || value === null) {
     return false;
@@ -120,26 +132,37 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
   }
 
   const {
-    slug, name, category, tier, identification, identificationCount,
+    slug, name, category, tier, identification, identifications, identificationCount,
   } = properties as {
     slug?: unknown;
     name?: unknown;
     category?: unknown;
     tier?: unknown;
     identification?: unknown;
+    identifications?: unknown;
     identificationCount?: unknown;
   };
 
-  return (
-    typeof slug === 'string'
-    && typeof name === 'string'
-    && PLACE_CATEGORIES.includes(category as PlaceCategory)
-    && PLACE_TIERS.includes(tier as PlaceTier)
-    && isPlaceIdentification(identification)
-    && typeof identificationCount === 'number'
-    && Number.isInteger(identificationCount)
-    && identificationCount >= 1
-  );
+  if (
+    typeof slug !== 'string'
+    || typeof name !== 'string'
+    || !PLACE_CATEGORIES.includes(category as PlaceCategory)
+    || !PLACE_TIERS.includes(tier as PlaceTier)
+    || !isPlaceIdentification(identification)
+    || !Array.isArray(identifications)
+    || identifications.length < 1
+    || !identifications.every(isPlaceFeatureCandidate)
+    || typeof identificationCount !== 'number'
+    || !Number.isInteger(identificationCount)
+    || identificationCount < 1
+    || identificationCount !== identifications.length
+  ) {
+    return false;
+  }
+
+  const primaries = identifications.filter((candidate) => candidate.primary);
+
+  return primaries.length === 1 && primaries[0]!.id === identification.id;
 }
 
 export function isPlaceFeatureCollection(value: unknown): value is PlaceFeatureCollection {

@@ -1,17 +1,46 @@
 'use client';
 
-import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import type {
+  JourneyFeatureCollection,
+  PendingPlace,
+  PlaceFeatureCollection,
+  PlaceSearchResult,
+} from '@/domains/places';
 import { Link } from '@/i18n/navigation';
 
+import { JourneysMenu } from './journeys-menu';
+import { Search } from './search';
 import { LanguageSwitcher } from './language-switcher';
 
 const disabledControlClassName =
   'inline-flex h-9 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:text-sm';
 
-export function AtlasHeader() {
+type HeaderProps = {
+  places: PlaceFeatureCollection | undefined;
+  pending: PendingPlace[] | undefined;
+  journeys: JourneyFeatureCollection | undefined;
+  selectedJourneyId: string | null;
+  onSelectPlace: (result: PlaceSearchResult) => void;
+  onSelectJourney: (journeyId: string) => void;
+  onClearJourney: () => void;
+};
+
+export function Header({
+  places,
+  pending,
+  journeys,
+  selectedJourneyId,
+  onSelectPlace,
+  onSelectJourney,
+  onClearJourney,
+}: HeaderProps) {
   const translate = useTranslations('Header');
+  const selectedJourney = selectedJourneyId
+    ? journeys?.features.find((feature) => feature.properties.id === selectedJourneyId)
+    : undefined;
+  const journeyStopSlugs = selectedJourney?.properties.stops.map((stop) => stop.slug);
 
   return (
     <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
@@ -24,29 +53,21 @@ export function AtlasHeader() {
         </span>
       </Link>
 
-      <div className="relative order-last w-full sm:order-none sm:ml-3 sm:w-auto sm:max-w-md sm:flex-1">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <input
-          type="search"
-          disabled
-          aria-label={translate('searchUnavailable')}
-          placeholder={translate('searchPlaceholder')}
-          className="h-9 w-full rounded-full border border-border bg-muted/60 pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-70"
-        />
-      </div>
+      <Search
+        places={places}
+        pending={pending}
+        scopeSlugs={journeyStopSlugs}
+        onSelect={onSelectPlace}
+      />
 
       <div className="ml-auto flex items-center gap-2">
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          className={disabledControlClassName}
-        >
-          {translate('journeys')}
-        </button>
+        <JourneysMenu
+          journeys={journeys}
+          placeCount={places?.features.length ?? 0}
+          selectedJourneyId={selectedJourneyId}
+          onSelectJourney={onSelectJourney}
+          onClearJourney={onClearJourney}
+        />
         <button
           type="button"
           disabled

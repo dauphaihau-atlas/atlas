@@ -7,13 +7,22 @@
     "brand": "Elora",
     "brandSubtitle": "Bản đồ Kinh Thánh",
     "searchPlaceholder": "Tìm địa danh…",
+    "searchLabel": "Tìm kiếm địa danh",
+    "searchNoResults": "Không tìm thấy địa danh",
+    "unlocated": "Chưa định vị",
     "journeys": "Hành trình",
-    "filters": "Bộ lọc",
-    "searchUnavailable": "Tìm kiếm địa danh chưa khả dụng"
+    "journeyClear": "Bỏ chọn hành trình",
+    "chooseJourney": "Chọn hành trình",
+    "closeJourneys": "Đóng hành trình",
+    "allPlaces": "Tất cả địa danh",
+    "allPlacesSubtitle": "{count, plural, =0 {Chưa có địa danh trên bản đồ} other {# địa danh trên bản đồ}}",
+    "searchJourneyPlaceholder": "Tìm trong hành trình này",
+    "filters": "Bộ lọc"
   },
   "Atlas": {
     "mapLabel": "Bản đồ địa danh",
     "placesCount": "{count, plural, =0 {Chưa có địa danh} other {# địa danh}}",
+    "journeyStopsCount": "{count, plural, =0 {Chưa có điểm dừng} other {# điểm dừng hành trình}}",
     "loadingPlaces": "Đang tải địa danh…",
     "placesLoadError": "Không tải được địa danh."
   },
@@ -22,13 +31,45 @@
     "emptyTitle": "Chọn một địa danh",
     "emptyDescription": "Chạm hoặc bấm vào một điểm trên bản đồ để xem thông tin.",
     "close": "Đóng",
-    "detailsNext": "Bài viết lịch sử đầy đủ sẽ có trên trang địa danh.",
+    "stop": "Điểm dừng {number}",
+    "journeyGuide": "Hướng dẫn hành trình",
+    "previous": "Trước",
+    "next": "Tiếp",
+    "journeyStopsProgress": "{current} trong {total} điểm dừng hành trình",
     "illustrative": "Dữ liệu mẫu minh họa — chưa phải bản đồ địa lý đã kiểm chứng.",
     "coordinates": "Tọa độ",
+    "loading": "Đang tải…",
+    "loadError": "Không tải được dữ liệu này.",
+    "pendingLocation": "Địa danh này chưa được định vị trên bản đồ.",
+    "traditionsTitle": "Truyền thống",
+    "traditionsEmpty": "Chưa ghi nhận truyền thống nào cho địa danh này.",
+    "referencesEmpty": "Chưa có tham chiếu Kinh Thánh cho địa danh này.",
+    "referencesCount": "{count, plural, =0 {Không có câu} other {# câu}}",
+    "stats": {
+      "verseReferences": "Tham chiếu Kinh Thánh",
+      "bibleBooks": "Sách Kinh Thánh"
+    },
+    "testaments": {
+      "old": "Cựu Ước",
+      "new": "Tân Ước",
+      "both": "Cựu & Tân Ước"
+    },
+    "candidates": "Ứng viên",
+    "candidatesCount": "{count, plural, =0 {Chưa có ứng viên} other {# ứng viên}}",
+    "primary": "Chính",
+    "statusLabel": "Trạng thái",
+    "confidenceLabel": "Độ tin cậy",
+    "modernIdentification": "Nhận diện hiện đại",
+    "tabs": {
+      "overview": "Tổng quan",
+      "references": "Tham chiếu",
+      "location": "Vị trí"
+    },
     "category": {
       "city": "Thành phố",
       "region": "Vùng đất",
-      "landmark": "Di tích"
+      "landmark": "Di tích",
+      "waterway": "Sông ngòi"
     },
     "confidence": {
       "high": "Độ tin cậy cao",
@@ -36,9 +77,15 @@
       "low": "Độ tin cậy thấp",
       "uncertain": "Chưa chắc chắn"
     },
+    "confidenceLevel": {
+      "high": "Cao",
+      "medium": "Trung bình",
+      "low": "Thấp",
+      "uncertain": "Chưa chắc chắn"
+    },
     "status": {
-      "proposed": "Nhận diện đề xuất",
-      "pending": "Đang chờ nhận diện"
+      "identified": "Đã nhận diện",
+      "proposed": "Nhận diện đề xuất"
     }
   },
   "NotFound": {

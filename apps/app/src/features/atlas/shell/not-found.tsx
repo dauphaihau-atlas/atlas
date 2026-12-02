@@ -11,7 +11,7 @@ import vi from '../../../../messages/vi.json';
 
 const messagesByLocale = { en, vi } as const;
 
-export default function AtlasNotFound() {
+export default function NotFound() {
   const pathname = usePathname() ?? '';
   const isVietnamese = pathname === '/vi' || pathname.startsWith('/vi/');
   // The exported 404 is one static English document. The server snapshot keeps

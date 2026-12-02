@@ -1,5 +1,6 @@
 import type {
   CircleLayerSpecification,
+  LineLayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl';
 
@@ -28,12 +29,28 @@ export const PLACES_LABELS_LAYER_ID = 'places-labels';
 /** Tier 3 places are held back until the map is close enough to matter. */
 export const PLACES_LABELS_MINOR_LAYER_ID = 'places-labels-minor';
 
+export const LINES_SOURCE_ID = 'place-lines';
+
+export const LINES_LAYER_ID = 'place-lines-waterway';
+
+export const JOURNEY_SOURCE_ID = 'journey-route';
+
+export const JOURNEY_LAYER_ID = 'journey-route-line';
+
+export const JOURNEY_STOPS_SOURCE_ID = 'journey-stops';
+
+export const JOURNEY_STOPS_LAYER_ID = 'journey-stops-markers';
+
+export const JOURNEY_STOPS_LABEL_LAYER_ID = 'journey-stops-numbers';
+
 export const MAP_COLORS = {
   places: '#D7B77B',
   selected: '#A56F4D',
   stroke: '#FFFFFF',
   label: '#394B4A',
   labelHalo: '#F4F1E9',
+  waterway: '#7C9FA6',
+  journey: '#A56F4D',
 } as const;
 
 export const PLACES_CIRCLE_PAINT: CircleLayerSpecification['paint'] = {
@@ -57,6 +74,47 @@ export const PLACES_LABELS_PAINT: SymbolLayerSpecification['paint'] = {
   'text-halo-color': MAP_COLORS.labelHalo,
   'text-halo-width': 1.2,
   'text-halo-blur': 0.5,
+};
+
+export const LINES_PAINT: LineLayerSpecification['paint'] = {
+  'line-color': MAP_COLORS.waterway,
+  'line-width': [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    4, 1.2,
+    8, 2.6,
+  ],
+  'line-opacity': 0.85,
+};
+
+export const JOURNEY_LINE_PAINT: LineLayerSpecification['paint'] = {
+  'line-color': MAP_COLORS.journey,
+  'line-width': 2.5,
+  'line-dasharray': [2, 1.5],
+  'line-opacity': 0.9,
+};
+
+export const JOURNEY_STOPS_PAINT: CircleLayerSpecification['paint'] = {
+  'circle-color': MAP_COLORS.journey,
+  'circle-radius': 9,
+  'circle-stroke-width': 2,
+  'circle-stroke-color': MAP_COLORS.stroke,
+};
+
+export const JOURNEY_STOPS_LABEL_LAYOUT: SymbolLayerSpecification['layout'] = {
+  'text-field': ['get', 'label'],
+  'text-font': ['Noto Sans Regular'],
+  'text-size': 10,
+  'text-anchor': 'center',
+  'text-allow-overlap': true,
+  'text-ignore-placement': true,
+};
+
+export const JOURNEY_STOPS_LABEL_PAINT: SymbolLayerSpecification['paint'] = {
+  'text-color': MAP_COLORS.stroke,
+  'text-halo-color': MAP_COLORS.journey,
+  'text-halo-width': 0.5,
 };
 
 // Served from apps/app/public/maplibre by scripts/copy-maplibre-worker.mjs.

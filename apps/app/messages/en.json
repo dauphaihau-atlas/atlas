@@ -7,13 +7,22 @@
     "brand": "Elora",
     "brandSubtitle": "Biblical Atlas",
     "searchPlaceholder": "Search places…",
+    "searchLabel": "Search places",
+    "searchNoResults": "No places found",
+    "unlocated": "Unlocated",
     "journeys": "Journeys",
-    "filters": "Filters",
-    "searchUnavailable": "Place search is not available yet"
+    "journeyClear": "Clear journey",
+    "chooseJourney": "Choose a journey",
+    "closeJourneys": "Close journeys",
+    "allPlaces": "All places",
+    "allPlacesSubtitle": "{count, plural, =0 {No mapped places} one {# mapped place} other {# mapped places}}",
+    "searchJourneyPlaceholder": "Search this journey",
+    "filters": "Filters"
   },
   "Atlas": {
     "mapLabel": "Places map",
     "placesCount": "{count, plural, =0 {No places} one {# place} other {# places}}",
+    "journeyStopsCount": "{count, plural, =0 {No journey stops} one {# journey stop} other {# journey stops}}",
     "loadingPlaces": "Loading places…",
     "placesLoadError": "Couldn't load places."
   },
@@ -22,13 +31,45 @@
     "emptyTitle": "Select a place",
     "emptyDescription": "Tap or click a marker on the map to see its details.",
     "close": "Close",
-    "detailsNext": "The full historical entry will arrive with the place page.",
+    "stop": "Stop {number}",
+    "journeyGuide": "Journey Guide",
+    "previous": "Previous",
+    "next": "Next",
+    "journeyStopsProgress": "{current} of {total} journey stops",
     "illustrative": "Illustrative seed data — not a verified gazetteer.",
     "coordinates": "Coordinates",
+    "loading": "Loading…",
+    "loadError": "Couldn't load this data.",
+    "pendingLocation": "This place has not been located on the map yet.",
+    "traditionsTitle": "Traditions",
+    "traditionsEmpty": "No recorded traditions for this place.",
+    "referencesEmpty": "No references for this place.",
+    "referencesCount": "{count, plural, =0 {No verses} one {# verse} other {# verses}}",
+    "stats": {
+      "verseReferences": "Verse References",
+      "bibleBooks": "Bible Books"
+    },
+    "testaments": {
+      "old": "Old Testament",
+      "new": "New Testament",
+      "both": "Old & New Testament"
+    },
+    "candidates": "Candidates",
+    "candidatesCount": "{count, plural, =0 {No candidates} one {# candidate} other {# candidates}}",
+    "primary": "Primary",
+    "statusLabel": "Status",
+    "confidenceLabel": "Confidence",
+    "modernIdentification": "Modern Identification",
+    "tabs": {
+      "overview": "Overview",
+      "references": "References",
+      "location": "Location"
+    },
     "category": {
       "city": "City",
       "region": "Region",
-      "landmark": "Landmark"
+      "landmark": "Landmark",
+      "waterway": "Waterway"
     },
     "confidence": {
       "high": "High confidence",
@@ -36,9 +77,15 @@
       "low": "Low confidence",
       "uncertain": "Uncertain"
     },
+    "confidenceLevel": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "uncertain": "Uncertain"
+    },
     "status": {
-      "proposed": "Proposed identification",
-      "pending": "Identification pending"
+      "identified": "Identified",
+      "proposed": "Proposed identification"
     }
   },
   "NotFound": {

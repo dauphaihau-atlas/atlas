@@ -1,6 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { AtlasShell } from '@/features/atlas/shell/atlas-shell';
+import { Shell } from '@/features/atlas/shell/shell';
 import { pageMetadata } from '@/i18n/metadata';
 
 export function generateMetadata() {
@@ -10,5 +10,5 @@ export function generateMetadata() {
 export default function VietnameseHomePage() {
   setRequestLocale('vi');
 
-  return <AtlasShell />;
+  return <Shell />;
 }

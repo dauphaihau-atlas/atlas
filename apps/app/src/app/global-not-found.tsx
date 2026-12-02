@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import AtlasNotFound from '@/features/atlas/shell/atlas-not-found';
+import NotFound from '@/features/atlas/shell/not-found';
 
 import './globals.css';
 
@@ -12,7 +12,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" suppressHydrationWarning className="antialiased font-sans">
       <body>
-        <AtlasNotFound />
+        <NotFound />
       </body>
     </html>
   );

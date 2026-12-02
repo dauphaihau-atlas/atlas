@@ -1,0 +1,151 @@
+'use client';
+
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useId, useMemo, useState } from 'react';
+
+import type { Book, Reference } from '@/domains/places';
+
+import { formatReference } from './format-reference';
+import { groupReferencesByBook, type ReferenceBookGroup } from './group-references';
+
+function BookReferenceCard({
+  group,
+  booksById,
+  isExpanded,
+  onToggle,
+}: {
+  group: ReferenceBookGroup;
+  booksById: Map<string, Book>;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
+  const translate = useTranslations('Panel');
+  const panelId = useId();
+
+  return (
+    <li className="rounded-xl border border-border bg-background/60">
+      <button
+        type="button"
+        aria-expanded={isExpanded}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+      >
+        <span className="text-base font-semibold text-foreground">
+          {group.bookName}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {translate('referencesCount', { count: group.verseCount })}
+          </span>
+          {isExpanded
+            ? (
+              <ChevronUp
+                aria-hidden
+                className="size-4 text-muted-foreground"
+              />
+            )
+            : (
+              <ChevronDown
+                aria-hidden
+                className="size-4 text-muted-foreground"
+              />
+            )}
+        </span>
+      </button>
+
+      <div id={panelId} hidden={!isExpanded} className="space-y-4 px-4 pb-4">
+        {group.chapters.map((chapter) => (
+          <div key={chapter.chapter} className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">
+              {chapter.label}
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {chapter.references.map((reference) => (
+                <li
+                  key={reference.id}
+                  className="rounded-md border border-border bg-card px-2 py-1 text-sm leading-relaxed font-reading text-foreground"
+                >
+                  {formatReference(reference, booksById)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </li>
+  );
+}
+
+export function ReferencesList({
+  references,
+  books,
+  isLoading,
+  isError,
+}: {
+  references: Reference[];
+  books: Book[];
+  isLoading: boolean;
+  isError: boolean;
+}) {
+  const translate = useTranslations('Panel');
+  const booksById = useMemo(
+    () => new Map(books.map((book) => [book.id, book])),
+    [books],
+  );
+  const groups = useMemo(
+    () => groupReferencesByBook(references, booksById),
+    [booksById, references],
+  );
+  const [collapsedBookIds, setCollapsedBookIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const toggleBook = (bookId: string) => {
+    setCollapsedBookIds((current) => {
+      const next = new Set(current);
+
+      if (next.has(bookId)) {
+        next.delete(bookId);
+      }
+      else {
+        next.add(bookId);
+      }
+
+      return next;
+    });
+  };
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">{translate('loading')}</p>;
+  }
+
+  if (isError) {
+    return (
+      <p role="alert" className="text-sm text-muted-foreground">
+        {translate('loadError')}
+      </p>
+    );
+  }
+
+  if (groups.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">{translate('referencesEmpty')}</p>
+    );
+  }
+
+  return (
+    <ul className="space-y-4">
+      {groups.map((group) => (
+        <BookReferenceCard
+          key={group.bookId}
+          group={group}
+          booksById={booksById}
+          isExpanded={!collapsedBookIds.has(group.bookId)}
+          onToggle={() => toggleBook(group.bookId)}
+        />
+      ))}
+    </ul>
+  );
+}

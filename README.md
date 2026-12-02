@@ -59,6 +59,29 @@ Catholic list (Letter of Jeremiah inside Baruch, Susanna and Bel inside Daniel),
 and only Tobit, Judith, Wisdom, Sirach, Baruch, 1 Maccabees and 2 Maccabees are
 flagged deuterocanonical.
 
+### Atlas v4 surfaces
+
+The atlas loads `places`, `pending`, `lines` and `journeys` per locale on
+start, then lazily fetches `references`, `books` and `traditions` when a place
+panel opens. Every dataset is fetched through the manifest version, so a locale
+switch refetches the localized files and the browser keeps one copy per locale.
+
+- **Search** matches mapped and pending places by localized name, normalized
+  for case and diacritics (`gie-ru` finds `Giê-ru-sa-lem`). Pending results are
+  marked “Unlocated” and open the panel without a map point. With a journey
+  selected it searches only that journey’s stops.
+- **Place panel** opens with an editorial header: place name in serif, category
+  and testament coverage, then verse-reference and Bible-book counts. Tabs are
+  Overview, References and Location; References use the localized book name and
+  editorial numbering (`Matthew 2:1-12`), and Location lists every candidate
+  with its primary marker, status and confidence. Journey stops also show `Stop
+  N` and a Journey Guide with Previous/Next stop controls.
+- **Map** draws the waterway `lines` dataset above the base style and below the
+  biblical markers. The Journeys menu lists each route with its stop names and
+  an `All places` reset. A selected journey draws the route with numbered stops,
+  fits its bounds, hides non-stop places, and keeps the selection in `?journey=`
+  and `?place=`.
+
 ### Static hosting
 
 The app exports to `out/` with `trailingSlash: true`. English is the default
@@ -167,9 +190,9 @@ historical claim. `NEXT_PUBLIC_APP_HOST` is unused until a second app exists.
 apps/app/src/
   app/(en)/            # English atlas at /, dev-only design gallery, not-found
   app/(vi)/vi/         # Vietnamese atlas at /vi/
-  domains/places/      # place types, GeoJSON guard, generated-data hook
-  features/atlas/map/  # MapLibre canvas, layers, and selection behavior
-  features/atlas/shell/ # header, place panel, not-found
+  domains/places/      # typed dataset loaders, GeoJSON guards, search, selection
+  features/atlas/map/  # MapLibre canvas, layers, place and journey selection
+  features/atlas/shell/ # header search, journeys menu, tabbed place panel, not-found
   shared/              # app-only hooks and UI primitives
 
 packages/data/src/     # deterministic manifest + GeoJSON generation and validation
