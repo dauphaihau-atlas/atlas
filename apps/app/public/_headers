@@ -1,0 +1,12 @@
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/maplibre/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/manifest.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

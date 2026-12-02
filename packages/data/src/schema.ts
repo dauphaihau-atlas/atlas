@@ -13,7 +13,7 @@ export const PLACE_LOCALES = ['vi', 'en'] as const;
 export type PlaceLocale = (typeof PLACE_LOCALES)[number];
 
 /** Locale served when a request asks for one the catalog does not have. */
-export const DEFAULT_PLACE_LOCALE: PlaceLocale = 'vi';
+export const DEFAULT_PLACE_LOCALE: PlaceLocale = 'en';
 
 /** Localized display names for a place. */
 export interface PlaceLocalizedNames {

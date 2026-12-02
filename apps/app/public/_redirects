@@ -1,1 +1,3 @@
-/ /vi 302
+# English is the default and served at the root.
+/en / 301
+/en/* /:splat 301

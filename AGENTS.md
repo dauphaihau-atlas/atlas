@@ -11,13 +11,14 @@ Current rules:
 This monorepo builds two statically exported Next.js apps. There is no API client
 and no runtime backend.
 
-- `apps/app` - atlas application; `output: 'export'`, locale routes under `src/app/[locale]`.
+- `apps/app` - atlas application; `output: 'export'`, English at `src/app/(en)` and Vietnamese under `src/app/(vi)/vi`.
 - `apps/landing` - reserved empty workspace; no app exists yet. Do not add code here without an explicit request.
 - `packages/shared` - UI kit, providers, utilities, and test harness.
 - `packages/data` - build-time data pipeline (`@elora/data`).
 
-Static export means no proxy/middleware. `/` is redirected to `/vi` by
-`public/_redirects` on the host; in `next dev` open `/vi` directly.
+Static export means no proxy/middleware. English is the unprefixed default at
+`/`; Vietnamese lives at `/vi/`. `public/_redirects` only redirects legacy `/en`
+URLs on the host.
 
 ## Data
 
@@ -33,7 +34,7 @@ Editorial data is versioned source code; generated artifacts are not committed.
 
 ## Routing and languages
 
-- Locales are `vi` (default) and `en`, always prefixed by URL.
+- Locales are `en` (default, unprefixed) and `vi` (`/vi/...`).
 - Routing config `src/i18n/routing.ts`, request config `src/i18n/request.ts`,
   navigation wrappers `src/i18n/navigation.ts`, metadata/`hreflang` helper
   `src/i18n/metadata.ts`.

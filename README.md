@@ -33,19 +33,19 @@ browser; there is no API client in the web apps.
 
 ### Static hosting
 
-Both apps export to `out/` with `trailingSlash: true`, so pages live at
-`/vi/index.html` and `/en/index.html`. Each app ships `public/_redirects` with
-`/ /vi 302`, which static hosts such as Netlify and Cloudflare Pages honor.
+The app exports to `out/` with `trailingSlash: true`. English is the default
+and lives at `/index.html`; Vietnamese lives at `/vi/index.html`.
+`public/_redirects` sends legacy `/en` URLs to the unprefixed root on hosts that
+honor Netlify-style redirect files.
 
-There is no middleware in a static export, so a local `next dev` server does
-**not** redirect `/` to `/[locale]`; use `/vi` or `/en` directly. The
-`_redirects` rule only applies on the static host.
+There is no middleware in a static export; `next dev` serves English at `/` and
+Vietnamese at `/vi/` directly. The redirect only applies on the static host.
 
 ## Languages
 
-The atlas app is localized with [`next-intl`](https://next-intl.dev/). Locales
-are `vi` (default) and `en`, always prefixed in the URL: `/vi`, `/en`,
-`/vi?place=jerusalem`.
+The atlas app is localized with [`next-intl`](https://next-intl.dev/). English
+is the default and unprefixed (`/`, `/?place=jerusalem`); Vietnamese is prefixed
+(`/vi/`, `/vi/?place=jerusalem`).
 
 - Routing config: `apps/app/src/i18n/routing.ts`, request config: `apps/app/src/i18n/request.ts`.
 - UI copy lives in `apps/app/messages/{vi,en}.json`.
@@ -83,9 +83,11 @@ is unused until a second app exists.
 
 ```text
 apps/app/src/
-  app/[locale]/        # atlas route (single page), dev-only design gallery, not-found
+  app/(en)/            # English atlas at /, dev-only design gallery, not-found
+  app/(vi)/vi/         # Vietnamese atlas at /vi/
   domains/places/      # place types, GeoJSON guard, generated-data hook
   features/atlas/map/  # MapLibre canvas, layers, and selection behavior
+  features/atlas/shell/ # header, place panel, not-found
   shared/              # app-only hooks and UI primitives
 
 packages/data/src/     # deterministic manifest + GeoJSON generation and validation

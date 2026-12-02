@@ -1,14 +1,25 @@
 'use client';
 
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { Link, usePathname } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+
+function localeHref(locale: string, pathname: string, search: string) {
+  const path = locale === routing.defaultLocale
+    ? pathname
+    : pathname === '/' ? `/${locale}/` : `/${locale}${pathname}`;
+
+  return search ? `${path}?${search}` : path;
+}
 
 export function LanguageSwitcher() {
   const translate = useTranslations('LanguageSwitcher');
   const locale = useLocale();
   const pathname = usePathname();
+  const search = useSearchParams().toString();
 
   return (
     <nav
@@ -18,8 +29,7 @@ export function LanguageSwitcher() {
       {routing.locales.map((value) => (
         <Link
           key={value}
-          href={pathname}
-          locale={value}
+          href={localeHref(value, pathname, search)}
           hrefLang={value}
           aria-current={value === locale ? 'true' : undefined}
           className={

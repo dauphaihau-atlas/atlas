@@ -60,7 +60,7 @@ describe('place artifacts', () => {
 
     expect(manifest.schemaVersion).toBe(1);
     expect(manifest.version).toMatch(/^[0-9a-f]{8}$/);
-    expect(manifest.defaultLocale).toBe('vi');
+    expect(manifest.defaultLocale).toBe('en');
     expect(manifest.locales).toEqual(['vi', 'en']);
     expect(manifest.datasets.places).toMatchObject({
       license: 'proprietary',

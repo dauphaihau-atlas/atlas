@@ -9,13 +9,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
-
-export default async function DesignPage({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
+export default function DesignPage() {
+  setRequestLocale('en');
 
   if (process.env.NODE_ENV === 'production') {
     notFound();

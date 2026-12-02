@@ -10,7 +10,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'bun run dev',
-    url: 'http://127.0.0.1:5102/vi',
+    url: 'http://127.0.0.1:5102/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
