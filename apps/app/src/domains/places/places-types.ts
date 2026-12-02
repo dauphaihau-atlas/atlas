@@ -2,16 +2,26 @@ export type PlaceLocale = 'vi' | 'en';
 
 export type PlaceCategory = 'city' | 'region' | 'landmark';
 
-export type PlaceConfidence = 'high' | 'medium' | 'uncertain';
+export type PlaceIdentificationStatus = 'identified' | 'proposed' | 'pending';
+
+export type PlaceConfidence = 'high' | 'medium' | 'low' | 'uncertain';
 
 export type PlaceTier = 1 | 2 | 3;
+
+export type PlaceIdentification = {
+  id: string;
+  modernSiteId: string;
+  status: PlaceIdentificationStatus;
+  confidence: PlaceConfidence;
+};
 
 export type PlaceFeatureProperties = {
   slug: string;
   name: string;
   category: PlaceCategory;
-  confidence: PlaceConfidence;
   tier: PlaceTier;
+  identification: PlaceIdentification;
+  identificationCount: number;
 };
 
 export type PlaceFeature = {
@@ -31,7 +41,13 @@ export type PlaceFeatureCollection = {
 
 const PLACE_CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark'];
 
-const PLACE_CONFIDENCES: readonly PlaceConfidence[] = ['high', 'medium', 'uncertain'];
+const PLACE_IDENTIFICATION_STATUSES: readonly PlaceIdentificationStatus[] = [
+  'identified',
+  'proposed',
+  'pending',
+];
+
+const PLACE_CONFIDENCES: readonly PlaceConfidence[] = ['high', 'medium', 'low', 'uncertain'];
 
 const PLACE_TIERS: readonly PlaceTier[] = [1, 2, 3];
 
@@ -41,6 +57,28 @@ type UnknownFeature = {
   geometry?: unknown;
   properties?: unknown;
 };
+
+function isPlaceIdentification(value: unknown): value is PlaceIdentification {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const {
+    id, modernSiteId, status, confidence,
+  } = value as {
+    id?: unknown;
+    modernSiteId?: unknown;
+    status?: unknown;
+    confidence?: unknown;
+  };
+
+  return (
+    typeof id === 'string'
+    && typeof modernSiteId === 'string'
+    && PLACE_IDENTIFICATION_STATUSES.includes(status as PlaceIdentificationStatus)
+    && PLACE_CONFIDENCES.includes(confidence as PlaceConfidence)
+  );
+}
 
 function isPlaceFeature(value: unknown): value is PlaceFeature {
   if (typeof value !== 'object' || value === null) {
@@ -82,21 +120,25 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
   }
 
   const {
-    slug, name, category, confidence, tier,
+    slug, name, category, tier, identification, identificationCount,
   } = properties as {
     slug?: unknown;
     name?: unknown;
     category?: unknown;
-    confidence?: unknown;
     tier?: unknown;
+    identification?: unknown;
+    identificationCount?: unknown;
   };
 
   return (
     typeof slug === 'string'
     && typeof name === 'string'
     && PLACE_CATEGORIES.includes(category as PlaceCategory)
-    && PLACE_CONFIDENCES.includes(confidence as PlaceConfidence)
     && PLACE_TIERS.includes(tier as PlaceTier)
+    && isPlaceIdentification(identification)
+    && typeof identificationCount === 'number'
+    && Number.isInteger(identificationCount)
+    && identificationCount >= 1
   );
 }
 

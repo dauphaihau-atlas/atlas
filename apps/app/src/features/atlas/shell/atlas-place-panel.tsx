@@ -17,6 +17,7 @@ type AtlasPlacePanelProps = {
 const confidenceClassName: Record<PlaceConfidence, string> = {
   high: 'border-[#D7B77B]/60 bg-[#D7B77B]/15 text-foreground',
   medium: 'border-border bg-muted text-foreground',
+  low: 'border-border bg-transparent text-muted-foreground',
   uncertain: 'border-dashed border-border bg-transparent text-muted-foreground',
 };
 
@@ -33,6 +34,7 @@ export function AtlasPlacePanel({
   className,
 }: AtlasPlacePanelProps) {
   const translate = useTranslations('Panel');
+  const identification = place?.properties.identification;
 
   return (
     <div className={cn('flex h-full min-h-0 flex-col bg-card', className)}>
@@ -66,12 +68,19 @@ export function AtlasPlacePanel({
                 <span
                   className={cn(
                     'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                    confidenceClassName[place.properties.confidence],
+                    confidenceClassName[place.properties.identification.confidence],
                   )}
                 >
-                  {translate(`confidence.${place.properties.confidence}`)}
+                  {translate(`confidence.${place.properties.identification.confidence}`)}
                 </span>
               </div>
+              {identification && identification.status !== 'identified'
+                ? (
+                  <p className="text-xs text-muted-foreground">
+                    {translate(`status.${identification.status}`)}
+                  </p>
+                )
+                : null}
             </div>
 
             <div className="space-y-1">
@@ -83,9 +92,14 @@ export function AtlasPlacePanel({
               </p>
             </div>
 
-            <p className="text-sm leading-6 text-muted-foreground">
-              {translate('detailsNext')}
-            </p>
+            <div className="space-y-1">
+              <p className="text-sm leading-6 text-muted-foreground">
+                {translate('detailsNext')}
+              </p>
+              <p className="text-xs leading-5 text-muted-foreground">
+                {translate('illustrative')}
+              </p>
+            </div>
           </div>
         )
         : isLoading

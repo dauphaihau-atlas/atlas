@@ -1,15 +1,27 @@
 import {
-  afterEach, describe, expect, test, 
+  afterEach, describe, expect, test,
 } from 'bun:test';
 import {
-  mkdtemp, readFile, readdir, rm, 
+  mkdtemp, readFile, readdir, rm,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildPlaceArtifacts, computeVersion, generatePlaceData } from './generate';
-import type { PlaceFeatureCollection, PlaceLocale, PlacesManifest } from './schema';
+import {
+  buildPlaceArtifacts, computeVersion, generatePlaceData, type PlaceArtifacts, 
+} from './generate';
+import type {
+  Identification,
+  PlaceFeatureCollection,
+  PlaceLocale,
+  PlaceRecord,
+  PlacesManifest,
+  PlacesSource,
+} from './schema';
 import { PLACES_SOURCE } from './sources/places';
+import { validateSource } from './validate';
+
+const jerusalem = PLACES_SOURCE.places.find((place) => place.slug === 'jerusalem')!;
 
 const tempDirs: string[] = [];
 
@@ -31,54 +43,262 @@ async function readArtifacts(outDir: string): Promise<Record<string, string>> {
   return files;
 }
 
+function sourceWithPlace(overrides: Partial<PlaceRecord>): PlacesSource {
+  return {
+    modernSites: [...PLACES_SOURCE.modernSites],
+    places: PLACES_SOURCE.places.map((place) =>
+      place.slug === 'jerusalem' ? { ...place, ...overrides } : place,
+    ),
+  };
+}
+
+function collection(out: PlaceArtifacts, locale: PlaceLocale) {
+  return JSON.parse(out.files[`places/${locale}.json`]) as PlaceFeatureCollection;
+}
+
 describe('place artifacts', () => {
   test('version is the first 8 hex chars and ignores source order', () => {
     const version = computeVersion(PLACES_SOURCE);
     expect(version).toMatch(/^[0-9a-f]{8}$/);
-    expect(computeVersion([...PLACES_SOURCE].reverse())).toBe(version);
+    expect(
+      computeVersion({
+        modernSites: [...PLACES_SOURCE.modernSites].reverse(),
+        places: [...PLACES_SOURCE.places].reverse(),
+      }),
+    ).toBe(version);
   });
 
-  test('every locale contains all 30 places localized, sorted by slug', () => {
-    const { files } = buildPlaceArtifacts(PLACES_SOURCE);
+  test('version changes when a tier changes', () => {
+    expect(computeVersion(sourceWithPlace({ tier: 3 }))).not.toBe(
+      computeVersion(PLACES_SOURCE),
+    );
+  });
+
+  test('version changes when an identification confidence or status changes', () => {
+    const base = computeVersion(PLACES_SOURCE);
+    const identification = jerusalem.identifications[0]!;
+
+    expect(
+      computeVersion(
+        sourceWithPlace({ identifications: [{ ...identification, confidence: 'low' }] }),
+      ),
+    ).not.toBe(base);
+    expect(
+      computeVersion(
+        sourceWithPlace({ identifications: [{ ...identification, status: 'proposed' }] }),
+      ),
+    ).not.toBe(base);
+  });
+
+  test('version changes when the primary identification changes', () => {
+    const [first, ...rest] = sourceWithPlace({}).places;
+    const primaryMoved: PlacesSource = {
+      modernSites: [
+        ...PLACES_SOURCE.modernSites,
+        { id: 'site-jerusalem-alt', coordinates: [35.3, 31.8] },
+      ],
+      places: [
+        {
+          ...first!,
+          identifications: [
+            { ...first!.identifications[0]!, primary: false },
+            {
+              id: 'identification-jerusalem-alt',
+              modernSiteId: 'site-jerusalem-alt',
+              status: 'proposed',
+              confidence: 'medium',
+              primary: true,
+            },
+          ],
+        },
+        ...rest,
+      ],
+    };
+
+    expect(computeVersion(primaryMoved)).not.toBe(computeVersion(PLACES_SOURCE));
+  });
+
+  test('version changes when a modern site coordinate changes', () => {
+    const moved: PlacesSource = {
+      modernSites: PLACES_SOURCE.modernSites.map((site) =>
+        site.id === 'site-jerusalem' ? { ...site, coordinates: [35.2138, 31.7684] } : site,
+      ),
+      places: PLACES_SOURCE.places,
+    };
+
+    expect(computeVersion(moved)).not.toBe(computeVersion(PLACES_SOURCE));
+  });
+
+  test('version changes when optional site metadata changes', () => {
+    const withSource: PlacesSource = {
+      modernSites: PLACES_SOURCE.modernSites.map((site) =>
+        site.id === 'site-jerusalem' ? { ...site, precisionMeters: 100, coordSource: 'manual' } : site,
+      ),
+      places: PLACES_SOURCE.places,
+    };
+
+    expect(computeVersion(withSource)).not.toBe(computeVersion(PLACES_SOURCE));
+  });
+
+  test('every locale contains all 30 mapped places localized, sorted by slug', () => {
+    const out = buildPlaceArtifacts(PLACES_SOURCE);
 
     for (const locale of ['vi', 'en'] as const) {
-      const collection = JSON.parse(files[`places/${locale}.json`]) as PlaceFeatureCollection;
-      expect(collection.type).toBe('FeatureCollection');
-      expect(collection.features).toHaveLength(30);
-      const slugs = collection.features.map((feature) => feature.id);
+      const features = collection(out, locale);
+      expect(features.type).toBe('FeatureCollection');
+      expect(features.features).toHaveLength(30);
+      const slugs = features.features.map((feature) => feature.id);
       expect(slugs).toEqual([...slugs].sort());
-      const first = collection.features[0];
+      const first = features.features[0];
       expect(first).toBeDefined();
       expect(first!.properties.name).toBe(
-        PLACES_SOURCE.find((place) => place.slug === first!.id)!.name[locale],
+        PLACES_SOURCE.places.find((place) => place.slug === first!.id)!.name[locale],
       );
     }
   });
 
+  test('feature properties carry the primary identification and its count', () => {
+    const out = buildPlaceArtifacts(PLACES_SOURCE);
+    const feature = collection(out, 'en').features.find(
+      (entry) => entry.properties.slug === 'jerusalem',
+    )!;
+
+    expect(feature.id).toBe('jerusalem');
+    expect(feature.geometry).toEqual({ type: 'Point', coordinates: [35.2137, 31.7683] });
+    expect(feature.properties).toEqual({
+      slug: 'jerusalem',
+      name: 'Jerusalem',
+      category: 'city',
+      tier: 1,
+      identification: {
+        id: 'identification-jerusalem',
+        modernSiteId: 'site-jerusalem',
+        status: 'identified',
+        confidence: 'high',
+      },
+      identificationCount: 1,
+    });
+    expect(Object.keys(feature.properties).sort()).toEqual([
+      'category',
+      'identification',
+      'identificationCount',
+      'name',
+      'slug',
+      'tier',
+    ]);
+  });
+
   test('every localized feature carries a tier between 1 and 3', () => {
-    const { files } = buildPlaceArtifacts(PLACES_SOURCE);
+    const out = buildPlaceArtifacts(PLACES_SOURCE);
 
     for (const locale of ['vi', 'en'] as const) {
-      const collection = JSON.parse(files[`places/${locale}.json`]) as PlaceFeatureCollection;
-
-      for (const feature of collection.features) {
+      for (const feature of collection(out, locale).features) {
         expect([1, 2, 3]).toContain(feature.properties.tier);
       }
     }
   });
 
-  test('version changes when an editorial tier changes', () => {
-    const changed = PLACES_SOURCE.map((place) =>
-      place.slug === 'jerusalem' ? { ...place, tier: 3 as const } : place,
-    );
+  test('pending places are omitted from features and exposed in counts', () => {
+    const pendingPlace: PlaceRecord = {
+      slug: 'pending-place',
+      name: { vi: 'Nơi chờ', en: 'Pending place' },
+      category: 'city',
+      tier: 3,
+      identifications: [],
+    };
+    const source: PlacesSource = {
+      modernSites: PLACES_SOURCE.modernSites,
+      places: [...PLACES_SOURCE.places, pendingPlace],
+    };
+    const out = buildPlaceArtifacts(source);
 
-    expect(computeVersion(changed)).not.toBe(computeVersion(PLACES_SOURCE));
+    expect(collection(out, 'en').features).toHaveLength(30);
+    expect(
+      collection(out, 'en').features.some((feature) => feature.id === 'pending-place'),
+    ).toBe(false);
+    expect(out.manifest.counts).toEqual({
+      places: 31,
+      mapped: 30,
+      pending: 1,
+      identifications: 30,
+      modernSites: 30,
+    });
   });
 
-  test('manifest matches the public contract', () => {
-    const manifest = JSON.parse(buildPlaceArtifacts(PLACES_SOURCE).files['manifest.json']) as PlacesManifest;
+  test('one modern site can back several places with shared geometry', () => {
+    const shared: PlaceRecord = {
+      slug: 'shared-view',
+      name: { vi: 'Góc nhìn chung', en: 'Shared view' },
+      category: 'landmark',
+      tier: 2,
+      identifications: [
+        {
+          ...jerusalem.identifications[0]!,
+          id: 'identification-shared-view',
+        },
+      ],
+    };
+    const source: PlacesSource = {
+      modernSites: [PLACES_SOURCE.modernSites.find((site) => site.id === 'site-jerusalem')!],
+      places: [jerusalem, shared],
+    };
+    const artifacts = buildPlaceArtifacts(validateSource(source));
+    const features = collection(artifacts, 'en').features;
 
-    expect(manifest.schemaVersion).toBe(1);
+    expect(features).toHaveLength(2);
+    expect(features.map((feature) => feature.geometry)).toEqual([
+      { type: 'Point', coordinates: [35.2137, 31.7683] },
+      { type: 'Point', coordinates: [35.2137, 31.7683] },
+    ]);
+    expect(artifacts.manifest.counts).toMatchObject({ places: 2, mapped: 2, modernSites: 1 });
+  });
+
+  test('geometry and identification come from the primary identification', () => {
+    const alternate: Identification = {
+      id: 'identification-jerusalem-alt',
+      modernSiteId: 'site-jerusalem-alt',
+      status: 'proposed',
+      confidence: 'medium',
+      primary: true,
+    };
+    const source: PlacesSource = {
+      modernSites: [
+        ...PLACES_SOURCE.modernSites,
+        { id: 'site-jerusalem-alt', coordinates: [35.3, 31.8] },
+      ],
+      places: PLACES_SOURCE.places.map((place) =>
+        place.slug === 'jerusalem'
+          ? {
+            ...place,
+            identifications: [
+              { ...place.identifications[0]!, primary: false },
+              alternate,
+            ],
+          }
+          : place,
+      ),
+    };
+    const artifacts = buildPlaceArtifacts(validateSource(source));
+    const feature = collection(artifacts, 'en').features.find(
+      (entry) => entry.id === 'jerusalem',
+    )!;
+
+    expect(feature.geometry.coordinates).toEqual([35.3, 31.8]);
+    expect(feature.properties.identification).toEqual({
+      id: 'identification-jerusalem-alt',
+      modernSiteId: 'site-jerusalem-alt',
+      status: 'proposed',
+      confidence: 'medium',
+    });
+    expect(feature.properties.identificationCount).toBe(2);
+  });
+
+  test('manifest matches the v2 public contract with counts', () => {
+    const manifest = JSON.parse(
+      buildPlaceArtifacts(PLACES_SOURCE).files['manifest.json'],
+    ) as PlacesManifest;
+
+    expect(manifest.schemaVersion).toBe(2);
     expect(manifest.version).toMatch(/^[0-9a-f]{8}$/);
     expect(manifest.defaultLocale).toBe('en');
     expect(manifest.locales).toEqual(['vi', 'en']);
@@ -86,6 +306,13 @@ describe('place artifacts', () => {
       license: 'proprietary',
       attribution: 'Elora illustrative seed data; not a verified gazetteer.',
       locales: { vi: '/data/places/vi.json', en: '/data/places/en.json' },
+    });
+    expect(manifest.counts).toEqual({
+      places: 30,
+      mapped: 30,
+      pending: 0,
+      identifications: 30,
+      modernSites: 30,
     });
   });
 
@@ -104,7 +331,9 @@ describe('place artifacts', () => {
     const outDir = await makeTempDir();
     await generatePlaceData({ outDir, log: () => {} });
 
-    const manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8')) as PlacesManifest;
+    const manifest = JSON.parse(
+      await readFile(join(outDir, 'manifest.json'), 'utf8'),
+    ) as PlacesManifest;
     const entries = await readdir(outDir);
     expect(entries).toContain('manifest.json');
     expect(entries).toContain('places');
@@ -112,8 +341,8 @@ describe('place artifacts', () => {
     for (const locale of manifest.locales) {
       const path = manifest.datasets.places.locales[locale as PlaceLocale];
       const file = join(outDir, path.replace(/^\/data\//, ''));
-      const collection = JSON.parse(await readFile(file, 'utf8')) as PlaceFeatureCollection;
-      expect(collection.features).toHaveLength(30);
+      const features = JSON.parse(await readFile(file, 'utf8')) as PlaceFeatureCollection;
+      expect(features.features).toHaveLength(manifest.counts.mapped);
     }
   });
 
@@ -122,7 +351,10 @@ describe('place artifacts', () => {
     await expect(
       generatePlaceData({
         outDir,
-        source: [{ ...PLACES_SOURCE[0], coordinates: [999, 999] }],
+        source: {
+          modernSites: [{ ...PLACES_SOURCE.modernSites[0]!, coordinates: [999, 999] }],
+          places: PLACES_SOURCE.places,
+        },
         log: () => {},
       }),
     ).rejects.toThrow(/longitude/);

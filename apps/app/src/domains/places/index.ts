@@ -6,6 +6,8 @@ export type {
   PlaceFeature,
   PlaceFeatureCollection,
   PlaceFeatureProperties,
+  PlaceIdentification,
+  PlaceIdentificationStatus,
   PlaceLocale,
 } from './places-types';
 export { isPlaceFeatureCollection } from './places-types';

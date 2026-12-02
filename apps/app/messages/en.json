@@ -23,6 +23,7 @@
     "emptyDescription": "Tap or click a marker on the map to see its details.",
     "close": "Close",
     "detailsNext": "The full historical entry will arrive with the place page.",
+    "illustrative": "Illustrative seed data — not a verified gazetteer.",
     "coordinates": "Coordinates",
     "category": {
       "city": "City",
@@ -32,7 +33,12 @@
     "confidence": {
       "high": "High confidence",
       "medium": "Medium confidence",
+      "low": "Low confidence",
       "uncertain": "Uncertain"
+    },
+    "status": {
+      "proposed": "Proposed identification",
+      "pending": "Identification pending"
     }
   },
   "NotFound": {

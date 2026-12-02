@@ -23,6 +23,7 @@
     "emptyDescription": "Chạm hoặc bấm vào một điểm trên bản đồ để xem thông tin.",
     "close": "Đóng",
     "detailsNext": "Bài viết lịch sử đầy đủ sẽ có trên trang địa danh.",
+    "illustrative": "Dữ liệu mẫu minh họa — chưa phải bản đồ địa lý đã kiểm chứng.",
     "coordinates": "Tọa độ",
     "category": {
       "city": "Thành phố",
@@ -32,7 +33,12 @@
     "confidence": {
       "high": "Độ tin cậy cao",
       "medium": "Độ tin cậy vừa",
+      "low": "Độ tin cậy thấp",
       "uncertain": "Chưa chắc chắn"
+    },
+    "status": {
+      "proposed": "Nhận diện đề xuất",
+      "pending": "Đang chờ nhận diện"
     }
   },
   "NotFound": {

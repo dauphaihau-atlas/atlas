@@ -31,6 +31,13 @@ path from `datasets.places.locales[locale]`, and fetches that GeoJSON file with
 the manifest version as a cache-busting query. Data is cached per locale in the
 browser; there is no API client in the web apps.
 
+The manifest is schema version 2 and reports `counts` (`places`, `mapped`,
+`pending`, `identifications`, `modernSites`). Each localized dataset contains
+only mapped places: a `Feature` carries the point geometry and flat `slug`,
+`name`, `category` and `tier`, plus a nested `identification` (`id`,
+`modernSiteId`, `status`, `confidence`) and `identificationCount`. Pending
+places are counted in the manifest but have no feature in the dataset yet.
+
 ### Static hosting
 
 The app exports to `out/` with `trailingSlash: true`. English is the default
