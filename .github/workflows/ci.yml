@@ -14,8 +14,6 @@ jobs:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
