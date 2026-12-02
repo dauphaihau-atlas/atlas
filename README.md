@@ -54,10 +54,19 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
 ```
 
 - `404-page` serves the exported `404.html` with status 404 for unmatched URLs;
-  Cloudflare's default is an empty 404.
+  Cloudflare's default is an empty 404. The page is one static document built
+  from `src/app/global-not-found.tsx`, so it picks the English or Vietnamese
+  copy on the client from the request path and sets `<html lang>` after
+  hydration.
+- The development-only design gallery is redirected to `/` with a 301 in
+  production (`public/_redirects`) and still works under `next dev`.
+  `public/_headers` adds `X-Robots-Tag: noindex` for `/design` as defense in
+  depth.
 - Rename `name` if the Worker already exists in the dashboard.
-- `public/_redirects` (legacy `/en`) and `public/_headers` (cache policy) are
-  copied into `out/` and applied by Workers.
+- `public/_redirects` also maps legacy `/en` URLs to the unprefixed trailing
+  slash target (`/en/* → /:splat/`), avoiding an extra trailing-slash redirect,
+  and `public/_headers` sets the cache policy; both are copied into `out/` and
+  applied by Workers.
 - Build with `bun run build`; deploy with `bun run deploy:cf` or
   `bunx wrangler deploy` from `apps/web`.
 

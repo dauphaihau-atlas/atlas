@@ -1,17 +1,38 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import { Button } from '@shared/components/ui/button';
 
-import { Link } from '@/i18n/navigation';
+import en from '../../../../messages/en.json';
+import vi from '../../../../messages/vi.json';
 
-export default async function NotFound() {
-  const translate = await getTranslations('NotFound');
+const messagesByLocale = { en, vi } as const;
+
+export default function AtlasNotFound() {
+  const pathname = usePathname() ?? '';
+  const isVietnamese = pathname === '/vi' || pathname.startsWith('/vi/');
+  // The exported 404 is one static English document. The server snapshot keeps
+  // hydration in English; the client snapshot selects Vietnamese afterwards.
+  const locale = useSyncExternalStore<'en' | 'vi'>(
+    () => () => {},
+    () => (isVietnamese ? 'vi' : 'en'),
+    () => 'en',
+  );
+  const translate = messagesByLocale[locale].NotFound;
+  const homeHref = locale === 'vi' ? '/vi/' : '/';
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   return (
     <main className="flex min-h-svh flex-col bg-background text-foreground">
       <header className="flex h-16 shrink-0 items-center px-6">
         <Link
-          href="/"
+          href={homeHref}
           className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight transition-opacity hover:opacity-70"
         >
           Elora
@@ -22,15 +43,15 @@ export default async function NotFound() {
         <div className="w-full max-w-sm space-y-5 text-center">
           <div className="space-y-2">
             <h1 className="text-xl font-semibold tracking-normal">
-              {translate('title')}
+              {translate.title}
             </h1>
             <p className="text-sm leading-6 text-muted-foreground">
-              {translate('description')}
+              {translate.description}
             </p>
           </div>
 
-          <Button variant="outline" render={<Link href="/" />}>
-            {translate('back')}
+          <Button variant="outline" render={<Link href={homeHref} />}>
+            {translate.back}
           </Button>
         </div>
       </section>

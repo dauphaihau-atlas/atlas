@@ -38,3 +38,19 @@ test('language switcher reaches the unprefixed English atlas', async ({ page }) 
   await expect(page.getByPlaceholder('Search places…')).toBeVisible();
   await expect(page.getByText('Select a place')).toBeVisible();
 });
+
+test('Vietnamese paths get the Vietnamese not-found page', async ({ page }) => {
+  await page.goto('/vi/nonexistent');
+
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page.getByRole('button', { name: 'Về Elora' })).toHaveAttribute('href', '/vi/');
+});
+
+test('English paths get the English not-found page', async ({ page }) => {
+  await page.goto('/nonexistent');
+
+  await expect(page.getByRole('heading', { name: 'This page could not be found' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: 'Back to Elora' })).toHaveAttribute('href', '/');
+});

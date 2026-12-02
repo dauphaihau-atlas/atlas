@@ -1,3 +1,12 @@
 # English is the default and served at the root.
 /en / 301
-/en/* /:splat 301
+/en/ / 301
+/en/design / 301
+/en/design/ / 301
+/en/design/* / 301
+/en/* /:splat/ 301
+
+# The design gallery is a development-only tool.
+/design / 301
+/design/ / 301
+/design/* / 301

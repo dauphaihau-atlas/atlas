@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
   experimental: {
     externalDir: true,
+    globalNotFound: true,
   },
   images: {
     qualities: [75, 100],
