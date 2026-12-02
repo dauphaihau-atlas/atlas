@@ -48,3 +48,6 @@ next-env.d.ts
 
 # MapLibre worker copied from node_modules before dev/build
 /apps/app/public/maplibre/
+
+# Wrangler local state
+/.wrangler/

@@ -32,7 +32,8 @@
     "deploy:why": "node ./scripts/netlify-ignore-build.mjs",
     "typecheck:shared": "bun run --cwd packages/shared typecheck",
     "generate:data": "bun run --cwd packages/data generate",
-    "check:data": "bun run --cwd packages/data check"
+    "check:data": "bun run --cwd packages/data check",
+    "deploy:cf": "bun run build && bunx wrangler deploy"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,jsx,ts,tsx}": [

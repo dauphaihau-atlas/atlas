@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers static assets for the exported atlas.
+  // Rename `name` to the existing Worker if it was created in the dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elora-web",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./apps/app/out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

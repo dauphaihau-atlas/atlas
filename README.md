@@ -41,6 +41,26 @@ honor Netlify-style redirect files.
 There is no middleware in a static export; `next dev` serves English at `/` and
 Vietnamese at `/vi/` directly. The redirect only applies on the static host.
 
+### Cloudflare Workers
+
+`wrangler.jsonc` deploys the export as Workers static assets:
+
+```jsonc
+"assets": {
+  "directory": "./apps/app/out",
+  "not_found_handling": "404-page",
+  "html_handling": "auto-trailing-slash"
+}
+```
+
+- `404-page` serves the exported `404.html` with status 404 for unmatched URLs;
+  Cloudflare's default is an empty 404.
+- Rename `name` if the Worker already exists in the dashboard.
+- `public/_redirects` (legacy `/en`) and `public/_headers` (cache policy) are
+  copied into `out/` and applied by Workers.
+- Build with `bun run build`; deploy with `bun run deploy:cf` or
+  `bunx wrangler deploy` from `apps/web`.
+
 ## Languages
 
 The atlas app is localized with [`next-intl`](https://next-intl.dev/). English
