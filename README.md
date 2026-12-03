@@ -36,12 +36,13 @@ The manifest is schema version 5 and reports `counts` (`places`, `mapped`,
 `journeys`, `traditions`) plus `referenceNumbering: "editorial"`. The seed is
 illustrative, never a verified gazetteer, and the manifest carries that
 attribution on every dataset. `datasets.places` is the app-facing catalog; the
-other entries feed the v4 app surfaces and validators:
+other entries feed the v5 app surfaces and validators:
 
 | Dataset | Artifact | Shape |
 | --- | --- | --- |
 | `places` | `places/{vi,en}.json` | GeoJSON points, mapped places only |
 | `pending` | `pending/{vi,en}.json` | `{slug, name, category, tier}` array |
+| `modernSites` | `modern-sites/{vi,en}.json` | localized `{id, name}` modern sites |
 | `lines` | `lines/{vi,en}.json` | GeoJSON `LineString` features |
 | `books` | `books/{vi,en}.json` | 73 localized canonical books by order |
 | `references` | `references.json` | shared structured references |
@@ -59,11 +60,11 @@ Catholic list (Letter of Jeremiah inside Baruch, Susanna and Bel inside Daniel),
 and only Tobit, Judith, Wisdom, Sirach, Baruch, 1 Maccabees and 2 Maccabees are
 flagged deuterocanonical.
 
-### Atlas v4 surfaces
+### Atlas v5 surfaces
 
 The atlas loads `places`, `pending`, `lines` and `journeys` per locale on
-start, then lazily fetches `references`, `books` and `traditions` when a place
-panel opens. Every dataset is fetched through the manifest version, so a locale
+start, then lazily fetches `references`, `books`, `traditions` and `modernSites`
+when a place panel opens. Every dataset is fetched through the manifest version, so a locale
 switch refetches the localized files and the browser keeps one copy per locale.
 
 - **Search** matches mapped and pending places by localized name, normalized
@@ -72,10 +73,12 @@ switch refetches the localized files and the browser keeps one copy per locale.
   selected it searches only that journey’s stops.
 - **Place panel** opens with an editorial header: place name in serif, category
   and testament coverage, then verse-reference and Bible-book counts. Tabs are
-  Overview, References and Location; References use the localized book name and
-  editorial numbering (`Matthew 2:1-12`), and Location lists every candidate
-  with its primary marker, status and confidence. Journey stops also show `Stop
-  N` and a Journey Guide with Previous/Next stop controls.
+  Overview, References and Location. References group citations into
+  collapsible book cards by chapter, using the localized book name and editorial
+  numbering (`Matthew 2:1-12`). Location shows the modern identification above
+  the coordinates, then candidates with stacked status and confidence fields.
+  Journey stops also show `Stop N` and a Journey Guide with Previous/Next stop
+  controls.
 - **Map** draws the waterway `lines` dataset above the base style and below the
   biblical markers. The Journeys menu lists each route with its stop names and
   an `All places` reset. A selected journey draws the route with numbered stops,
@@ -118,8 +121,10 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
   slash target (`/en/* → /:splat/`), avoiding an extra trailing-slash redirect,
   and `public/_headers` sets the cache policy; both are copied into `out/` and
   applied by Workers.
-- Build with `bun run build`; deploy with `bun run deploy:cf` or
-  `bunx wrangler deploy` from `apps/web`.
+- Build with `bun run build`; production normally deploys through Cloudflare's
+  Git integration. `bun run deploy:cf` (or `bunx wrangler deploy` from
+  `apps/web`) is the manual break-glass/rollback path for when CI is unavailable
+  or a forced deployment is needed.
 
 ## Languages
 
