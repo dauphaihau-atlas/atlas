@@ -46,7 +46,7 @@ Changing `--radius` rescales the whole system. Do not hardcode `rounded-[10px]`-
 
 ## Typography
 
-`--font-sans` (Be Vietnam Pro), `--font-serif` (Playfair Display), `--font-reading` (Literata) and `--font-mono` (Geist Mono) are set by `next/font/local` from the WOFF2 files in `apps/app/src/app/fonts/`, and mapped in `apps/app/src/app/globals.css`. `--font-heading` aliases `--font-sans`. Tailwind's `font-sans`/`font-serif`/`font-reading`/`font-mono` utilities are the only supported entry points; do not name font families in components.
+`--font-sans` (Be Vietnam Pro), `--font-serif` and `--font-reading` (Literata) and `--font-mono` (Geist Mono) are set by `next/font/local` from the WOFF2 files in `apps/app/src/app/fonts/`, and mapped in `apps/app/src/app/globals.css`. `--font-heading` aliases `--font-sans`. Tailwind's `font-sans`/`font-serif`/`font-reading`/`font-mono` utilities are the only supported entry points; do not name font families in components.
 
 ## How apps consume tokens
 

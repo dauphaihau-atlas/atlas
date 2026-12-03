@@ -17,21 +17,12 @@ const beVietnamPro = localFont({
   adjustFontFallback: 'Arial',
 });
 
-const playfairDisplay = localFont({
-  src: '../fonts/playfair-display-variable.woff2',
-  weight: '400 900',
-  variable: '--font-playfair-display',
-  display: 'swap',
-  preload: true,
-  adjustFontFallback: 'Times New Roman',
-});
-
 const literata = localFont({
   src: '../fonts/literata-variable.woff2',
   weight: '200 900',
   variable: '--font-literata',
   display: 'swap',
-  preload: false,
+  preload: true,
   adjustFontFallback: 'Times New Roman',
 });
 
@@ -61,7 +52,6 @@ export async function LocaleLayout({ locale, children }: Props) {
         'antialiased',
         'font-sans',
         beVietnamPro.variable,
-        playfairDisplay.variable,
         literata.variable,
         geistMono.variable,
       )}

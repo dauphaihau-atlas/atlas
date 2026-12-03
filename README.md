@@ -146,10 +146,10 @@ is the default and unprefixed (`/`, `/?place=jerusalem`); Vietnamese is prefixed
 
 All fonts are self-hosted variable WOFF2 files in
 `apps/app/src/app/fonts/` and loaded with `next/font/local`; the app makes no
-Google Fonts request at build or runtime. The stack is Playfair Display
-(`font-serif`, 400–900), Literata (`font-reading`, 200–900), Be Vietnam Pro
-(`font-sans`, 100–900) and Geist Mono (`font-mono`, 100–900). The text
-families cover Vietnamese (Geist Mono is coordinates-only); the licenses and
+Google Fonts request at build or runtime. Literata covers serif headings
+(`font-serif`) and reading (`font-reading`, 200–900), alongside Be Vietnam Pro
+(`font-sans`, 100–900) and Geist Mono (`font-mono`, 100–900), which is
+coordinates-only. The text families cover Vietnamese; the licenses and
 upstream sources are listed in `apps/app/src/app/fonts/SOURCES.md`.
 
 ## Commands

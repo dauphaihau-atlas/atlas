@@ -10,7 +10,7 @@
 
 @theme inline {
   --font-sans: var(--font-be-vietnam-pro);
-  --font-serif: var(--font-playfair-display);
+  --font-serif: var(--font-literata);
   --font-reading: var(--font-literata);
   --font-mono: var(--font-geist-mono);
 }

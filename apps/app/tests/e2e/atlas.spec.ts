@@ -142,7 +142,7 @@ test('English place panel shows the editorial header and stats on /', async ({ p
   const heading = page.getByRole('heading', { name: 'Jerusalem' });
 
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS('font-family', /playfairDisplay|Playfair Display/i);
+  await expect(heading).toHaveCSS('font-family', /Literata|literata/i);
   await expect(panel.getByText('City', { exact: true })).toBeVisible();
   await expect(panel.getByText('Old & New Testament', { exact: true })).toBeVisible();
 
@@ -181,7 +181,7 @@ test('local Vietnamese-first font stack is applied to body, headings, scripture 
   );
   await expect(panel.getByRole('heading', { name: 'Jerusalem' })).toHaveCSS(
     'font-family',
-    /Playfair/i,
+    /Literata/i,
   );
 
   await panel.getByRole('tab', { name: 'References' }).click();
@@ -204,7 +204,7 @@ test('Vietnamese locale renders diacritics with the local Vietnamese-first stack
   const heading = panel.getByRole('heading', { name: 'Giê-ru-sa-lem' });
 
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS('font-family', /Playfair/i);
+  await expect(heading).toHaveCSS('font-family', /Literata/i);
   await expect(panel.getByText('Thành phố', { exact: true })).toHaveCSS(
     'font-family',
     /Be Vietnam Pro|beVietnamPro|be-vietnam-pro/i,
@@ -490,7 +490,7 @@ test('journey menu lists stops under each journey and marks all places', async (
   const heading = page.getByRole('heading', { name: 'Choose a journey' });
 
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS('font-family', /playfairDisplay|Playfair Display/i);
+  await expect(heading).toHaveCSS('font-family', /Literata|literata/i);
 
   const items = page.getByRole('menuitem');
 
@@ -510,25 +510,25 @@ test('journey menu lists stops under each journey and marks all places', async (
 
   for (const name of [allPlacesName, exodusName]) {
     await expect(name).toHaveCSS('font-family', /Be Vietnam Pro|beVietnamPro|be-vietnam-pro/i);
-    await expect(name).not.toHaveCSS('font-family', /Playfair/i);
+    await expect(name).not.toHaveCSS('font-family', /Literata/i);
   }
 });
 
-test('Vietnamese journey menu keeps Playfair on the heading only', async ({ page }) => {
+test('Vietnamese journey menu keeps Literata on the heading only', async ({ page }) => {
   await page.goto('/vi/');
 
   await page.getByRole('button', { name: 'Hành trình', exact: true }).click();
 
   const heading = page.getByRole('heading', { name: 'Chọn hành trình' });
 
-  await expect(heading).toHaveCSS('font-family', /playfairDisplay|Playfair Display/i);
+  await expect(heading).toHaveCSS('font-family', /Literata|literata/i);
 
   const journeyName = page
     .getByRole('menuitem', { name: /Cuộc xuất hành/ })
     .getByText('Cuộc xuất hành', { exact: true });
 
   await expect(journeyName).toHaveCSS('font-family', /Be Vietnam Pro|beVietnamPro|be-vietnam-pro/i);
-  await expect(journeyName).not.toHaveCSS('font-family', /Playfair/i);
+  await expect(journeyName).not.toHaveCSS('font-family', /Literata/i);
 });
 
 test('journey selection filters the map, counts stops and scopes search', async ({ page }) => {
