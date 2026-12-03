@@ -1,6 +1,27 @@
 export { useBooks } from './books';
 export type { Book, BookTestament } from './books';
 export { isBookList } from './books';
+export {
+  CATEGORY_ORDER,
+  CONFIDENCE_ORDER,
+  EMPTY_FILTERS,
+  FILTER_PARAM_KEYS,
+  TESTAMENT_ORDER,
+  activeFilterCount,
+  buildPlaceFacets,
+  countFilterOptions,
+  hasActiveFilters,
+  parseFilters,
+  selectAtlasPlaces,
+  serializeFilters,
+} from './filters';
+export type {
+  AtlasFilters,
+  FilterContext,
+  FilterCounts,
+  PlaceFacet,
+  PlaceFacets,
+} from './filters';
 export { useJourneys } from './journeys';
 export type {
   JourneyFeature,
