@@ -11,12 +11,17 @@ export const MAP_STYLE_URL = '/styles/atlas.json';
 export const INITIAL_VIEW = {
   center: [35.2137, 31.7683] as [number, number],
   zoom: 5,
+  // Zooming out stops at a continental frame: any wider and the bundled style
+  // runs out of data and shows empty gray ocean.
+  minZoom: 2,
   maxZoom: 12,
-  // Eastern Mediterranean footprint: wide enough for every place and journey,
-  // including the Pauline route west to Rome (12.4964E, 41.9028N).
+  // Broad Eastern-hemisphere footprint: the Levant and the Pauline route west
+  // to Rome (12.4964E, 41.9028N) stay inside, while the frame also reaches
+  // London (-0.1276E, 51.5072N), West Africa (Liberia/Mali ~-10E, 6..17N),
+  // and Iran/Pakistan/Kazakhstan (~45..80E, 30..55N) for the world view.
   maxBounds: [
-    [5, 18],
-    [55, 50],
+    [-20, -5],
+    [90, 60],
   ] as [[number, number], [number, number]],
 };
 

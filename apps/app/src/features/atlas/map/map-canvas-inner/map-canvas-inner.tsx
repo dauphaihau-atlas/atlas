@@ -103,6 +103,7 @@ export default function MapCanvasInner({
       style: MAP_STYLE_URL,
       center: [...INITIAL_VIEW.center],
       zoom: INITIAL_VIEW.zoom,
+      minZoom: INITIAL_VIEW.minZoom,
       maxZoom: INITIAL_VIEW.maxZoom,
       maxBounds: INITIAL_VIEW.maxBounds,
     });
