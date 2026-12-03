@@ -97,7 +97,7 @@ export function PlacePanel({
     : undefined;
 
   return (
-    <div className={cn('flex h-full min-h-0 flex-col bg-card', className)}>
+    <div className={cn('flex h-full min-h-0 flex-col bg-surface', className)}>
       {place
         ? (
           <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col gap-0">

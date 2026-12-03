@@ -30,7 +30,7 @@ export function TraditionsList({
       {traditions.map((tradition) => (
         <li
           key={tradition.id}
-          className="rounded-lg border border-border bg-background/60 px-3 py-2"
+          className="rounded-lg border border-border bg-card px-3 py-2"
         >
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm leading-relaxed font-reading font-medium text-foreground">

@@ -76,7 +76,7 @@ function optionClassName(pressed: boolean) {
     'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors',
     pressed
       ? 'border-primary bg-primary text-primary-foreground'
-      : 'border-border bg-background text-foreground hover:bg-muted',
+      : 'border-border bg-card text-foreground hover:bg-muted',
   );
 }
 
@@ -225,7 +225,7 @@ export function FilterPanel({
 
   return (
     <>
-      <DrawerHeader className="sticky top-0 z-10 flex-row items-center justify-between gap-3 border-b border-border bg-background px-5 py-4 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+      <DrawerHeader className="sticky top-0 z-10 flex-row items-center justify-between gap-3 border-b border-border bg-surface px-5 py-4 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
         <DrawerTitle className="font-serif text-2xl leading-tight font-medium tracking-tight text-foreground">
           {translate('title')}
         </DrawerTitle>
@@ -374,11 +374,11 @@ export function FilterPanel({
         </FilterField>
       </div>
 
-      <DrawerFooter className="sticky bottom-0 z-10 flex-row items-center justify-between gap-3 border-t border-border bg-background px-5 py-4">
+      <DrawerFooter className="sticky bottom-0 z-10 flex-row items-center justify-between gap-3 border-t border-border bg-surface px-5 py-4">
         <button
           type="button"
           onClick={resetDraft}
-          className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           {translate('reset')}
         </button>

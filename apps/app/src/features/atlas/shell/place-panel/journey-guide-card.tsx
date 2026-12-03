@@ -9,17 +9,19 @@ export function JourneyGuideCard({ guide }: { guide: JourneyGuide }) {
   const isFirst = guide.stopIndex === 0;
   const isLast = guide.stopIndex === guide.stopCount - 1;
   const buttonClassName =
-    'inline-flex h-8 shrink-0 items-center justify-center rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40';
+    'inline-flex h-8 shrink-0 items-center justify-center rounded-full border border-input bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40';
+  const nextButtonClassName =
+    'inline-flex h-8 shrink-0 items-center justify-center rounded-full border border-primary bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40';
 
   return (
-    <div data-testid="journey-guide" className="rounded-xl border border-border bg-muted/40 p-4">
+    <div data-testid="journey-guide" className="rounded-xl border border-input bg-muted p-4 shadow-sm">
       <p className="text-[13px] leading-5 font-medium text-muted-foreground">
         {translate('journeyGuide')}
       </p>
       <p className="mt-2 font-serif text-2xl leading-tight font-medium break-words text-foreground">
         {guide.name}
       </p>
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-input/60 pt-3">
         <button
           type="button"
           onClick={guide.onPrevious}
@@ -38,7 +40,7 @@ export function JourneyGuideCard({ guide }: { guide: JourneyGuide }) {
           type="button"
           onClick={guide.onNext}
           disabled={isLast}
-          className={buttonClassName}
+          className={nextButtonClassName}
         >
           {translate('next')}
         </button>

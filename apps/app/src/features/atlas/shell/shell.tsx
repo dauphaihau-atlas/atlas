@@ -360,7 +360,7 @@ function ShellContent() {
 
         {selectedSlug
           ? (
-            <div className="fixed inset-x-0 bottom-0 z-40 max-h-[65svh] overflow-hidden border-t border-border bg-card shadow-lg lg:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-40 max-h-[65svh] overflow-hidden border-t border-border bg-surface shadow-lg lg:hidden">
               <PlacePanel
                 place={selectedPlace}
                 locale={locale}
@@ -373,7 +373,7 @@ function ShellContent() {
           )
           : null}
 
-        <DrawerContent data-testid="filter-panel">
+        <DrawerContent data-testid="filter-panel" className="bg-surface">
           <FilterPanel
             open={filtersOpen}
             books={booksQuery.data}

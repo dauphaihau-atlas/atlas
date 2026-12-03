@@ -114,7 +114,7 @@ export function ActiveFilterChips({
         <span
           key={chip.key}
           data-testid="filter-chip"
-          className="inline-flex h-8 items-center gap-1.5 rounded-full py-0 border border-border bg-background pr-1 pl-3 text-xs text-foreground shadow-sm"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full py-0 border border-border bg-card pr-1 pl-3 text-xs text-foreground shadow-sm"
         >
           <span className="text-muted-foreground">{chip.label}</span>
           <span
@@ -136,7 +136,7 @@ export function ActiveFilterChips({
       <button
         type="button"
         onClick={onReset}
-        className="inline-flex h-8 items-center justify-center rounded-full py-0 border border-border bg-background px-4 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
+        className="inline-flex h-8 items-center justify-center rounded-full py-0 border border-border bg-card px-4 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
       >
         {translate('reset')}
       </button>

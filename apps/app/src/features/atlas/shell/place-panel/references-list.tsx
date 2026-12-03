@@ -24,7 +24,7 @@ function BookReferenceCard({
   const panelId = useId();
 
   return (
-    <li className="rounded-xl border border-border bg-background/60">
+    <li className="rounded-xl border border-border bg-card">
       <button
         type="button"
         aria-expanded={isExpanded}

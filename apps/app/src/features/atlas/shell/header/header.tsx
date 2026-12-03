@@ -48,7 +48,7 @@ export function Header({
   const journeyStopSlugs = selectedJourney?.properties.stops.map((stop) => stop.slug);
 
   return (
-    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
+    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
       <Link href="/" className="flex shrink-0 flex-col leading-none">
         <span className="text-lg font-semibold tracking-tight text-foreground">
           {translate('brand')}
@@ -84,7 +84,7 @@ export function Header({
                 filterButtonClassName,
                 activeFilterCount > 0
                   ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/80'
-                  : 'border-border bg-background text-foreground hover:bg-muted',
+                  : 'border-border bg-card text-foreground hover:bg-muted',
               )}
             />
           )}
@@ -92,7 +92,7 @@ export function Header({
           {translate('filters')}
           {activeFilterCount > 0
             ? (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-background px-1.5 py-0.5 text-[10px] font-semibold text-foreground">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-card px-1.5 py-0.5 text-[10px] font-semibold text-foreground">
                 {activeFilterCount}
               </span>
             )

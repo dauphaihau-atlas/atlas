@@ -24,7 +24,7 @@ export function LanguageSwitcher() {
   return (
     <nav
       aria-label={translate('label')}
-      className="flex items-center gap-1 rounded-full border border-border bg-background/80 px-2 py-1 text-xs backdrop-blur"
+      className="flex items-center gap-1 rounded-full border border-border bg-card/80 px-2 py-1 text-xs backdrop-blur"
     >
       {routing.locales.map((value) => (
         <Link
