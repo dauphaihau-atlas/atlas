@@ -3,6 +3,7 @@ export type BookTestament = 'old' | 'new';
 export type Book = {
   id: string;
   name: string;
+  abbreviation: string;
   order: number;
   testament: BookTestament;
   deuterocanonical: boolean;
@@ -21,10 +22,11 @@ export function isBookList(value: unknown): value is Book[] {
     }
 
     const {
-      id, name, order, testament, deuterocanonical,
+      id, name, abbreviation, order, testament, deuterocanonical,
     } = entry as {
       id?: unknown;
       name?: unknown;
+      abbreviation?: unknown;
       order?: unknown;
       testament?: unknown;
       deuterocanonical?: unknown;
@@ -33,6 +35,8 @@ export function isBookList(value: unknown): value is Book[] {
     return (
       typeof id === 'string'
       && typeof name === 'string'
+      && typeof abbreviation === 'string'
+      && abbreviation.length > 0
       && typeof order === 'number'
       && Number.isInteger(order)
       && TESTAMENTS.includes(testament as BookTestament)

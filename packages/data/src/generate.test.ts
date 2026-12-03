@@ -416,7 +416,7 @@ describe('place artifacts', () => {
     );
   });
 
-  test('the canonical book list is 73 ordered, unique books with seven deuterocanonical', () => {
+  test('the canonical book list is 73 ordered, unique books with localized abbreviations', () => {
     const out = buildPlaceArtifacts(PLACES_SOURCE);
 
     for (const locale of ['vi', 'en'] as const) {
@@ -427,6 +427,12 @@ describe('place artifacts', () => {
       );
       expect(new Set(artifact.map((book) => book.id)).size).toBe(73);
       expect(artifact.map((book) => book.name).every((name) => name.length > 0)).toBe(true);
+      expect(
+        artifact.every(
+          (book) => book.abbreviation.length > 0 && book.abbreviation.length <= 12,
+        ),
+      ).toBe(true);
+      expect(new Set(artifact.map((book) => book.abbreviation)).size).toBe(73);
       expect(artifact[0]).toMatchObject({ id: 'genesis', order: 1, testament: 'old' });
       expect(artifact.at(-1)).toMatchObject({ id: 'revelation', order: 73, testament: 'new' });
       expect(
@@ -444,6 +450,21 @@ describe('place artifacts', () => {
 
     expect(books(out, 'en').find((book) => book.id === 'baruch')!.name).toBe('Baruch');
     expect(books(out, 'vi').find((book) => book.id === 'baruch')!.name).toBe('Ba-rúc');
+
+    const englishAbbreviations = new Map(
+      books(out, 'en').map((book) => [book.id, book.abbreviation]),
+    );
+    const vietnameseAbbreviations = new Map(
+      books(out, 'vi').map((book) => [book.id, book.abbreviation]),
+    );
+    expect(englishAbbreviations.get('1-kings')).toBe('1 Kgs');
+    expect(vietnameseAbbreviations.get('1-kings')).toBe('1 V');
+    expect(englishAbbreviations.get('matthew')).toBe('Mt');
+    expect(vietnameseAbbreviations.get('matthew')).toBe('Mt');
+    expect(englishAbbreviations.get('psalms')).toBe('Ps');
+    expect(vietnameseAbbreviations.get('psalms')).toBe('Tv');
+    expect(englishAbbreviations.get('revelation')).toBe('Rv');
+    expect(vietnameseAbbreviations.get('revelation')).toBe('Kh');
   });
 
   test('references are structured, sorted, and cover dense and single mentions', () => {
@@ -556,12 +577,12 @@ describe('place artifacts', () => {
     );
   });
 
-  test('manifest matches the v5 contract with counts and dataset paths', () => {
+  test('manifest matches the v6 contract with counts and dataset paths', () => {
     const manifest = JSON.parse(
       buildPlaceArtifacts(PLACES_SOURCE).files['manifest.json'],
     ) as PlacesManifest;
 
-    expect(manifest.schemaVersion).toBe(5);
+    expect(manifest.schemaVersion).toBe(6);
     expect(manifest.version).toMatch(/^[0-9a-f]{8}$/);
     expect(manifest.defaultLocale).toBe('en');
     expect(manifest.locales).toEqual(['vi', 'en']);

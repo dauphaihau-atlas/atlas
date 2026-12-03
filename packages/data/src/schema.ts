@@ -101,6 +101,7 @@ export type PlaceRecord = z.infer<typeof placeRecordSchema>;
 export const bookSchema = z.object({
   id: idSchema,
   name: nameSchema,
+  abbreviation: nameSchema,
   order: z.number().int().min(1).max(73),
   testament: z.enum(['old', 'new']),
   deuterocanonical: z.boolean(),
@@ -248,6 +249,7 @@ export interface LocalizedModernSite {
 export interface LocalizedBook {
   id: string;
   name: string;
+  abbreviation: string;
   order: number;
   testament: Book['testament'];
   deuterocanonical: boolean;
@@ -320,7 +322,7 @@ export interface PlacesManifestCounts {
 
 /** `manifest.json` shape consumed by the static site. */
 export interface PlacesManifest {
-  schemaVersion: 5;
+  schemaVersion: 6;
   version: string;
   defaultLocale: PlaceLocale;
   locales: PlaceLocale[];

@@ -76,7 +76,7 @@ test('local Vietnamese-first font stack is applied to body, headings, scripture 
   );
 
   await panel.getByRole('tab', { name: 'References' }).click();
-  await expect(panel.getByText('Matthew 2:1-12', { exact: true })).toHaveCSS(
+  await expect(panel.getByText('Mt 2:1-12', { exact: true })).toHaveCSS(
     'font-family',
     /Literata|literata/i,
   );
@@ -100,6 +100,36 @@ test('Vietnamese locale renders diacritics with the local Vietnamese-first stack
     'font-family',
     /Be Vietnam Pro|beVietnamPro|be-vietnam-pro/i,
   );
+});
+
+test('Vietnamese reference badges use localized abbreviations while chapter labels stay full', async ({ page }) => {
+  await page.goto('/vi/?place=jerusalem');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByRole('tab', { name: 'Tham chiếu' }).click();
+
+  for (const citation of [
+    '1 V 6:1-2',
+    '2 V 25:8-10',
+    'Mt 2:1-12',
+    'Mt 27:33-37',
+    'Lc 2:22-38',
+    'Lc 24:1-12',
+    'Cv 2:1-4',
+  ]) {
+    await expect(panel.getByText(citation, { exact: true })).toBeVisible();
+  }
+
+  for (const chapterLabel of [
+    '1 Các Vua 6',
+    '2 Các Vua 25',
+    'Mát-thêu 2',
+    'Lu-ca 2',
+    'Công Vụ Tông Đồ 2',
+  ]) {
+    await expect(panel.getByText(chapterLabel, { exact: true })).toBeVisible();
+  }
 });
 
 test('selected place is URL-driven and can be closed on /vi/', async ({ page }) => {
@@ -204,7 +234,7 @@ test('search and panel handle a pending place without a map point', async ({ pag
   ).toBeVisible();
 
   await panel.getByRole('tab', { name: 'References' }).click();
-  await expect(panel.getByText('Genesis 2:10-14')).toBeVisible();
+  await expect(panel.getByText('Gn 2:10-14')).toBeVisible();
 });
 
 test('panel groups references into per-book cards for Jerusalem', async ({ page }) => {
@@ -217,14 +247,14 @@ test('panel groups references into per-book cards for Jerusalem', async ({ page 
   await panel.getByRole('tab', { name: 'References' }).click();
 
   const cards = [
-    { name: '1 Kings', count: '1 verse', citations: ['1 Kings 6:1-2'] },
-    { name: '2 Kings', count: '1 verse', citations: ['2 Kings 25:8-10'] },
+    { name: '1 Kings', count: '1 verse', citations: ['1 Kgs 6:1-2'] },
+    { name: '2 Kings', count: '1 verse', citations: ['2 Kgs 25:8-10'] },
     {
       name: 'Matthew',
       count: '2 verses',
-      citations: ['Matthew 2:1-12', 'Matthew 27:33-37'],
+      citations: ['Mt 2:1-12', 'Mt 27:33-37'],
     },
-    { name: 'Luke', count: '2 verses', citations: ['Luke 2:22-38', 'Luke 24:1-12'] },
+    { name: 'Luke', count: '2 verses', citations: ['Lk 2:22-38', 'Lk 24:1-12'] },
     { name: 'Acts', count: '1 verse', citations: ['Acts 2:1-4'] },
   ];
 
@@ -240,6 +270,17 @@ test('panel groups references into per-book cards for Jerusalem', async ({ page 
     for (const citation of card.citations) {
       await expect(panel.getByText(citation, { exact: true })).toBeVisible();
     }
+  }
+
+  for (const fullCitation of [
+    '1 Kings 6:1-2',
+    '2 Kings 25:8-10',
+    'Matthew 2:1-12',
+    'Matthew 27:33-37',
+    'Luke 2:22-38',
+    'Luke 24:1-12',
+  ]) {
+    await expect(panel.getByText(fullCitation, { exact: true })).toHaveCount(0);
   }
 
   for (const chapterLabel of [
@@ -260,7 +301,7 @@ test('panel groups references into per-book cards for Jerusalem', async ({ page 
 
   await expect(matthew).toHaveAttribute('aria-expanded', 'false');
   await expect(panel.getByText('Matthew 2', { exact: true })).toBeHidden();
-  await expect(panel.getByText('Matthew 2:1-12', { exact: true })).toBeHidden();
+  await expect(panel.getByText('Mt 2:1-12', { exact: true })).toBeHidden();
   await expect(
     panel.getByRole('button', { name: /^Luke\b/ }),
   ).toHaveAttribute('aria-expanded', 'true');
@@ -268,7 +309,7 @@ test('panel groups references into per-book cards for Jerusalem', async ({ page 
   await matthew.click();
 
   await expect(matthew).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.getByText('Matthew 2:1-12', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Mt 2:1-12', { exact: true })).toBeVisible();
 });
 
 test('panel location tab lists candidates for Libnah', async ({ page }) => {

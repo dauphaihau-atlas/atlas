@@ -36,7 +36,7 @@ import {
   type ValidatedPlacesSource,
 } from './validate';
 
-const SCHEMA_VERSION = 5 as const;
+const SCHEMA_VERSION = 6 as const;
 const REFERENCE_NUMBERING = 'editorial' as const;
 const LICENSE = 'proprietary';
 /**
@@ -265,6 +265,7 @@ function buildBooksArtifact(source: PlacesSource, locale: PlaceLocale): Localize
     .map((book: Book) => ({
       id: book.id,
       name: book.name[locale],
+      abbreviation: book.abbreviation[locale],
       order: book.order,
       testament: book.testament,
       deuterocanonical: book.deuterocanonical,

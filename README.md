@@ -31,12 +31,12 @@ path from `datasets.places.locales[locale]`, and fetches that GeoJSON file with
 the manifest version as a cache-busting query. Data is cached per locale in the
 browser; there is no API client in the web apps.
 
-The manifest is schema version 5 and reports `counts` (`places`, `mapped`,
+The manifest is schema version 6 and reports `counts` (`places`, `mapped`,
 `pending`, `lines`, `identifications`, `modernSites`, `books`, `references`,
 `journeys`, `traditions`) plus `referenceNumbering: "editorial"`. The seed is
 illustrative, never a verified gazetteer, and the manifest carries that
 attribution on every dataset. `datasets.places` is the app-facing catalog; the
-other entries feed the v5 app surfaces and validators:
+other entries feed the v6 app surfaces and validators:
 
 | Dataset | Artifact | Shape |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ other entries feed the v5 app surfaces and validators:
 | `pending` | `pending/{vi,en}.json` | `{slug, name, category, tier}` array |
 | `modernSites` | `modern-sites/{vi,en}.json` | localized `{id, name}` modern sites |
 | `lines` | `lines/{vi,en}.json` | GeoJSON `LineString` features |
-| `books` | `books/{vi,en}.json` | 73 localized canonical books by order |
+| `books` | `books/{vi,en}.json` | 73 localized canonical books by order, each with a localized `abbreviation` |
 | `references` | `references.json` | shared structured references |
 | `journeys` | `journeys/{vi,en}.json` | GeoJSON journey routes and ordered stops |
 | `traditions` | `traditions/{vi,en}.json` | localized claimed-site traditions |
@@ -60,7 +60,7 @@ Catholic list (Letter of Jeremiah inside Baruch, Susanna and Bel inside Daniel),
 and only Tobit, Judith, Wisdom, Sirach, Baruch, 1 Maccabees and 2 Maccabees are
 flagged deuterocanonical.
 
-### Atlas v5 surfaces
+### Atlas v6 surfaces
 
 The atlas loads `places`, `pending`, `lines` and `journeys` per locale on
 start, then lazily fetches `references`, `books`, `traditions` and `modernSites`

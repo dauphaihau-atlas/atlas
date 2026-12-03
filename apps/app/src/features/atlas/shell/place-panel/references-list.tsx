@@ -6,7 +6,7 @@ import { useId, useMemo, useState } from 'react';
 
 import type { Book, Reference } from '@/domains/places';
 
-import { formatReference } from './format-reference';
+import { formatAbbreviatedReference } from './format-reference';
 import { groupReferencesByBook, type ReferenceBookGroup } from './group-references';
 
 function BookReferenceCard({
@@ -67,7 +67,7 @@ function BookReferenceCard({
                   key={reference.id}
                   className="rounded-md border border-border bg-card px-2 py-1 text-sm leading-relaxed font-reading text-foreground"
                 >
-                  {formatReference(reference, booksById)}
+                  {formatAbbreviatedReference(reference, booksById)}
                 </li>
               ))}
             </ul>

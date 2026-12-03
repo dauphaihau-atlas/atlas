@@ -41,6 +41,7 @@ const validPlace: PlaceRecord = {
 const genesis: Book = {
   id: 'genesis',
   name: { vi: 'Sáng Thế', en: 'Genesis' },
+  abbreviation: { vi: 'St', en: 'Gn' },
   order: 1,
   testament: 'old',
   deuterocanonical: false,
@@ -194,6 +195,14 @@ describe('bookSchema', () => {
 
   test('rejects an invalid book id', () => {
     expect(bookSchema.safeParse({ ...genesis, id: 'Genesis' }).success).toBe(false);
+  });
+
+  test('requires a non-empty localized abbreviation', () => {
+    expect(bookSchema.safeParse({ ...genesis, abbreviation: undefined }).success).toBe(false);
+    expect(bookSchema.safeParse({ ...genesis, abbreviation: { vi: 'St' } }).success).toBe(false);
+    expect(
+      bookSchema.safeParse({ ...genesis, abbreviation: { vi: '  ', en: 'Gn' } }).success,
+    ).toBe(false);
   });
 });
 
@@ -438,6 +447,38 @@ describe('validateSource', () => {
         books: [genesis, { ...genesis, id: 'exodus' }],
       }),
     ).toThrow(/duplicate book order 1/);
+  });
+
+  test('rejects duplicate or overlong abbreviations within a locale', () => {
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [],
+        books: [genesis, { ...genesis, id: 'exodus', order: 2 }],
+      }),
+    ).toThrow(/duplicate abbreviation "Gn"/);
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [],
+        books: [
+          genesis,
+          {
+            ...genesis,
+            id: 'exodus',
+            order: 2,
+            abbreviation: { vi: 'St', en: 'Ex' },
+          },
+        ],
+      }),
+    ).toThrow(/duplicate abbreviation "St"/);
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [],
+        books: [{ ...genesis, abbreviation: { vi: 'St', en: 'Genesis-longer' } }],
+      }),
+    ).toThrow(/longer than 12 characters/);
   });
 
   test('rejects references with unknown books, places or journeys', () => {

@@ -1,4 +1,5 @@
 import {
+  PLACE_LOCALES,
   placesSourceSchema,
   type Book,
   type Journey,
@@ -105,6 +106,8 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
 
   const bookIds = new Set<string>();
   const bookOrders = new Set<number>();
+  const abbreviationSeen: Record<'vi' | 'en', Set<string>> = { vi: new Set(), en: new Set() };
+  const MAX_ABBREVIATION_LENGTH = 12;
   books.forEach((book, index) => {
     if (bookIds.has(book.id)) {
       errors.push(`books.${index}.id: duplicate book id "${book.id}"`);
@@ -114,6 +117,21 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
       errors.push(`books.${index}.order: duplicate book order ${book.order}`);
     }
     bookOrders.add(book.order);
+
+    for (const locale of PLACE_LOCALES) {
+      const abbreviation = book.abbreviation[locale];
+      if (abbreviation.length > MAX_ABBREVIATION_LENGTH) {
+        errors.push(
+          `books.${index}.abbreviation.${locale}: abbreviation "${abbreviation}" is longer than ${MAX_ABBREVIATION_LENGTH} characters`,
+        );
+      }
+      if (abbreviationSeen[locale].has(abbreviation)) {
+        errors.push(
+          `books.${index}.abbreviation.${locale}: duplicate abbreviation "${abbreviation}"`,
+        );
+      }
+      abbreviationSeen[locale].add(abbreviation);
+    }
   });
 
   const placesBySlug = new Map(places.map((place) => [place.slug, place]));
