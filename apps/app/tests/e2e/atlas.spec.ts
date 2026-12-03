@@ -241,6 +241,19 @@ test('Vietnamese reference badges use localized abbreviations while chapter labe
   }
 });
 
+test('selected place shows an animated ping overlay', async ({ page }) => {
+  await page.goto('/?place=thessalonica');
+
+  await expect(page.getByTestId('selected-ping')).toBeVisible();
+
+  const initial = await page.getByTestId('selected-ping').evaluate(
+    (element) => element.style.transform,
+  );
+
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(page.getByTestId('selected-ping')).not.toHaveCSS('transform', initial);
+});
+
 test('selected place is URL-driven and can be closed on /vi/', async ({ page }) => {
   await page.goto('/vi/?place=jerusalem');
 

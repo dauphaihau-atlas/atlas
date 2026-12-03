@@ -10,7 +10,8 @@ import {
   type GeoJSONSource,
   type MapLayerMouseEvent,
 } from 'maplibre-gl';
-import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@shared/lib/utils';
 
@@ -24,11 +25,14 @@ import {
   LINES_SOURCE_ID,
   MAP_STYLE_URL,
   MAP_WORKER_URL,
+  PLACES_CLUSTER_COUNT_LAYER_ID,
+  PLACES_CLUSTER_LAYER_ID,
   PLACES_LAYER_ID,
   PLACES_SOURCE_ID,
   SELECTED_LAYER_ID,
+  SELECTED_SOURCE_ID,
 } from '../map-config';
-import { EMPTY_LINES, EMPTY_PLACES, EMPTY_ROUTE } from './constants';
+import { EMPTY_LINES, EMPTY_ROUTE } from './constants';
 import {
   buildStops,
   journeyFitPadding,
@@ -36,7 +40,14 @@ import {
   routeBounds,
   selectJourney,
 } from './journey';
-import { addMapSourcesAndLayers, applyPlaceScope, selectedPlaceFilter } from './layers';
+import {
+  addMapSourcesAndLayers,
+  applyPlaceScope,
+  selectedPlaceFilter,
+  setSelectedClusterData,
+  toMapPlaces,
+  toSelectedPlaceData,
+} from './layers';
 import type { MapCanvasProps } from './types';
 
 setWorkerUrl(MAP_WORKER_URL);
@@ -78,6 +89,41 @@ export default function MapCanvasInner({
   const selectedJourneyIdRef = useRef(selectedJourneyId);
   const lastFlownSlugRef = useRef<string | null>(null);
   const lastFittedJourneyRef = useRef<string | null>(null);
+  const [ping, setPing] = useState<[number, number] | null>(null);
+  const pingRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const element = pingRef.current;
+
+    if (!map || !ping || !element) {
+      return;
+    }
+
+    const reposition = () => {
+      const point = map.project(ping);
+      element.style.transform = `translate3d(${point.x}px, ${point.y}px, 0) translate(-50%, -50%)`;
+    };
+
+    reposition();
+    map.on('move', reposition);
+    map.on('zoom', reposition);
+    map.on('resize', reposition);
+    map.on('load', reposition);
+
+    return () => {
+      map.off('move', reposition);
+      map.off('zoom', reposition);
+      map.off('resize', reposition);
+      map.off('load', reposition);
+    };
+  }, [ping]);
+  const translate = useTranslations('Atlas');
+  const translateRef = useRef(translate);
+
+  useEffect(() => {
+    translateRef.current = translate;
+  }, [translate]);
 
   useEffect(() => {
     onSelectPlaceRef.current = onSelectPlace;
@@ -88,7 +134,7 @@ export default function MapCanvasInner({
 
     mapRef.current
       ?.getSource<GeoJSONSource>(PLACES_SOURCE_ID)
-      ?.setData(places ?? EMPTY_PLACES);
+      ?.setData(toMapPlaces(places));
   }, [places]);
 
   useEffect(() => {
@@ -121,6 +167,33 @@ export default function MapCanvasInner({
         onSelectPlaceRef.current(slug);
       }
     };
+    const handleClusterClick = (event: MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      const clusterId = feature?.properties?.['cluster_id'] as unknown;
+      const coordinates = (
+        feature?.geometry as { coordinates?: unknown } | undefined
+      )?.coordinates;
+
+      if (typeof clusterId !== 'number' || !Array.isArray(coordinates)) {
+        return;
+      }
+
+      const [lng, lat] = coordinates;
+
+      if (typeof lng !== 'number' || typeof lat !== 'number') {
+        return;
+      }
+
+      const source = map.getSource<GeoJSONSource>(PLACES_SOURCE_ID);
+
+      if (!source) {
+        return;
+      }
+
+      void source.getClusterExpansionZoom(clusterId).then((zoom) => {
+        map.easeTo({ center: [lng, lat], zoom });
+      });
+    };
     const handleMouseEnter = () => {
       map.getCanvas().style.cursor = 'pointer';
     };
@@ -138,6 +211,15 @@ export default function MapCanvasInner({
       map.on('mouseleave', layerId, handleMouseLeave);
     }
 
+    for (const layerId of [
+      PLACES_CLUSTER_LAYER_ID,
+      PLACES_CLUSTER_COUNT_LAYER_ID,
+    ]) {
+      map.on('click', layerId, handleClusterClick);
+      map.on('mouseenter', layerId, handleMouseEnter);
+      map.on('mouseleave', layerId, handleMouseLeave);
+    }
+
     map.on('load', () => {
       const journey = selectJourney(journeysRef.current, selectedJourneyIdRef.current);
 
@@ -146,7 +228,9 @@ export default function MapCanvasInner({
         lines: linesRef.current,
         journey,
       });
-      applyPlaceScope(map, journeyStopSlugs(journey));
+      applyPlaceScope(map, journeyStopSlugs(journey), {
+        journeyActive: Boolean(journey),
+      });
     });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -240,13 +324,14 @@ export default function MapCanvasInner({
     }
 
     const slugs = journeyStopSlugs(selectJourney(journeys, selectedJourneyId));
+    const journeyActive = Boolean(selectJourney(journeys, selectedJourneyId));
 
     if (map.getLayer(PLACES_LAYER_ID)) {
-      applyPlaceScope(map, slugs);
+      applyPlaceScope(map, slugs, { journeyActive });
       return;
     }
 
-    const handleLoad = () => applyPlaceScope(map, slugs);
+    const handleLoad = () => applyPlaceScope(map, slugs, { journeyActive });
 
     map.once('load', handleLoad);
 
@@ -269,6 +354,9 @@ export default function MapCanvasInner({
         return;
       }
 
+      map.getSource<GeoJSONSource>(SELECTED_SOURCE_ID)?.setData(
+        toSelectedPlaceData(placesRef.current, selectedSlug),
+      );
       map.setFilter(SELECTED_LAYER_ID, selectedPlaceFilter(selectedSlug, scopeSlugs));
 
       if (!selectedSlug) {
@@ -320,5 +408,172 @@ export default function MapCanvasInner({
     };
   }, [journeys, places, selectedJourneyId, selectedSlug]);
 
-  return <div ref={containerRef} className={cn('h-full w-full', className)} />;
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map) {
+      return;
+    }
+
+    const journeyActive = Boolean(selectJourney(journeys, selectedJourneyId));
+    const selectedFeature = placesRef.current?.features.find(
+      (feature) => feature.properties.slug === selectedSlug,
+    );
+    const rawSelectedCoordinates = selectedFeature?.geometry.coordinates;
+    const selectedCoordinates = rawSelectedCoordinates
+      && rawSelectedCoordinates.length >= 2
+      ? [rawSelectedCoordinates[0]!, rawSelectedCoordinates[1]!] as [number, number]
+      : undefined;
+    let overlayKey: string | null = null;
+    let runId = 0;
+    let cancelled = false;
+
+    const updatePing = (coordinates: [number, number] | undefined) => {
+      setPing((previous) => {
+        if (!coordinates) {
+          return previous === null ? previous : null;
+        }
+
+        if (
+          previous
+          && previous[0] === coordinates[0]
+          && previous[1] === coordinates[1]
+        ) {
+          return previous;
+        }
+
+        return coordinates;
+      });
+    };
+
+    setSelectedClusterData(map, null, '');
+
+    const clear = () => {
+      if (overlayKey !== null) {
+        overlayKey = null;
+        setSelectedClusterData(map, null, '');
+      }
+
+      updatePing(selectedCoordinates);
+    };
+
+    const sync = () => {
+      const current = ++runId;
+
+      if (cancelled) {
+        return;
+      }
+
+      if (journeyActive || !selectedSlug) {
+        clear();
+        return;
+      }
+
+      const source = map.getSource<GeoJSONSource>(PLACES_SOURCE_ID);
+
+      if (!source || !map.getLayer(PLACES_CLUSTER_LAYER_ID)) {
+        clear();
+        return;
+      }
+
+      const selectedName = placesRef.current?.features.find(
+        (feature) => feature.properties.slug === selectedSlug,
+      )?.properties.name ?? selectedSlug;
+
+      const seen = new Set<number>();
+      const clusters = map
+        .queryRenderedFeatures({ layers: [PLACES_CLUSTER_LAYER_ID] })
+        .filter((feature) => {
+          const clusterId = feature.properties?.['cluster_id'] as unknown;
+
+          if (typeof clusterId !== 'number' || seen.has(clusterId)) {
+            return false;
+          }
+
+          seen.add(clusterId);
+          return true;
+        });
+
+      void (async () => {
+        for (const cluster of clusters) {
+          const clusterId = cluster.properties?.['cluster_id'] as number;
+          const pointCount = Number(cluster.properties?.['point_count'] ?? 1);
+          const leaves = await source.getClusterLeaves(
+            clusterId,
+            Math.max(pointCount, 1),
+            0,
+          );
+
+          if (cancelled || current !== runId) {
+            return;
+          }
+
+          if (!leaves.some((leaf) => leaf.properties?.['slug'] === selectedSlug)) {
+            continue;
+          }
+
+          const label = translateRef.current('selectedClusterLabel', {
+            name: selectedName,
+          });
+          const key = `${clusterId}:${label}`;
+          const clusterCoordinates = cluster.geometry?.coordinates;
+
+          if (
+            Array.isArray(clusterCoordinates)
+            && typeof clusterCoordinates[0] === 'number'
+            && typeof clusterCoordinates[1] === 'number'
+          ) {
+            updatePing([clusterCoordinates[0], clusterCoordinates[1]]);
+          }
+
+          if (key !== overlayKey) {
+            overlayKey = key;
+            setSelectedClusterData(map, cluster, label);
+          }
+
+          return;
+        }
+
+        if (!cancelled && current === runId) {
+          clear();
+        }
+      })();
+    };
+
+    if (map.getLayer(PLACES_CLUSTER_LAYER_ID)) {
+      sync();
+    }
+    else {
+      map.once('load', sync);
+    }
+
+    map.on('moveend', sync);
+    map.on('idle', sync);
+
+    return () => {
+      cancelled = true;
+      runId += 1;
+      map.off('moveend', sync);
+      map.off('idle', sync);
+      map.off('load', sync);
+    };
+  }, [journeys, places, selectedJourneyId, selectedSlug]);
+
+  return (
+    <div className={cn('relative h-full w-full', className)}>
+      <div ref={containerRef} className="h-full w-full" />
+      {ping
+        ? (
+          <div
+            ref={pingRef}
+            data-testid="selected-ping"
+            aria-hidden
+            className="pointer-events-none absolute top-0 left-0 z-10 size-2"
+          >
+            <span className="absolute -inset-3 rounded-full bg-foreground/25 motion-safe:animate-ping" />
+          </div>
+        )
+        : null}
+    </div>
+  );
 }

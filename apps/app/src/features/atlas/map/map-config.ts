@@ -1,5 +1,6 @@
 import type {
   CircleLayerSpecification,
+  ExpressionSpecification,
   LineLayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl';
@@ -33,7 +34,29 @@ export const JOURNEY_FIT_PADDING = 48;
 
 export const PLACES_SOURCE_ID = 'places';
 
+/** Groups places that sit within {@link PLACES_CLUSTER_RADIUS} pixels. */
+export const PLACES_CLUSTER_LAYER_ID = 'places-clusters';
+
+export const PLACES_CLUSTER_COUNT_LAYER_ID = 'places-cluster-count';
+
+/** Overlay that marks the group containing the selected place. */
+export const SELECTED_CLUSTER_SOURCE_ID = 'selected-cluster';
+
+export const SELECTED_CLUSTER_LAYER_ID = 'selected-cluster-circle';
+
+export const SELECTED_CLUSTER_COUNT_LAYER_ID = 'selected-cluster-count';
+
+export const SELECTED_CLUSTER_LABEL_LAYER_ID = 'selected-cluster-label';
+
+export const PLACES_CLUSTER_RADIUS = 48;
+
+/** Above this zoom the clusters dissolve into individual points. */
+export const PLACES_CLUSTER_MAX_ZOOM = 7;
+
 export const PLACES_LAYER_ID = 'places-markers';
+
+/** The selected place lives in its own unclustered source so it never hides. */
+export const SELECTED_SOURCE_ID = 'selected-place';
 
 export const SELECTED_LAYER_ID = 'places-selected';
 
@@ -57,24 +80,104 @@ export const JOURNEY_STOPS_LAYER_ID = 'journey-stops-markers';
 export const JOURNEY_STOPS_LABEL_LAYER_ID = 'journey-stops-numbers';
 
 export const MAP_COLORS = {
-  places: '#D7B77B',
   selected: '#A56F4D',
   stroke: '#FFFFFF',
   label: '#394B4A',
   labelHalo: '#F4F1E9',
   waterway: '#7C9FA6',
   journey: '#A56F4D',
+  confidenceHigh: '#3F7F74',
+  confidenceMedium: '#C98A4B',
+  confidenceLow: '#A25A3F',
+  confidenceUncertain: '#8A8F8C',
+  activeGroup: '#20231F',
+  cluster: '#FFFFFF',
+  clusterStroke: '#20231F',
+  clusterText: '#20231F',
 } as const;
 
+/**
+ * `confidence` is flattened onto the source features so MapLibre expressions
+ * can read it; the nested `identification.confidence` stays untouched.
+ */
+export const PLACE_CONFIDENCE_COLOR_EXPRESSION: ExpressionSpecification = [
+  'match',
+  ['get', 'confidence'],
+  'high', MAP_COLORS.confidenceHigh,
+  'medium', MAP_COLORS.confidenceMedium,
+  'low', MAP_COLORS.confidenceLow,
+  MAP_COLORS.confidenceUncertain,
+];
+
 export const PLACES_CIRCLE_PAINT: CircleLayerSpecification['paint'] = {
-  'circle-color': MAP_COLORS.places,
+  'circle-color': PLACE_CONFIDENCE_COLOR_EXPRESSION,
   'circle-radius': 6,
   'circle-stroke-width': 2,
   'circle-stroke-color': MAP_COLORS.stroke,
 };
 
+export const PLACES_CLUSTER_CIRCLE_RADIUS: ExpressionSpecification = [
+  'step',
+  ['get', 'point_count'],
+  14,
+  10, 18,
+  50, 22,
+];
+
+export const PLACES_CLUSTER_PAINT: CircleLayerSpecification['paint'] = {
+  'circle-color': MAP_COLORS.cluster,
+  'circle-radius': PLACES_CLUSTER_CIRCLE_RADIUS,
+  'circle-stroke-width': 2,
+  'circle-stroke-color': MAP_COLORS.clusterStroke,
+};
+
+export const PLACES_CLUSTER_COUNT_LAYOUT: SymbolLayerSpecification['layout'] = {
+  'text-field': ['get', 'point_count_abbreviated'],
+  'text-font': ['Noto Sans Regular'],
+  'text-size': 11,
+  'text-anchor': 'center',
+  'text-allow-overlap': true,
+  'text-ignore-placement': true,
+};
+
+export const PLACES_CLUSTER_COUNT_PAINT: SymbolLayerSpecification['paint'] = {
+  'text-color': MAP_COLORS.clusterText,
+  'text-halo-color': MAP_COLORS.cluster,
+  'text-halo-width': 0.5,
+};
+
+export const SELECTED_CLUSTER_PAINT: CircleLayerSpecification['paint'] = {
+  'circle-color': MAP_COLORS.activeGroup,
+  'circle-radius': PLACES_CLUSTER_CIRCLE_RADIUS,
+  'circle-stroke-width': 2,
+  'circle-stroke-color': MAP_COLORS.stroke,
+};
+
+export const SELECTED_CLUSTER_COUNT_PAINT: SymbolLayerSpecification['paint'] = {
+  'text-color': MAP_COLORS.stroke,
+  'text-halo-color': MAP_COLORS.activeGroup,
+  'text-halo-width': 0.5,
+};
+
+export const SELECTED_CLUSTER_LABEL_LAYOUT: SymbolLayerSpecification['layout'] = {
+  'text-field': ['get', 'label'],
+  'text-font': ['Noto Sans Bold'],
+  'text-size': 13,
+  'text-anchor': 'left',
+  'text-justify': 'left',
+  'text-offset': [2.2, 0],
+  'text-allow-overlap': true,
+  'text-ignore-placement': true,
+};
+
+export const SELECTED_CLUSTER_LABEL_PAINT: SymbolLayerSpecification['paint'] = {
+  'text-color': MAP_COLORS.activeGroup,
+  'text-halo-color': MAP_COLORS.labelHalo,
+  'text-halo-width': 1.4,
+};
+
 export const SELECTED_CIRCLE_PAINT: CircleLayerSpecification['paint'] = {
-  'circle-color': MAP_COLORS.selected,
+  'circle-color': MAP_COLORS.activeGroup,
   'circle-radius': 9,
   'circle-stroke-width': 3,
   'circle-stroke-color': MAP_COLORS.stroke,

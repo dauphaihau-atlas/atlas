@@ -1,11 +1,16 @@
 import type {
   FilterSpecification,
+  GeoJSONSource,
   Map as MapLibreMap,
+  MapGeoJSONFeature,
 } from 'maplibre-gl';
 
 import type {
   JourneyFeature,
+  PlaceConfidence,
+  PlaceFeature,
   PlaceFeatureCollection,
+  PlaceFeatureProperties,
   PlaceLineFeatureCollection,
 } from '@/domains/places';
 
@@ -23,6 +28,13 @@ import {
   LINES_PAINT,
   LINES_SOURCE_ID,
   PLACES_CIRCLE_PAINT,
+  PLACES_CLUSTER_COUNT_LAYER_ID,
+  PLACES_CLUSTER_COUNT_LAYOUT,
+  PLACES_CLUSTER_COUNT_PAINT,
+  PLACES_CLUSTER_LAYER_ID,
+  PLACES_CLUSTER_MAX_ZOOM,
+  PLACES_CLUSTER_PAINT,
+  PLACES_CLUSTER_RADIUS,
   PLACES_LABELS_FONT,
   PLACES_LABELS_LAYER_ID,
   PLACES_LABELS_MINOR_LAYER_ID,
@@ -30,13 +42,38 @@ import {
   PLACES_LAYER_ID,
   PLACES_SOURCE_ID,
   SELECTED_CIRCLE_PAINT,
+  SELECTED_CLUSTER_COUNT_LAYER_ID,
+  SELECTED_CLUSTER_COUNT_PAINT,
+  SELECTED_CLUSTER_LABEL_LAYER_ID,
+  SELECTED_CLUSTER_LABEL_LAYOUT,
+  SELECTED_CLUSTER_LABEL_PAINT,
+  SELECTED_CLUSTER_LAYER_ID,
+  SELECTED_CLUSTER_PAINT,
+  SELECTED_CLUSTER_SOURCE_ID,
   SELECTED_LAYER_ID,
+  SELECTED_SOURCE_ID,
 } from '../map-config';
-import { EMPTY_LINES, EMPTY_PLACES, EMPTY_ROUTE } from './constants';
+import { EMPTY_LINES, EMPTY_ROUTE } from './constants';
 import { buildStops } from './journey';
 
 const PLACES_LABELS_TIER_FILTER = ['<=', ['get', 'tier'], 2] as FilterSpecification;
 const PLACES_LABELS_MINOR_TIER_FILTER = ['==', ['get', 'tier'], 3] as FilterSpecification;
+
+/** Cluster features carry `point_count`; only real places may render as points. */
+export const PLACES_POINT_FILTER = ['!', ['has', 'point_count']] as FilterSpecification;
+
+export type PlaceMapFeatureProperties = PlaceFeatureProperties & {
+  confidence: PlaceConfidence;
+};
+
+export type PlaceMapFeature = Omit<PlaceFeature, 'properties'> & {
+  properties: PlaceMapFeatureProperties;
+};
+
+export type PlaceMapCollection = {
+  type: 'FeatureCollection';
+  features: PlaceMapFeature[];
+};
 
 type MapData = {
   places: PlaceFeatureCollection | undefined;
@@ -44,10 +81,58 @@ type MapData = {
   journey: JourneyFeature | undefined;
 };
 
+const EMPTY_SELECTED: PlaceMapCollection = { type: 'FeatureCollection', features: [] };
+
+function toMapFeature(feature: PlaceFeature): PlaceMapFeature {
+  return {
+    ...feature,
+    properties: {
+      ...feature.properties,
+      confidence: feature.properties.identification.confidence,
+    },
+  };
+}
+
+/** Copy places with a flat `confidence` property for MapLibre expressions. */
+export function toMapPlaces(
+  places: PlaceFeatureCollection | undefined,
+): PlaceMapCollection {
+  return {
+    type: 'FeatureCollection',
+    features: (places?.features ?? []).map(toMapFeature),
+  };
+}
+
+/** The selected place alone, so its marker survives clustering at low zoom. */
+export function toSelectedPlaceData(
+  places: PlaceFeatureCollection | undefined,
+  slug: string | null,
+): PlaceMapCollection {
+  const feature = slug
+    ? places?.features.find((item) => item.properties.slug === slug)
+    : undefined;
+
+  return {
+    type: 'FeatureCollection',
+    features: feature ? [toMapFeature(feature)] : [],
+  };
+}
+
 export function addMapSourcesAndLayers(map: MapLibreMap, { places, lines, journey }: MapData) {
   map.addSource(PLACES_SOURCE_ID, {
     type: 'geojson',
-    data: places ?? EMPTY_PLACES,
+    data: toMapPlaces(places),
+    cluster: true,
+    clusterRadius: PLACES_CLUSTER_RADIUS,
+    clusterMaxZoom: PLACES_CLUSTER_MAX_ZOOM,
+  });
+  map.addSource(SELECTED_SOURCE_ID, {
+    type: 'geojson',
+    data: EMPTY_SELECTED,
+  });
+  map.addSource(SELECTED_CLUSTER_SOURCE_ID, {
+    type: 'geojson',
+    data: EMPTY_SELECTED,
   });
   map.addSource(LINES_SOURCE_ID, {
     type: 'geojson',
@@ -76,15 +161,31 @@ export function addMapSourcesAndLayers(map: MapLibreMap, { places, lines, journe
     paint: JOURNEY_LINE_PAINT,
   });
   map.addLayer({
+    id: PLACES_CLUSTER_LAYER_ID,
+    type: 'circle',
+    source: PLACES_SOURCE_ID,
+    filter: ['has', 'point_count'] as FilterSpecification,
+    paint: PLACES_CLUSTER_PAINT,
+  });
+  map.addLayer({
+    id: PLACES_CLUSTER_COUNT_LAYER_ID,
+    type: 'symbol',
+    source: PLACES_SOURCE_ID,
+    filter: ['has', 'point_count'] as FilterSpecification,
+    layout: PLACES_CLUSTER_COUNT_LAYOUT,
+    paint: PLACES_CLUSTER_COUNT_PAINT,
+  });
+  map.addLayer({
     id: PLACES_LAYER_ID,
     type: 'circle',
     source: PLACES_SOURCE_ID,
+    filter: PLACES_POINT_FILTER,
     paint: PLACES_CIRCLE_PAINT,
   });
   map.addLayer({
     id: SELECTED_LAYER_ID,
     type: 'circle',
-    source: PLACES_SOURCE_ID,
+    source: SELECTED_SOURCE_ID,
     filter: ['==', ['get', 'slug'], ''] as FilterSpecification,
     paint: SELECTED_CIRCLE_PAINT,
   });
@@ -93,7 +194,7 @@ export function addMapSourcesAndLayers(map: MapLibreMap, { places, lines, journe
     type: 'symbol',
     source: PLACES_SOURCE_ID,
     minzoom: 4,
-    filter: ['<=', ['get', 'tier'], 2] as FilterSpecification,
+    filter: combineFilters(PLACES_LABELS_TIER_FILTER, PLACES_POINT_FILTER),
     layout: {
       'text-field': ['get', 'name'],
       'text-font': PLACES_LABELS_FONT,
@@ -119,7 +220,7 @@ export function addMapSourcesAndLayers(map: MapLibreMap, { places, lines, journe
     type: 'symbol',
     source: PLACES_SOURCE_ID,
     minzoom: 8,
-    filter: ['==', ['get', 'tier'], 3] as FilterSpecification,
+    filter: combineFilters(PLACES_LABELS_MINOR_TIER_FILTER, PLACES_POINT_FILTER),
     layout: {
       'text-field': ['get', 'name'],
       'text-font': PLACES_LABELS_FONT,
@@ -138,6 +239,26 @@ export function addMapSourcesAndLayers(map: MapLibreMap, { places, lines, journe
       'text-ignore-placement': false,
     },
     paint: PLACES_LABELS_PAINT,
+  });
+  map.addLayer({
+    id: SELECTED_CLUSTER_LAYER_ID,
+    type: 'circle',
+    source: SELECTED_CLUSTER_SOURCE_ID,
+    paint: SELECTED_CLUSTER_PAINT,
+  });
+  map.addLayer({
+    id: SELECTED_CLUSTER_COUNT_LAYER_ID,
+    type: 'symbol',
+    source: SELECTED_CLUSTER_SOURCE_ID,
+    layout: PLACES_CLUSTER_COUNT_LAYOUT,
+    paint: SELECTED_CLUSTER_COUNT_PAINT,
+  });
+  map.addLayer({
+    id: SELECTED_CLUSTER_LABEL_LAYER_ID,
+    type: 'symbol',
+    source: SELECTED_CLUSTER_SOURCE_ID,
+    layout: SELECTED_CLUSTER_LABEL_LAYOUT,
+    paint: SELECTED_CLUSTER_LABEL_PAINT,
   });
   map.addLayer({
     id: JOURNEY_STOPS_LAYER_ID,
@@ -163,28 +284,55 @@ function placeScopeFilter(slugs: string[]): FilterSpecification | null {
 }
 
 function combineFilters(
-  base: FilterSpecification,
-  scope: FilterSpecification | null,
+  ...filters: (FilterSpecification | null)[]
 ): FilterSpecification {
-  return scope ? (['all', base, scope] as FilterSpecification) : base;
+  const present = filters.filter(
+    (filter): filter is FilterSpecification => filter !== null,
+  );
+
+  if (present.length === 1) {
+    return present[0]!;
+  }
+
+  return ['all', ...present] as FilterSpecification;
 }
 
-export function applyPlaceScope(map: MapLibreMap, slugs: string[]) {
+/**
+ * Journey mode narrows the individual points to its stops and hides the
+ * clusters, so numbered groups never mix places from outside the journey.
+ */
+export function applyPlaceScope(
+  map: MapLibreMap,
+  slugs: string[],
+  { journeyActive = false }: { journeyActive?: boolean } = {},
+) {
   if (!map.getLayer(PLACES_LAYER_ID)) {
     return;
   }
 
   const scope = placeScopeFilter(slugs);
 
-  map.setFilter(PLACES_LAYER_ID, scope);
+  map.setFilter(PLACES_LAYER_ID, combineFilters(PLACES_POINT_FILTER, scope));
   map.setFilter(
     PLACES_LABELS_LAYER_ID,
-    combineFilters(PLACES_LABELS_TIER_FILTER, scope),
+    combineFilters(PLACES_LABELS_TIER_FILTER, PLACES_POINT_FILTER, scope),
   );
   map.setFilter(
     PLACES_LABELS_MINOR_LAYER_ID,
-    combineFilters(PLACES_LABELS_MINOR_TIER_FILTER, scope),
+    combineFilters(PLACES_LABELS_MINOR_TIER_FILTER, PLACES_POINT_FILTER, scope),
   );
+
+  for (const layerId of [
+    PLACES_CLUSTER_LAYER_ID,
+    PLACES_CLUSTER_COUNT_LAYER_ID,
+    SELECTED_CLUSTER_LAYER_ID,
+    SELECTED_CLUSTER_COUNT_LAYER_ID,
+    SELECTED_CLUSTER_LABEL_LAYER_ID,
+  ]) {
+    if (map.getLayer(layerId)) {
+      map.setLayoutProperty(layerId, 'visibility', journeyActive ? 'none' : 'visible');
+    }
+  }
 }
 
 export function selectedPlaceFilter(
@@ -194,5 +342,45 @@ export function selectedPlaceFilter(
   const selected = ['==', ['get', 'slug'], slug ?? ''] as FilterSpecification;
   const scope = placeScopeFilter(scopeSlugs);
 
-  return scope ? (['all', selected, scope] as FilterSpecification) : selected;
+  return combineFilters(selected, scope);
+}
+
+/** Point the selected-cluster overlay at a cluster, or clear it. */
+export function setSelectedClusterData(
+  map: MapLibreMap,
+  cluster: MapGeoJSONFeature | null,
+  label: string,
+) {
+  const source = map.getSource<GeoJSONSource>(SELECTED_CLUSTER_SOURCE_ID);
+
+  if (!source) {
+    return;
+  }
+
+  if (map.getLayer(SELECTED_LAYER_ID)) {
+    map.setLayoutProperty(
+      SELECTED_LAYER_ID,
+      'visibility',
+      cluster ? 'none' : 'visible',
+    );
+  }
+
+  if (!cluster) {
+    source.setData(EMPTY_SELECTED);
+    return;
+  }
+
+  source.setData({
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        geometry: cluster.geometry,
+        properties: {
+          ...cluster.properties,
+          label,
+        },
+      },
+    ],
+  });
 }

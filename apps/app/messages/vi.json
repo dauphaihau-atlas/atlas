@@ -55,6 +55,7 @@
   },
   "Atlas": {
     "mapLabel": "Bản đồ địa danh",
+    "selectedClusterLabel": "{name}\ntrong nhóm này",
     "placesCount": "{count, plural, =0 {Chưa có địa danh} other {# địa danh}}",
     "showPlaceList": "Hiện danh sách địa danh",
     "journeyStopsCount": "{count, plural, =0 {Chưa có điểm dừng} other {# điểm dừng hành trình}}",
