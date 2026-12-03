@@ -13,7 +13,7 @@ export function JourneyGuideCard({ guide }: { guide: JourneyGuide }) {
 
   return (
     <div data-testid="journey-guide" className="rounded-xl border border-border bg-muted/40 p-4">
-      <p className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+      <p className="text-[13px] leading-5 font-medium text-muted-foreground">
         {translate('journeyGuide')}
       </p>
       <p className="mt-2 font-serif text-2xl leading-tight font-medium break-words text-foreground">
@@ -28,7 +28,7 @@ export function JourneyGuideCard({ guide }: { guide: JourneyGuide }) {
         >
           {translate('previous')}
         </button>
-        <p className="min-w-0 flex-1 text-center text-xs leading-tight text-muted-foreground">
+        <p className="min-w-0 flex-1 text-center text-[13px] leading-5 text-muted-foreground">
           {translate('journeyStopsProgress', {
             current: guide.stopIndex + 1,
             total: guide.stopCount,

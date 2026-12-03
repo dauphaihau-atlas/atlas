@@ -36,7 +36,7 @@ function BookReferenceCard({
           {group.bookName}
         </span>
         <span className="flex items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className="text-[13px] leading-5 font-medium text-muted-foreground">
             {translate('referencesCount', { count: group.verseCount })}
           </span>
           {isExpanded
@@ -58,7 +58,7 @@ function BookReferenceCard({
       <div id={panelId} hidden={!isExpanded} className="space-y-4 px-4 pb-4">
         {group.chapters.map((chapter) => (
           <div key={chapter.chapter} className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-[13px] leading-5 font-medium text-muted-foreground">
               {chapter.label}
             </p>
             <ul className="flex flex-wrap gap-2">

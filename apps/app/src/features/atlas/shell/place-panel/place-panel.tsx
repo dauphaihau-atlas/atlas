@@ -104,7 +104,7 @@ export function PlacePanel({
             <div className="shrink-0">
               <div className="flex items-start justify-between gap-3 px-4 pt-4">
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                  <p className="text-[13px] leading-5 font-medium text-muted-foreground">
                     {journeyGuide
                       ? (
                         <>
@@ -157,7 +157,7 @@ export function PlacePanel({
                               <p className="font-serif text-4xl leading-none tracking-tight text-foreground">
                                 {references.length}
                               </p>
-                              <p className="mt-2 text-[11px] font-medium tracking-[0.12em] text-muted-foreground">
+                              <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
                                 {translate('stats.verseReferences')}
                               </p>
                             </>
@@ -180,7 +180,7 @@ export function PlacePanel({
                               <p className="font-serif text-4xl leading-none tracking-tight text-foreground">
                                 {bookCount}
                               </p>
-                              <p className="mt-2 text-[11px] font-medium tracking-[0.12em] text-muted-foreground">
+                              <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
                                 {translate('stats.bibleBooks')}
                               </p>
                             </>

@@ -46,8 +46,8 @@ export function LocationTab({
         <p
           className={
             modernSiteName
-              ? 'text-sm text-foreground'
-              : 'text-sm text-muted-foreground'
+              ? 'text-sm leading-relaxed text-foreground'
+              : 'text-sm leading-relaxed text-muted-foreground'
           }
         >
           {modernSiteName ?? modernSiteFallback}
@@ -56,7 +56,7 @@ export function LocationTab({
 
       <div className="space-y-2" data-testid="location-coordinates">
         <SectionLabel>{translate('coordinates')}</SectionLabel>
-        <p className="font-mono text-sm text-foreground">
+        <p className="font-mono text-sm leading-relaxed text-foreground">
           {formatCoordinates(place.feature.geometry.coordinates)}
         </p>
       </div>
@@ -64,7 +64,7 @@ export function LocationTab({
       <div className="space-y-5">
         <div className="space-y-2">
           <SectionLabel>{translate('candidates')}</SectionLabel>
-          <p className="text-sm text-foreground">
+          <p className="text-sm leading-relaxed text-foreground">
             {translate('candidatesCount', {
               count: place.feature.properties.identificationCount,
             })}
@@ -75,7 +75,7 @@ export function LocationTab({
             <li key={candidate.id} data-testid="candidate" className="space-y-5">
               <div className="space-y-2">
                 <SectionLabel>{translate('statusLabel')}</SectionLabel>
-                <p data-testid="candidate-status" className="text-sm text-foreground">
+                <p data-testid="candidate-status" className="text-sm leading-relaxed text-foreground">
                   {translate(`status.${candidate.status}`)}
                 </p>
               </div>
@@ -83,7 +83,7 @@ export function LocationTab({
                 <SectionLabel>{translate('confidenceLabel')}</SectionLabel>
                 <p
                   data-testid="candidate-confidence"
-                  className="text-sm text-foreground"
+                  className="text-sm leading-relaxed text-foreground"
                 >
                   {translate(`confidenceLevel.${candidate.confidence}`)}
                 </p>
