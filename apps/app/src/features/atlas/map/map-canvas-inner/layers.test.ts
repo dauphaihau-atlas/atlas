@@ -3,9 +3,14 @@ import {
   describe, expect, test, vi, type Mock,
 } from 'vitest';
 
-import type { PlaceFeature, PlaceFeatureCollection } from '@/domains/places';
+import type {
+  JourneyFeature,
+  PlaceFeature,
+  PlaceFeatureCollection,
+} from '@/domains/places';
 
 import {
+  JOURNEY_STOPS_SOURCE_ID,
   PLACES_CLUSTER_COUNT_LAYER_ID,
   PLACES_CLUSTER_LAYER_ID,
   PLACES_CLUSTER_MAX_ZOOM,
@@ -167,6 +172,11 @@ describe('map layers', () => {
       'visibility',
       'none',
     );
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      SELECTED_LAYER_ID,
+      'visibility',
+      'none',
+    );
     expect(map.setFilter).toHaveBeenCalledWith(PLACES_LAYER_ID, [
       'all',
       PLACES_POINT_FILTER,
@@ -195,6 +205,52 @@ describe('map layers', () => {
       'visibility',
       'visible',
     );
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      SELECTED_LAYER_ID,
+      'visibility',
+      'visible',
+    );
     expect(map.setFilter).toHaveBeenCalledWith(PLACES_LAYER_ID, PLACES_POINT_FILTER);
+  });
+
+  test('journey stops carry confidence and active selection for MapLibre', () => {
+    const map = createMapStub();
+    const journey: JourneyFeature = {
+      type: 'Feature',
+      id: 'exodus',
+      geometry: { type: 'LineString', coordinates: [[35.2137, 31.7683], [12.4964, 41.9028]] },
+      properties: {
+        id: 'exodus',
+        name: 'Exodus',
+        referenceIds: [],
+        stops: [
+          {
+            slug: 'jerusalem', name: 'Jerusalem', order: 0, coordinates: [35.2137, 31.7683],
+          },
+          {
+            slug: 'rome', name: 'Rome', order: 1, coordinates: [12.4964, 41.9028],
+          },
+        ],
+      },
+    };
+
+    addMapSourcesAndLayers(map as unknown as MapLibreMap, {
+      places: places(place('jerusalem', 'high'), place('rome', 'medium')),
+      lines: undefined,
+      journey,
+      selectedSlug: 'rome',
+    });
+
+    const source = map.sources.get(JOURNEY_STOPS_SOURCE_ID) as {
+      data: { features: { properties: { confidence: string; selected: number } }[] };
+    };
+
+    expect(source.data.features.map((feature) => ({
+      confidence: feature.properties.confidence,
+      selected: feature.properties.selected,
+    }))).toEqual([
+      { confidence: 'high', selected: 0 },
+      { confidence: 'medium', selected: 1 },
+    ]);
   });
 });

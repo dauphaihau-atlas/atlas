@@ -1,4 +1,8 @@
-import type { JourneyFeature, JourneyFeatureCollection } from '@/domains/places';
+import type {
+  JourneyFeature,
+  JourneyFeatureCollection,
+  PlaceFeatureCollection,
+} from '@/domains/places';
 
 import { JOURNEY_FIT_PADDING } from '../map-config';
 import { EMPTY_STOPS } from './constants';
@@ -50,10 +54,21 @@ export function selectJourney(
     : undefined;
 }
 
-export function buildStops(feature: JourneyFeature | undefined): JourneyStopCollection {
+export function buildStops(
+  feature: JourneyFeature | undefined,
+  places?: PlaceFeatureCollection,
+  selectedSlug?: string | null,
+): JourneyStopCollection {
   if (!feature) {
     return EMPTY_STOPS;
   }
+
+  const confidenceBySlug = new Map(
+    places?.features.map((place) => [
+      place.properties.slug,
+      place.properties.identification.confidence,
+    ]),
+  );
 
   return {
     type: 'FeatureCollection',
@@ -66,6 +81,8 @@ export function buildStops(feature: JourneyFeature | undefined): JourneyStopColl
         name: stop.name,
         order: stop.order,
         label: String(index + 1),
+        confidence: confidenceBySlug.get(stop.slug) ?? 'uncertain',
+        selected: stop.slug === selectedSlug ? 1 : 0,
       },
     })),
   };

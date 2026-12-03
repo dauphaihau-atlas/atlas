@@ -290,7 +290,9 @@ export default function MapCanvasInner({
       map.getSource<GeoJSONSource>(JOURNEY_SOURCE_ID)?.setData(
         feature ? { type: 'FeatureCollection', features: [feature] } : EMPTY_ROUTE,
       );
-      map.getSource<GeoJSONSource>(JOURNEY_STOPS_SOURCE_ID)?.setData(buildStops(feature));
+      map.getSource<GeoJSONSource>(JOURNEY_STOPS_SOURCE_ID)?.setData(
+        buildStops(feature, placesRef.current, selectedSlugRef.current),
+      );
     };
 
     const fit = () => {
@@ -323,7 +325,7 @@ export default function MapCanvasInner({
     return () => {
       map.off('load', handleLoad);
     };
-  }, [journeys, selectedJourneyId]);
+  }, [journeys, places, selectedJourneyId, selectedSlug]);
 
   useEffect(() => {
     const map = mapRef.current;

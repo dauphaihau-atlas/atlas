@@ -235,7 +235,12 @@ export const JOURNEY_LINE_PAINT: LineLayerSpecification['paint'] = {
 };
 
 export const JOURNEY_STOPS_PAINT: CircleLayerSpecification['paint'] = {
-  'circle-color': MAP_COLORS.journey,
+  'circle-color': [
+    'case',
+    ['==', ['get', 'selected'], 1],
+    MAP_COLORS.activeGroup,
+    PLACE_CONFIDENCE_COLOR_EXPRESSION,
+  ],
   'circle-radius': 9,
   'circle-stroke-width': 2,
   'circle-stroke-color': MAP_COLORS.stroke,
@@ -252,8 +257,8 @@ export const JOURNEY_STOPS_LABEL_LAYOUT: SymbolLayerSpecification['layout'] = {
 
 export const JOURNEY_STOPS_LABEL_PAINT: SymbolLayerSpecification['paint'] = {
   'text-color': MAP_COLORS.stroke,
-  'text-halo-color': MAP_COLORS.journey,
-  'text-halo-width': 0.5,
+  'text-halo-color': MAP_COLORS.activeGroup,
+  'text-halo-width': 1.4,
 };
 
 // Served from apps/app/public/maplibre by scripts/copy-maplibre-worker.mjs.

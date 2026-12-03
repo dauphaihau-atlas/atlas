@@ -163,7 +163,7 @@ export function addMapSourcesAndLayers(
   });
   map.addSource(JOURNEY_STOPS_SOURCE_ID, {
     type: 'geojson',
-    data: buildStops(journey),
+    data: buildStops(journey, places, selectedSlug),
   });
   map.addLayer({
     id: LINES_LAYER_ID,
@@ -345,6 +345,8 @@ export function applyPlaceScope(
     SELECTED_CLUSTER_LAYER_ID,
     SELECTED_CLUSTER_COUNT_LAYER_ID,
     SELECTED_CLUSTER_LABEL_LAYER_ID,
+    // The active journey stop replaces the generic selected-place marker.
+    SELECTED_LAYER_ID,
   ]) {
     if (map.getLayer(layerId)) {
       map.setLayoutProperty(layerId, 'visibility', journeyActive ? 'none' : 'visible');

@@ -1,5 +1,6 @@
 import type {
   JourneyFeatureCollection,
+  PlaceConfidence,
   PlaceFeatureCollection,
   PlaceLineFeatureCollection,
 } from '@/domains/places';
@@ -25,6 +26,8 @@ export type JourneyStopCollection = {
       name: string;
       order: number;
       label: string;
+      confidence: PlaceConfidence;
+      selected: 0 | 1;
     };
   }[];
 };
