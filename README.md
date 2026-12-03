@@ -62,10 +62,11 @@ flagged deuterocanonical.
 
 ### Atlas v6 surfaces
 
-The atlas loads `places`, `pending`, `lines` and `journeys` per locale on
-start, then lazily fetches `references`, `books`, `traditions` and `modernSites`
-when a place panel opens. Every dataset is fetched through the manifest version, so a locale
-switch refetches the localized files and the browser keeps one copy per locale.
+The atlas loads `places`, `pending`, `lines`, `journeys`, `references` and
+`books` on start (references once, shared across locales), then lazily fetches
+`traditions` and `modernSites` when a place panel opens. Every dataset is
+fetched through the manifest version, so a locale switch refetches the
+localized files and the browser keeps one copy per locale.
 
 - **Search** matches mapped and pending places by localized name, normalized
   for case and diacritics (`gie-ru` finds `Giê-ru-sa-lem`). Pending results are
@@ -84,6 +85,10 @@ switch refetches the localized files and the browser keeps one copy per locale.
   an `All places` reset. A selected journey draws the route with numbered stops,
   fits its bounds, hides non-stop places, and keeps the selection in `?journey=`
   and `?place=`.
+- **Filters** live in `?testament=`, `?book=`, `?confidence=` and `?type=`. The
+  drawer previews cross-filter counts and applies a draft; chips remove
+  individual filters, and the map, place count and journey scope honor the
+  applied set.
 
 ### Static hosting
 

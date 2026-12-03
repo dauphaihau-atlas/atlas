@@ -2,18 +2,35 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect } from 'react';
+import {
+  Suspense, useEffect, useMemo, useState, 
+} from 'react';
+
+import { Drawer, DrawerContent } from '@shared/components/ui/drawer';
 
 import {
+  activeFilterCount,
+  buildPlaceFacets,
+  EMPTY_FILTERS,
+  FILTER_PARAM_KEYS,
   findSelectedPlace,
+  parseFilters,
+  selectAtlasPlaces,
+  serializeFilters,
+  useBooks,
   useJourneys,
   useLines,
   usePendingPlaces,
   usePlaces,
+  useReferences,
+  type AtlasFilters,
+  type PlaceFeatureCollection,
   type PlaceLocale,
   type PlaceSearchResult,
 } from '@/domains/places';
 import { MapCanvas } from '@/features/atlas/map';
+import { ActiveFilterChips, FilterPanel } from '@/features/atlas/shell/filters';
+import { useCompactViewport } from '@/features/atlas/shell/filters/use-compact-viewport';
 import { routing } from '@/i18n/routing';
 
 import { Header } from './header/header';
@@ -51,9 +68,14 @@ function ShellContent() {
   const pendingQuery = usePendingPlaces(locale);
   const journeysQuery = useJourneys(locale);
   const linesQuery = useLines(locale);
+  const booksQuery = useBooks(locale);
+  const referencesQuery = useReferences();
   const params = useSearchParams();
+  const paramsString = params.toString();
   const pathname = usePathname();
   const router = useRouter();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const isCompactViewport = useCompactViewport();
 
   const selectedSlug = params.get('place');
   const selectedJourneyId = params.get('journey');
@@ -62,6 +84,30 @@ function ShellContent() {
       (feature) => feature.properties.id === selectedJourneyId,
     )
     : undefined;
+  const filters = useMemo(
+    () => parseFilters(new URLSearchParams(paramsString)),
+    [paramsString],
+  );
+  const journeySlugs = useMemo(
+    () => (selectedJourney
+      ? new Set(selectedJourney.properties.stops.map((stop) => stop.slug))
+      : undefined),
+    [selectedJourney],
+  );
+  const facets = useMemo(
+    () => buildPlaceFacets(referencesQuery.data, booksQuery.data),
+    [booksQuery.data, referencesQuery.data],
+  );
+  const filteredPlaces = useMemo(
+    () => selectAtlasPlaces(placesQuery.data?.features, filters, { facets, journeySlugs }),
+    [placesQuery.data, filters, facets, journeySlugs],
+  );
+  const filteredCollection = useMemo<PlaceFeatureCollection | undefined>(
+    () => (placesQuery.data
+      ? { type: 'FeatureCollection', features: filteredPlaces }
+      : undefined),
+    [filteredPlaces, placesQuery.data],
+  );
   const journeyStopCount = selectedJourney?.properties.stops.length;
   const selectedStopIndex = selectedJourney && selectedSlug
     ? selectedJourney.properties.stops.findIndex(
@@ -73,8 +119,10 @@ function ShellContent() {
     placesQuery.data,
     pendingQuery.data,
   );
+
   const panelLoading = Boolean(selectedSlug)
     && (placesQuery.isLoading || pendingQuery.isLoading);
+
   useEffect(() => {
     if (hasSelectedInitialPlace || !placesQuery.data) {
       return;
@@ -89,6 +137,7 @@ function ShellContent() {
     if (
       currentParams.has('place')
       || currentParams.has('journey')
+      || FILTER_PARAM_KEYS.some((key) => currentParams.has(key))
       || !placesQuery.data.features.some(
         (feature) => feature.properties.slug === 'jerusalem',
       )
@@ -121,6 +170,39 @@ function ShellContent() {
       queryString ? `${pathname}?${queryString}` : pathname,
       { scroll: false },
     );
+  }
+
+  function applyFilters(next: AtlasFilters) {
+    const nextParams = new URLSearchParams(params.toString());
+    const filterParams = serializeFilters(next);
+
+    for (const key of FILTER_PARAM_KEYS) {
+      nextParams.delete(key);
+    }
+
+    filterParams.forEach((value, key) => {
+      nextParams.set(key, value);
+    });
+
+    if (
+      selectedSlug
+      && !selectAtlasPlaces(placesQuery.data?.features, next, { facets, journeySlugs })
+        .some((place) => place.properties.slug === selectedSlug)
+    ) {
+      nextParams.delete('place');
+    }
+
+    const queryString = nextParams.toString();
+
+    router.replace(
+      queryString ? `${pathname}?${queryString}` : pathname,
+      { scroll: false },
+    );
+    setFiltersOpen(false);
+  }
+
+  function resetFilters() {
+    applyFilters(EMPTY_FILTERS);
   }
 
   const selectPlace = (slug: string) => {
@@ -177,102 +259,134 @@ function ShellContent() {
     : undefined;
 
   return (
-    <div className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
-      <Header
-        places={placesQuery.data}
-        pending={pendingQuery.data}
-        journeys={journeysQuery.data}
-        selectedJourneyId={selectedJourneyId}
-        onSelectPlace={selectSearchResult}
-        onSelectJourney={selectJourney}
-        onClearJourney={clearJourney}
-      />
+    <Drawer
+      open={filtersOpen}
+      onOpenChange={setFiltersOpen}
+      swipeDirection={isCompactViewport ? 'down' : 'right'}
+      showSwipeHandle={isCompactViewport}
+    >
+      <div className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
+        <Header
+          places={placesQuery.data}
+          pending={pendingQuery.data}
+          journeys={journeysQuery.data}
+          selectedJourneyId={selectedJourneyId}
+          onSelectPlace={selectSearchResult}
+          onSelectJourney={selectJourney}
+          onClearJourney={clearJourney}
+          activeFilterCount={activeFilterCount(filters)}
+        />
 
-      <div className="flex min-h-0 flex-1">
-        <section
-          aria-label={translate('mapLabel')}
-          className="relative min-w-0 flex-1"
-        >
-          <div data-testid="atlas-map" className="absolute inset-0">
-            <MapCanvas
-              places={placesQuery.data}
-              lines={linesQuery.data}
-              journeys={journeysQuery.data}
-              selectedSlug={selectedSlug}
-              selectedJourneyId={selectedJourneyId}
-              onSelectPlace={selectPlace}
-              className="absolute inset-0"
-            />
-          </div>
+        <div className="flex min-h-0 flex-1">
+          <section
+            aria-label={translate('mapLabel')}
+            className="relative min-w-0 flex-1"
+          >
+            <div data-testid="atlas-map" className="absolute inset-0">
+              <MapCanvas
+                places={filteredCollection}
+                lines={linesQuery.data}
+                journeys={journeysQuery.data}
+                selectedSlug={selectedSlug}
+                selectedJourneyId={selectedJourneyId}
+                onSelectPlace={selectPlace}
+                className="absolute inset-0"
+              />
+            </div>
 
-          {journeyStopCount !== undefined
-            ? (
-              <div className="pointer-events-none absolute top-3 left-3 z-10 rounded-full border border-border bg-card/90 px-3 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
-                {translate('journeyStopsCount', { count: journeyStopCount })}
+            <div className="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2">
+              {journeyStopCount !== undefined
+                ? (
+                  <span data-testid="map-count" className="inline-flex h-8 items-center rounded-full py-0 border border-border bg-card/90 px-4 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+                    {translate('journeyStopsCount', { count: journeyStopCount })}
+                  </span>
+                )
+                : placesQuery.data
+                  ? (
+                    <span data-testid="map-count" className="inline-flex h-8 items-center rounded-full py-0 border border-border bg-card/90 px-4 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+                      {translate('placesCount', { count: filteredPlaces.length })}
+                    </span>
+                  )
+                  : null}
+
+              <div className="pointer-events-auto max-w-full">
+                <ActiveFilterChips
+                  filters={filters}
+                  books={booksQuery.data}
+                  onChange={applyFilters}
+                  onReset={resetFilters}
+                />
               </div>
-            )
-            : placesQuery.data
+            </div>
+
+            {placesQuery.isLoading
               ? (
-                <div className="pointer-events-none absolute top-3 left-3 z-10 rounded-full border border-border bg-card/90 px-3 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
-                  {translate('placesCount', { count: placesQuery.data.features.length })}
+                <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
+                  <span
+                    role="status"
+                    className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur"
+                  >
+                    {translate('loadingPlaces')}
+                  </span>
                 </div>
               )
               : null}
 
-          {placesQuery.isLoading
-            ? (
-              <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
-                <span
-                  role="status"
-                  className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur"
-                >
-                  {translate('loadingPlaces')}
-                </span>
-              </div>
-            )
-            : null}
+            {placesQuery.isError
+              ? (
+                <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
+                  <span
+                    role="alert"
+                    className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur"
+                  >
+                    {translate('placesLoadError')}
+                  </span>
+                </div>
+              )
+              : null}
+          </section>
 
-          {placesQuery.isError
-            ? (
-              <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
-                <span
-                  role="alert"
-                  className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur"
-                >
-                  {translate('placesLoadError')}
-                </span>
-              </div>
-            )
-            : null}
-        </section>
-
-        <aside className="hidden w-[380px] shrink-0 border-l border-border lg:block">
-          <PlacePanel
-            place={selectedPlace}
-            locale={locale}
-            isLoading={panelLoading}
-            journeyGuide={selectedJourneyGuide}
-            onClose={clearSelection}
-            className="h-full"
-          />
-        </aside>
-      </div>
-
-      {selectedSlug
-        ? (
-          <div className="fixed inset-x-0 bottom-0 z-40 max-h-[65svh] overflow-hidden border-t border-border bg-card shadow-lg lg:hidden">
+          <aside className="hidden w-[380px] shrink-0 border-l border-border lg:block">
             <PlacePanel
               place={selectedPlace}
               locale={locale}
               isLoading={panelLoading}
               journeyGuide={selectedJourneyGuide}
               onClose={clearSelection}
-              className="max-h-[65svh]"
+              className="h-full"
             />
-          </div>
-        )
-        : null}
-    </div>
+          </aside>
+        </div>
+
+        {selectedSlug
+          ? (
+            <div className="fixed inset-x-0 bottom-0 z-40 max-h-[65svh] overflow-hidden border-t border-border bg-card shadow-lg lg:hidden">
+              <PlacePanel
+                place={selectedPlace}
+                locale={locale}
+                isLoading={panelLoading}
+                journeyGuide={selectedJourneyGuide}
+                onClose={clearSelection}
+                className="max-h-[65svh]"
+              />
+            </div>
+          )
+          : null}
+
+        <DrawerContent data-testid="filter-panel">
+          <FilterPanel
+            open={filtersOpen}
+            books={booksQuery.data}
+            places={placesQuery.data?.features}
+            facets={facets}
+            journeySlugs={selectedJourney?.properties.stops.map((stop) => stop.slug)}
+            appliedFilters={filters}
+            onApply={applyFilters}
+            onReset={resetFilters}
+          />
+        </DrawerContent>
+      </div>
+    </Drawer>
   );
 }
 

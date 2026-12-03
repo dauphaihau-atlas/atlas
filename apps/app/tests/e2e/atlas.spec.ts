@@ -596,3 +596,266 @@ test('journey guide fits the mobile sheet without horizontal scrolling', async (
 
   expect(hasOverflow).toBe(false);
 });
+
+test('filter panel exposes facet fields and closes with its close button', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/place=jerusalem/);
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  const buttons = dialog.getByRole('button');
+
+  for (const label of [
+    'All types',
+    'Settlement',
+    'Region',
+    'Other feature',
+    'Any confidence',
+    'High',
+    'Medium',
+    'Low',
+    'Unknown',
+    'Old Testament',
+    'New Testament',
+  ]) {
+    const chip = buttons.filter({ hasText: new RegExp(`^${label}$`) });
+
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveText(label);
+  }
+
+  await expect(dialog.getByRole('button', { name: /^Show 47 places/ })).toBeVisible();
+
+  await dialog.getByRole('combobox', { name: 'Book' }).click();
+  await expect(page.getByRole('option', { name: /^All Bible books/ })).toContainText('47 places');
+  await expect(page.getByRole('option', { name: /^Matthew/ })).toContainText('4 places');
+  await dialog.getByRole('combobox', { name: 'Book' }).press('Escape');
+
+  await dialog.getByRole('button', { name: 'Close filters' }).click();
+
+  await expect(dialog).toBeHidden();
+});
+
+test('applying a category filters the map and shows a removable chip', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/place=jerusalem/);
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: /^Other feature/ }).click();
+
+  const showButton = dialog.getByRole('button', { name: /^Show 4 places/ });
+  await expect(showButton).toBeEnabled();
+  await showButton.click();
+
+  await expect(page).toHaveURL(/type=landmark/);
+  await expect(dialog).toBeHidden();
+
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips).toBeVisible();
+  await expect(chips.getByTestId('filter-chip')).toHaveCount(1);
+  await expect(chips.getByTestId('filter-chip')).toContainText('Other feature');
+  await expect(chips.getByTestId('filter-chip')).toContainText('Place types');
+  await expect(filtersButton).toHaveAccessibleName(/^Filters\b.*\b1\b/);
+
+  await chips.getByRole('button', { name: 'Remove Other feature' }).click();
+
+  await expect(page).not.toHaveURL(/type=/);
+  await expect(chips).toHaveCount(0);
+
+  const mapCount = page.getByTestId('map-count');
+  await expect(mapCount).toHaveText('47 places');
+});
+
+test('applying a category and confidence combines both filters', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/place=jerusalem/);
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: /^Settlement/ }).click();
+  await dialog.getByRole('button', { name: /^Medium/ }).click();
+
+  const showButton = dialog.getByRole('button', { name: /^Show 6 places/ });
+  await expect(showButton).toBeEnabled();
+  await showButton.click();
+
+  await expect(page).toHaveURL(/type=city/);
+  await expect(page).toHaveURL(/confidence=medium/);
+  await expect(dialog).toBeHidden();
+
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips.getByTestId('filter-chip')).toHaveCount(2);
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Settlement' })).toBeVisible();
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Medium' })).toBeVisible();
+  await expect(filtersButton).toHaveAccessibleName(/^Filters\b.*\b2\b/);
+
+  const mapCount = page.getByTestId('map-count');
+  await expect(mapCount).toHaveText('6 places');
+});
+
+test('selecting a book filters places and shows a book chip', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/place=jerusalem/);
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  const book = dialog.getByRole('combobox', { name: 'Book' });
+  await book.click();
+  await book.fill('genesis');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await expect(page.getByRole('option', { name: /^Genesis/ })).toBeVisible();
+  await expect(page.getByRole('option', { name: /^Exodus/ })).toHaveCount(0);
+  await book.fill('matthew');
+  await page.getByRole('option', { name: /^Matthew/ }).click();
+
+  const showButton = dialog.getByRole('button', { name: /^Show 4 places/ });
+  await expect(showButton).toBeEnabled();
+  await showButton.click();
+
+  await expect(page).toHaveURL(/book=matthew/);
+  await expect(dialog).toBeHidden();
+
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Matthew' })).toBeVisible();
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Book' })).toBeVisible();
+});
+
+test('testament and category filters combine into a single place result', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/place=jerusalem/);
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: /^Old Testament/ }).click();
+  await dialog.getByRole('button', { name: /^Other feature/ }).click();
+
+  const showButton = dialog.getByRole('button', { name: /^Show 1 place/ });
+  await expect(showButton).toBeEnabled();
+  await showButton.click();
+
+  await expect(page).toHaveURL(/testament=old/);
+  await expect(page).toHaveURL(/type=landmark/);
+  await expect(dialog).toBeHidden();
+
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Old Testament' })).toBeVisible();
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Other feature' })).toBeVisible();
+
+  const mapCount = page.getByTestId('map-count');
+  await expect(mapCount).toHaveText('1 place');
+});
+
+test('applying filters clears a selected place that no longer matches', async ({ page }) => {
+  await page.goto('/?place=jerusalem');
+
+  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: /^Region/ }).click();
+
+  const showButton = dialog.getByRole('button', { name: /^Show 2 places/ });
+  await expect(showButton).toBeEnabled();
+  await showButton.click();
+
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toHaveCount(0);
+
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Region' })).toBeVisible();
+
+  const mapCount = page.getByTestId('map-count');
+  await expect(mapCount).toHaveText('2 places');
+});
+
+test('filter panel reset only clears the draft until Show is pressed', async ({ page }) => {
+  await page.goto('/?type=landmark');
+
+  const mapCount = page.getByTestId('map-count');
+  await expect(mapCount).toHaveText('4 places');
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Reset filters' }).click();
+
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /^All types/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL(/type=landmark/);
+  await expect(mapCount).toHaveText('4 places');
+
+  const showButton = dialog.getByRole('button', { name: /^Show 47 places/ });
+  await expect(showButton).toBeEnabled();
+  await showButton.click();
+
+  await expect(page).not.toHaveURL(/type=/);
+  await expect(dialog).toBeHidden();
+  await expect(mapCount).toHaveText('47 places');
+});
+
+test('filter panel fits the mobile viewport without horizontal scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page).toHaveURL(/place=jerusalem/);
+
+  const filtersButton = page.getByRole('button', { name: /^Filters/ });
+  await expect(filtersButton).toBeEnabled();
+  await filtersButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog).toBeVisible();
+
+  const hasOverflow = await dialog.evaluate(
+    (element) => element.scrollWidth > element.clientWidth + 1,
+  );
+
+  expect(hasOverflow).toBe(false);
+
+  await expect(dialog.getByRole('button', { name: 'Close filters' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close filters' }).click();
+  await expect(dialog).toBeHidden();
+
+  const pageHasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+  );
+
+  expect(pageHasOverflow).toBe(false);
+});

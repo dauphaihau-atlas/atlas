@@ -2,6 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
+import { DrawerTrigger } from '@shared/components/ui/drawer';
+import { cn } from '@shared/lib/utils';
+
 import type {
   JourneyFeatureCollection,
   PendingPlace,
@@ -14,8 +17,8 @@ import { JourneysMenu } from './journeys-menu';
 import { Search } from './search';
 import { LanguageSwitcher } from './language-switcher';
 
-const disabledControlClassName =
-  'inline-flex h-9 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:text-sm';
+const filterButtonClassName =
+  'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm';
 
 type HeaderProps = {
   places: PlaceFeatureCollection | undefined;
@@ -25,6 +28,7 @@ type HeaderProps = {
   onSelectPlace: (result: PlaceSearchResult) => void;
   onSelectJourney: (journeyId: string) => void;
   onClearJourney: () => void;
+  activeFilterCount: number;
 };
 
 export function Header({
@@ -35,6 +39,7 @@ export function Header({
   onSelectPlace,
   onSelectJourney,
   onClearJourney,
+  activeFilterCount,
 }: HeaderProps) {
   const translate = useTranslations('Header');
   const selectedJourney = selectedJourneyId
@@ -68,14 +73,31 @@ export function Header({
           onSelectJourney={onSelectJourney}
           onClearJourney={onClearJourney}
         />
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          className={disabledControlClassName}
+        <DrawerTrigger
+          render={(
+            <button
+              type="button"
+              aria-label={activeFilterCount > 0
+                ? `${translate('filters')} ${activeFilterCount}`
+                : translate('filters')}
+              className={cn(
+                filterButtonClassName,
+                activeFilterCount > 0
+                  ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/80'
+                  : 'border-border bg-background text-foreground hover:bg-muted',
+              )}
+            />
+          )}
         >
           {translate('filters')}
-        </button>
+          {activeFilterCount > 0
+            ? (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-background px-1.5 py-0.5 text-[10px] font-semibold text-foreground">
+                {activeFilterCount}
+              </span>
+            )
+            : null}
+        </DrawerTrigger>
         <LanguageSwitcher />
       </div>
     </header>

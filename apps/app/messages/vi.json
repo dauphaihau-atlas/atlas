@@ -19,6 +19,40 @@
     "searchJourneyPlaceholder": "Tìm trong hành trình này",
     "filters": "Bộ lọc"
   },
+  "Filters": {
+    "title": "Bộ lọc",
+    "close": "Đóng bộ lọc",
+    "testament": "Giao ước",
+    "all": "Tất cả",
+    "testaments": {
+      "old": "Cựu Ước",
+      "new": "Tân Ước"
+    },
+    "book": "Sách",
+    "allBooks": "Tất cả sách Kinh Thánh",
+    "noBooks": "Không tìm thấy sách",
+    "countsNote": "Số lượng tính theo khung nhìn, tìm kiếm và các bộ lọc khác.",
+    "confidence": "Độ tin cậy",
+    "anyConfidence": "Mọi độ tin cậy",
+    "confidenceLevels": {
+      "high": "Cao",
+      "medium": "Trung bình",
+      "low": "Thấp",
+      "uncertain": "Chưa rõ"
+    },
+    "placeTypes": "Loại địa danh",
+    "allTypes": "Tất cả loại",
+    "types": {
+      "city": "Khu định cư",
+      "region": "Vùng đất",
+      "landmark": "Địa danh khác"
+    },
+    "optionCount": "{count, plural, =0 {Chưa có địa danh} other {# địa danh}}",
+    "reset": "Đặt lại bộ lọc",
+    "showPlaces": "{count, plural, =0 {Hiện 0 địa danh} other {Hiện # địa danh}}",
+    "removeFilter": "Xóa {filter}",
+    "activeFiltersLabel": "Bộ lọc đang áp dụng"
+  },
   "Atlas": {
     "mapLabel": "Bản đồ địa danh",
     "placesCount": "{count, plural, =0 {Chưa có địa danh} other {# địa danh}}",
