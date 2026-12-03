@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 
 import {
   findSelectedPlace,
@@ -35,6 +35,9 @@ type ParamChanges = {
   place?: string | null;
   journey?: string | null;
 };
+
+// Module scope, so a client-side locale switch does not count as a new load.
+let hasSelectedInitialPlace = false;
 
 function ShellContent() {
   const translate = useTranslations('Atlas');
@@ -72,6 +75,33 @@ function ShellContent() {
   );
   const panelLoading = Boolean(selectedSlug)
     && (placesQuery.isLoading || pendingQuery.isLoading);
+  useEffect(() => {
+    if (hasSelectedInitialPlace || !placesQuery.data) {
+      return;
+    }
+
+    hasSelectedInitialPlace = true;
+
+    // Read the live URL: a user may have selected a search result between
+    // this render and the effect running.
+    const currentParams = new URLSearchParams(window.location.search);
+
+    if (
+      currentParams.has('place')
+      || currentParams.has('journey')
+      || !placesQuery.data.features.some(
+        (feature) => feature.properties.slug === 'jerusalem',
+      )
+    ) {
+      return;
+    }
+
+    currentParams.set('place', 'jerusalem');
+    router.replace(
+      `${window.location.pathname}?${currentParams.toString()}`,
+      { scroll: false },
+    );
+  }, [placesQuery.data, selectedSlug, selectedJourneyId, params, pathname, router]);
 
   function updateParams(changes: ParamChanges) {
     const nextParams = new URLSearchParams(params.toString());

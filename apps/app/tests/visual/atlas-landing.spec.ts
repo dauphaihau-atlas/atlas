@@ -5,7 +5,7 @@ test('atlas shell renders for visual review', async ({ page }) => {
 
   await expect(page.getByTestId('atlas-map')).toBeVisible();
   await expect(page.getByText(/\d+ places/)).toBeVisible();
-  await expect(page.getByText('Select a place')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
 
   await page.screenshot({
     path: 'test-results/visual/atlas-shell.png',

@@ -1,13 +1,27 @@
 import { expect, test } from '@playwright/test';
 
-test('English atlas is the default at /', async ({ page }) => {
+test('English atlas defaults to Jerusalem on first mount', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('link', { name: /Elora/ })).toBeVisible();
   await expect(page.getByTestId('atlas-map')).toBeVisible();
   await expect(page.getByText(/\d+ places/)).toBeVisible();
+  await expect(page).toHaveURL(/place=jerusalem/);
+  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+});
+
+test('initial place selection happens once and respects a deep link', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/place=jerusalem/);
+
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page).not.toHaveURL(/place=/);
   await expect(page.getByText('Select a place')).toBeVisible();
+
+  await page.goto('/?place=rome');
+  await expect(page.getByRole('heading', { name: 'Rome' })).toBeVisible();
+  await expect(page).toHaveURL(/place=rome/);
 });
 
 test('atlas hydrates without hydration warnings', async ({ page }) => {
@@ -164,15 +178,15 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(page.getByText('Chọn một địa danh')).toBeVisible();
 });
 
-test('language switcher reaches the unprefixed English atlas', async ({ page }) => {
-  await page.goto('/vi/');
+test('language switcher keeps the selected place on the English atlas', async ({ page }) => {
+  await page.goto('/vi/?place=jerusalem');
 
   await page.getByRole('link', { name: 'English' }).click();
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\?place=jerusalem$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByPlaceholder('Search places…')).toBeVisible();
-  await expect(page.getByText('Select a place')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
 });
 
 test('Vietnamese paths get the Vietnamese not-found page', async ({ page }) => {
