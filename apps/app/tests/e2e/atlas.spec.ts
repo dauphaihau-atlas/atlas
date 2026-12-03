@@ -1,27 +1,122 @@
 import { expect, test } from '@playwright/test';
 
-test('English atlas defaults to Jerusalem on first mount', async ({ page }) => {
+test('English atlas defaults to the place list without selecting a place', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('link', { name: /Elora/ })).toBeVisible();
   await expect(page.getByTestId('atlas-map')).toBeVisible();
-  await expect(page.getByText(/\d+ places/)).toBeVisible();
-  await expect(page).toHaveURL(/place=jerusalem/);
-  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+  await expect(page.getByTestId('map-count')).toHaveText('47 places');
+  await expect(page).not.toHaveURL(/place=/);
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
+  await expect(panel.getByTestId('place-list-row')).toHaveCount(47);
+  await expect(panel.getByTestId('place-list-close')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toHaveCount(0);
 });
 
-test('initial place selection happens once and respects a deep link', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveURL(/place=jerusalem/);
-
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page).not.toHaveURL(/place=/);
-  await expect(page.getByText('Select a place')).toBeVisible();
-
+test('deep links open a place and closing it returns to the place list', async ({ page }) => {
   await page.goto('/?place=rome');
-  await expect(page.getByRole('heading', { name: 'Rome' })).toBeVisible();
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByRole('heading', { name: 'Rome' })).toBeVisible();
   await expect(page).toHaveURL(/place=rome/);
+
+  await panel.getByRole('button', { name: 'Close' }).click();
+
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
+});
+
+test('place list hides the eyebrow and total count in its header', async ({ page }) => {
+  await page.goto('/');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
+  await expect(panel.getByText('CURRENT PLACES')).toHaveCount(0);
+  await expect(panel.getByText('47 places')).toHaveCount(0);
+});
+
+test('place list sorts by most references and by name', async ({ page }) => {
+  await page.goto('/');
+
+  const panel = page.getByRole('complementary');
+  const rows = panel.getByTestId('place-list-row');
+
+  await expect(rows).toHaveCount(47);
+  await expect(rows.first()).toContainText('Jerusalem');
+  await expect(rows.first()).toContainText('7');
+  await expect(rows.first()).toContainText('references');
+
+  await panel.getByRole('button', { name: /Most references/ }).click();
+  await page.getByRole('menuitem', { name: 'Name, A–Z' }).click();
+
+  await expect(rows.first()).toContainText('Alexandria');
+  await expect(panel.getByRole('button', { name: /Name, A–Z/ })).toBeVisible();
+
+  await panel.getByRole('button', { name: /Name, A–Z/ }).click();
+  await page.getByRole('menuitem', { name: 'Most references' }).click();
+
+  await expect(rows.first()).toContainText('Jerusalem');
+});
+
+test('clicking a place list row opens its details', async ({ page }) => {
+  await page.goto('/');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByTestId('place-list-row').first().click();
+
+  await expect(page).toHaveURL(/place=jerusalem/);
+  await expect(panel.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Place list' })).toHaveCount(0);
+});
+
+test('the places badge returns from details to the place list', async ({ page }) => {
+  await page.goto('/?place=jerusalem');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Show place list' }).click();
+
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Jerusalem' })).toHaveCount(0);
+});
+
+test('mobile badge opens the place list and a row opens details', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const sheet = page.locator('div.fixed.inset-x-0.bottom-0');
+
+  await expect(sheet).toHaveCount(0);
+  await expect(page).not.toHaveURL(/place=/);
+
+  await page.getByTestId('map-count').click();
+
+  await expect(sheet.getByRole('heading', { name: 'Place list' })).toBeVisible();
+
+  await sheet.getByTestId('place-list-row').first().click();
+
+  await expect(page).toHaveURL(/place=jerusalem/);
+  await expect(sheet.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: 'Place list' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Show place list' }).click();
+
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(sheet.getByRole('heading', { name: 'Place list' })).toBeVisible();
+
+  await sheet.getByTestId('place-list-close').click();
+
+  await expect(sheet).toHaveCount(0);
 });
 
 test('atlas hydrates without hydration warnings', async ({ page }) => {
@@ -175,7 +270,9 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
 
   await expect(page).toHaveURL(/\/vi\/$/);
   await expect(page.getByRole('heading', { name: 'Giê-ru-sa-lem' })).toBeHidden();
-  await expect(page.getByText('Chọn một địa danh')).toBeVisible();
+  await expect(
+    panel.getByRole('heading', { name: 'Danh sách địa danh' }),
+  ).toBeVisible();
 });
 
 test('language switcher keeps the selected place on the English atlas', async ({ page }) => {
@@ -599,7 +696,6 @@ test('journey guide fits the mobile sheet without horizontal scrolling', async (
 
 test('filter panel exposes facet fields and closes with its close button', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/place=jerusalem/);
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();
@@ -643,7 +739,6 @@ test('filter panel exposes facet fields and closes with its close button', async
 
 test('applying a category filters the map and shows a removable chip', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/place=jerusalem/);
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();
@@ -679,7 +774,6 @@ test('applying a category filters the map and shows a removable chip', async ({ 
 
 test('applying a category and confidence combines both filters', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/place=jerusalem/);
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();
@@ -711,7 +805,6 @@ test('applying a category and confidence combines both filters', async ({ page }
 
 test('selecting a book filters places and shows a book chip', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/place=jerusalem/);
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();
@@ -743,7 +836,6 @@ test('selecting a book filters places and shows a book chip', async ({ page }) =
 
 test('testament and category filters combine into a single place result', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/place=jerusalem/);
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();
@@ -834,7 +926,6 @@ test('filter panel reset only clears the draft until Show is pressed', async ({ 
 test('filter panel fits the mobile viewport without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page).toHaveURL(/place=jerusalem/);
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();

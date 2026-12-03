@@ -1,6 +1,6 @@
 'use client';
 
-import { MapPin, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -21,6 +21,7 @@ import {
 
 import { JourneyGuideCard } from './journey-guide-card';
 import { LocationTab } from './location-tab';
+import { PlaceList } from './place-list';
 import { ReferencesList } from './references-list';
 import { SectionLabel } from './section-label';
 import { TraditionsList } from './traditions-list';
@@ -28,11 +29,14 @@ import type { PlacePanelProps } from './types';
 
 export function PlacePanel({
   place,
+  places,
   locale,
-  isLoading,
   journeyGuide,
+  onSelectPlace,
   onClose,
+  showListClose = false,
   className,
+  focusListToken,
 }: PlacePanelProps) {
   const translate = useTranslations('Panel');
   const isOpen = Boolean(place);
@@ -253,35 +257,14 @@ export function PlacePanel({
           </Tabs>
         )
         : (
-          <>
-            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-              <h2 className="text-sm font-semibold text-foreground">
-                {translate('title')}
-              </h2>
-            </div>
-            {isLoading
-              ? (
-                <div aria-busy="true" className="space-y-3 p-4">
-                  <div className="h-6 w-2/3 animate-pulse rounded-md bg-muted" />
-                  <div className="h-4 w-1/3 animate-pulse rounded-md bg-muted" />
-                </div>
-              )
-              : (
-                <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-                  <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <MapPin aria-hidden className="size-5" />
-                  </span>
-                  <div className="space-y-1.5">
-                    <p className="text-sm font-medium text-foreground">
-                      {translate('emptyTitle')}
-                    </p>
-                    <p className="text-sm leading-6 text-muted-foreground">
-                      {translate('emptyDescription')}
-                    </p>
-                  </div>
-                </div>
-              )}
-          </>
+          <PlaceList
+            places={places}
+            locale={locale}
+            onSelect={onSelectPlace}
+            onClose={onClose}
+            showClose={showListClose}
+            focusToken={focusListToken}
+          />
         )}
     </div>
   );

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
-  Suspense, useEffect, useMemo, useState, 
+  Suspense, useMemo, useState,
 } from 'react';
 
 import { Drawer, DrawerContent } from '@shared/components/ui/drawer';
@@ -53,9 +53,6 @@ type ParamChanges = {
   journey?: string | null;
 };
 
-// Module scope, so a client-side locale switch does not count as a new load.
-let hasSelectedInitialPlace = false;
-
 function ShellContent() {
   const translate = useTranslations('Atlas');
   const localeValue = useLocale();
@@ -75,6 +72,8 @@ function ShellContent() {
   const pathname = usePathname();
   const router = useRouter();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mobileListOpen, setMobileListOpen] = useState(false);
+  const [focusListToken, setFocusListToken] = useState(0);
   const isCompactViewport = useCompactViewport();
 
   const selectedSlug = params.get('place');
@@ -119,38 +118,6 @@ function ShellContent() {
     placesQuery.data,
     pendingQuery.data,
   );
-
-  const panelLoading = Boolean(selectedSlug)
-    && (placesQuery.isLoading || pendingQuery.isLoading);
-
-  useEffect(() => {
-    if (hasSelectedInitialPlace || !placesQuery.data) {
-      return;
-    }
-
-    hasSelectedInitialPlace = true;
-
-    // Read the live URL: a user may have selected a search result between
-    // this render and the effect running.
-    const currentParams = new URLSearchParams(window.location.search);
-
-    if (
-      currentParams.has('place')
-      || currentParams.has('journey')
-      || FILTER_PARAM_KEYS.some((key) => currentParams.has(key))
-      || !placesQuery.data.features.some(
-        (feature) => feature.properties.slug === 'jerusalem',
-      )
-    ) {
-      return;
-    }
-
-    currentParams.set('place', 'jerusalem');
-    router.replace(
-      `${window.location.pathname}?${currentParams.toString()}`,
-      { scroll: false },
-    );
-  }, [placesQuery.data, selectedSlug, selectedJourneyId, params, pathname, router]);
 
   function updateParams(changes: ParamChanges) {
     const nextParams = new URLSearchParams(params.toString());
@@ -206,14 +173,31 @@ function ShellContent() {
   }
 
   const selectPlace = (slug: string) => {
+    setMobileListOpen(false);
     updateParams({ place: slug });
   };
 
   const selectSearchResult = (result: PlaceSearchResult) => {
+    setMobileListOpen(false);
     updateParams({ place: result.slug });
   };
 
   const clearSelection = () => {
+    setMobileListOpen(false);
+    updateParams({ place: null });
+  };
+
+  const showPlaceList = () => {
+    if (selectedSlug) {
+      updateParams({ place: null });
+    }
+
+    setMobileListOpen(true);
+    setFocusListToken((token) => token + 1);
+  };
+
+  const closeMobilePanel = () => {
+    setMobileListOpen(false);
     updateParams({ place: null });
   };
 
@@ -229,6 +213,7 @@ function ShellContent() {
       ? selectedSlug
       : stops[0]?.slug ?? null;
 
+    setMobileListOpen(false);
     updateParams({ journey: journeyId, place });
   };
 
@@ -303,9 +288,15 @@ function ShellContent() {
                 )
                 : placesQuery.data
                   ? (
-                    <span data-testid="map-count" className="inline-flex h-8 items-center rounded-full py-0 border border-border bg-card/90 px-4 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+                    <button
+                      type="button"
+                      data-testid="map-count"
+                      onClick={showPlaceList}
+                      aria-label={translate('showPlaceList')}
+                      className="pointer-events-auto inline-flex h-8 items-center rounded-full border border-border bg-card/90 px-4 text-xs font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
                       {translate('placesCount', { count: filteredPlaces.length })}
-                    </span>
+                    </button>
                   )
                   : null}
 
@@ -349,24 +340,29 @@ function ShellContent() {
           <aside className="hidden w-[380px] shrink-0 border-l border-border lg:block">
             <PlacePanel
               place={selectedPlace}
+              places={filteredPlaces}
               locale={locale}
-              isLoading={panelLoading}
               journeyGuide={selectedJourneyGuide}
+              onSelectPlace={selectPlace}
               onClose={clearSelection}
+              focusListToken={focusListToken}
               className="h-full"
             />
           </aside>
         </div>
 
-        {selectedSlug
+        {selectedSlug || mobileListOpen
           ? (
             <div className="fixed inset-x-0 bottom-0 z-40 max-h-[65svh] overflow-hidden border-t border-border bg-surface shadow-lg lg:hidden">
               <PlacePanel
                 place={selectedPlace}
+                places={filteredPlaces}
                 locale={locale}
-                isLoading={panelLoading}
                 journeyGuide={selectedJourneyGuide}
-                onClose={clearSelection}
+                onSelectPlace={selectPlace}
+                onClose={closeMobilePanel}
+                showListClose
+                focusListToken={focusListToken}
                 className="max-h-[65svh]"
               />
             </div>

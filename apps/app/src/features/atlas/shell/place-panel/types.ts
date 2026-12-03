@@ -1,4 +1,8 @@
-import type { PlaceLocale, SelectedPlace } from '@/domains/places';
+import type {
+  PlaceFeature,
+  PlaceLocale,
+  SelectedPlace,
+} from '@/domains/places';
 
 export type JourneyGuide = {
   name: string;
@@ -10,9 +14,12 @@ export type JourneyGuide = {
 
 export type PlacePanelProps = {
   place: SelectedPlace | undefined;
+  places: readonly PlaceFeature[] | undefined;
   locale: PlaceLocale;
-  isLoading: boolean;
   journeyGuide?: JourneyGuide;
+  onSelectPlace: (slug: string) => void;
   onClose: () => void;
+  showListClose?: boolean;
   className?: string;
+  focusListToken?: number;
 };
