@@ -75,6 +75,12 @@ for (const layer of layers) {
     continue;
   }
 
+  const textFieldStrings = collectStrings(layer.layout?.['text-field'], []);
+
+  if (textFieldStrings.includes('name:nonlatin')) {
+    fail(`symbol layer "${layer.id}" still renders name:nonlatin labels`);
+  }
+
   const sourceLayer = layer['source-layer'];
 
   if (REMOVED_SYMBOL_SOURCE_LAYERS.has(sourceLayer)) {
