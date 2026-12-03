@@ -55,6 +55,9 @@ export const PLACES_CLUSTER_MAX_ZOOM = 7;
 
 export const PLACES_LAYER_ID = 'places-markers';
 
+/** Base-map city labels that duplicate clustered place names at low zoom. */
+export const BASE_CITY_LABEL_LAYER_ID = 'label_city';
+
 /** The selected place lives in its own unclustered source so it never hides. */
 export const SELECTED_SOURCE_ID = 'selected-place';
 
@@ -125,10 +128,20 @@ export const PLACES_CLUSTER_CIRCLE_RADIUS: ExpressionSpecification = [
 ];
 
 export const PLACES_CLUSTER_PAINT: CircleLayerSpecification['paint'] = {
-  'circle-color': MAP_COLORS.cluster,
+  'circle-color': [
+    'case',
+    ['>', ['get', 'selectedCount'], 0],
+    MAP_COLORS.activeGroup,
+    MAP_COLORS.cluster,
+  ],
   'circle-radius': PLACES_CLUSTER_CIRCLE_RADIUS,
   'circle-stroke-width': 2,
-  'circle-stroke-color': MAP_COLORS.clusterStroke,
+  'circle-stroke-color': [
+    'case',
+    ['>', ['get', 'selectedCount'], 0],
+    MAP_COLORS.stroke,
+    MAP_COLORS.clusterStroke,
+  ],
 };
 
 export const PLACES_CLUSTER_COUNT_LAYOUT: SymbolLayerSpecification['layout'] = {
@@ -141,8 +154,18 @@ export const PLACES_CLUSTER_COUNT_LAYOUT: SymbolLayerSpecification['layout'] = {
 };
 
 export const PLACES_CLUSTER_COUNT_PAINT: SymbolLayerSpecification['paint'] = {
-  'text-color': MAP_COLORS.clusterText,
-  'text-halo-color': MAP_COLORS.cluster,
+  'text-color': [
+    'case',
+    ['>', ['get', 'selectedCount'], 0],
+    MAP_COLORS.stroke,
+    MAP_COLORS.clusterText,
+  ],
+  'text-halo-color': [
+    'case',
+    ['>', ['get', 'selectedCount'], 0],
+    MAP_COLORS.activeGroup,
+    MAP_COLORS.cluster,
+  ],
   'text-halo-width': 0.5,
 };
 

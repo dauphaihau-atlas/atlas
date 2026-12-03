@@ -8,6 +8,7 @@ import {
   ScaleControl,
   setWorkerUrl,
   type GeoJSONSource,
+  type MapGeoJSONFeature,
   type MapLayerMouseEvent,
 } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
@@ -27,6 +28,7 @@ import {
   MAP_WORKER_URL,
   PLACES_CLUSTER_COUNT_LAYER_ID,
   PLACES_CLUSTER_LAYER_ID,
+  PLACES_CLUSTER_MAX_ZOOM,
   PLACES_LAYER_ID,
   PLACES_SOURCE_ID,
   SELECTED_LAYER_ID,
@@ -44,6 +46,7 @@ import {
   addMapSourcesAndLayers,
   applyPlaceScope,
   selectedPlaceFilter,
+  setBaseCityLabelExclusions,
   setSelectedClusterData,
   toMapPlaces,
   toSelectedPlaceData,
@@ -87,6 +90,7 @@ export default function MapCanvasInner({
   const journeysRef = useRef(journeys);
   const onSelectPlaceRef = useRef(onSelectPlace);
   const selectedJourneyIdRef = useRef(selectedJourneyId);
+  const selectedSlugRef = useRef(selectedSlug);
   const lastFlownSlugRef = useRef<string | null>(null);
   const lastFittedJourneyRef = useRef<string | null>(null);
   const [ping, setPing] = useState<[number, number] | null>(null);
@@ -130,12 +134,16 @@ export default function MapCanvasInner({
   }, [onSelectPlace]);
 
   useEffect(() => {
+    selectedSlugRef.current = selectedSlug;
+  }, [selectedSlug]);
+
+  useEffect(() => {
     placesRef.current = places;
 
     mapRef.current
       ?.getSource<GeoJSONSource>(PLACES_SOURCE_ID)
-      ?.setData(toMapPlaces(places));
-  }, [places]);
+      ?.setData(toMapPlaces(places, selectedSlug));
+  }, [places, selectedSlug]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -227,6 +235,7 @@ export default function MapCanvasInner({
         places: placesRef.current,
         lines: linesRef.current,
         journey,
+        selectedSlug: selectedSlugRef.current,
       });
       applyPlaceScope(map, journeyStopSlugs(journey), {
         journeyActive: Boolean(journey),
@@ -419,6 +428,7 @@ export default function MapCanvasInner({
     const selectedFeature = placesRef.current?.features.find(
       (feature) => feature.properties.slug === selectedSlug,
     );
+    const selectedName = selectedFeature?.properties.name ?? selectedSlug ?? '';
     const rawSelectedCoordinates = selectedFeature?.geometry.coordinates;
     const selectedCoordinates = rawSelectedCoordinates
       && rawSelectedCoordinates.length >= 2
@@ -447,6 +457,7 @@ export default function MapCanvasInner({
     };
 
     setSelectedClusterData(map, null, '');
+    setBaseCityLabelExclusions(map, []);
 
     const clear = () => {
       if (overlayKey !== null) {
@@ -454,6 +465,7 @@ export default function MapCanvasInner({
         setSelectedClusterData(map, null, '');
       }
 
+      setBaseCityLabelExclusions(map, []);
       updatePing(selectedCoordinates);
     };
 
@@ -475,10 +487,6 @@ export default function MapCanvasInner({
         clear();
         return;
       }
-
-      const selectedName = placesRef.current?.features.find(
-        (feature) => feature.properties.slug === selectedSlug,
-      )?.properties.name ?? selectedSlug;
 
       const seen = new Set<number>();
       const clusters = map
@@ -517,6 +525,11 @@ export default function MapCanvasInner({
           });
           const key = `${clusterId}:${label}`;
           const clusterCoordinates = cluster.geometry?.coordinates;
+          const clusterNames = leaves
+            .map((leaf) => leaf.properties?.['name'])
+            .filter((name): name is string => typeof name === 'string');
+
+          setBaseCityLabelExclusions(map, clusterNames);
 
           if (
             Array.isArray(clusterCoordinates)
@@ -540,6 +553,71 @@ export default function MapCanvasInner({
       })();
     };
 
+    const fastSyncOnZoom = () => {
+      if (journeyActive || !selectedSlug || !selectedCoordinates) {
+        return;
+      }
+
+      if (map.getZoom() >= PLACES_CLUSTER_MAX_ZOOM) {
+        setSelectedClusterData(map, null, '');
+        updatePing(selectedCoordinates);
+        return;
+      }
+
+      const point = map.project(selectedCoordinates);
+      const nearby = map.queryRenderedFeatures(
+        [
+          [point.x - 64, point.y - 64],
+          [point.x + 64, point.y + 64],
+        ],
+        { layers: [PLACES_CLUSTER_LAYER_ID] },
+      );
+
+      let nearest: MapGeoJSONFeature | undefined;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+
+      for (const feature of nearby) {
+        const coordinates = (feature.geometry as { coordinates?: unknown } | undefined)
+          ?.coordinates;
+
+        if (!Array.isArray(coordinates)) {
+          continue;
+        }
+
+        const projected = map.project([
+          coordinates[0] as number,
+          coordinates[1] as number,
+        ]);
+        const distance = Math.hypot(projected.x - point.x, projected.y - point.y);
+
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = feature;
+        }
+      }
+
+      if (nearest) {
+        const label = translateRef.current('selectedClusterLabel', {
+          name: selectedName,
+        });
+        const clusterCoordinates = nearest.geometry?.coordinates;
+
+        setSelectedClusterData(map, nearest, label);
+
+        if (
+          Array.isArray(clusterCoordinates)
+          && typeof clusterCoordinates[0] === 'number'
+          && typeof clusterCoordinates[1] === 'number'
+        ) {
+          updatePing([clusterCoordinates[0], clusterCoordinates[1]]);
+        }
+        return;
+      }
+
+      setSelectedClusterData(map, null, '');
+      updatePing(selectedCoordinates);
+    };
+
     if (map.getLayer(PLACES_CLUSTER_LAYER_ID)) {
       sync();
     }
@@ -547,15 +625,18 @@ export default function MapCanvasInner({
       map.once('load', sync);
     }
 
+    map.on('zoom', fastSyncOnZoom);
     map.on('moveend', sync);
     map.on('idle', sync);
 
     return () => {
       cancelled = true;
       runId += 1;
+      map.off('zoom', fastSyncOnZoom);
       map.off('moveend', sync);
       map.off('idle', sync);
       map.off('load', sync);
+      setBaseCityLabelExclusions(map, []);
     };
   }, [journeys, places, selectedJourneyId, selectedSlug]);
 

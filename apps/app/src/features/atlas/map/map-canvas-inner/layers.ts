@@ -15,6 +15,7 @@ import type {
 } from '@/domains/places';
 
 import {
+  BASE_CITY_LABEL_LAYER_ID,
   JOURNEY_LAYER_ID,
   JOURNEY_LINE_PAINT,
   JOURNEY_SOURCE_ID,
@@ -57,6 +58,7 @@ import { EMPTY_LINES, EMPTY_ROUTE } from './constants';
 import { buildStops } from './journey';
 
 const PLACES_LABELS_TIER_FILTER = ['<=', ['get', 'tier'], 2] as FilterSpecification;
+const baseCityFilterCache = new WeakMap<MapLibreMap, FilterSpecification | null>();
 const PLACES_LABELS_MINOR_TIER_FILTER = ['==', ['get', 'tier'], 3] as FilterSpecification;
 
 /** Cluster features carry `point_count`; only real places may render as points. */
@@ -64,6 +66,7 @@ export const PLACES_POINT_FILTER = ['!', ['has', 'point_count']] as FilterSpecif
 
 export type PlaceMapFeatureProperties = PlaceFeatureProperties & {
   confidence: PlaceConfidence;
+  selected: 0 | 1;
 };
 
 export type PlaceMapFeature = Omit<PlaceFeature, 'properties'> & {
@@ -83,12 +86,16 @@ type MapData = {
 
 const EMPTY_SELECTED: PlaceMapCollection = { type: 'FeatureCollection', features: [] };
 
-function toMapFeature(feature: PlaceFeature): PlaceMapFeature {
+function toMapFeature(
+  feature: PlaceFeature,
+  selectedSlug: string | null | undefined,
+): PlaceMapFeature {
   return {
     ...feature,
     properties: {
       ...feature.properties,
       confidence: feature.properties.identification.confidence,
+      selected: feature.properties.slug === selectedSlug ? 1 : 0,
     },
   };
 }
@@ -96,10 +103,12 @@ function toMapFeature(feature: PlaceFeature): PlaceMapFeature {
 /** Copy places with a flat `confidence` property for MapLibre expressions. */
 export function toMapPlaces(
   places: PlaceFeatureCollection | undefined,
+  selectedSlug?: string | null,
 ): PlaceMapCollection {
   return {
     type: 'FeatureCollection',
-    features: (places?.features ?? []).map(toMapFeature),
+    features: (places?.features ?? []).map((feature) =>
+      toMapFeature(feature, selectedSlug)),
   };
 }
 
@@ -114,15 +123,23 @@ export function toSelectedPlaceData(
 
   return {
     type: 'FeatureCollection',
-    features: feature ? [toMapFeature(feature)] : [],
+    features: feature ? [toMapFeature(feature, slug)] : [],
   };
 }
 
-export function addMapSourcesAndLayers(map: MapLibreMap, { places, lines, journey }: MapData) {
+export function addMapSourcesAndLayers(
+  map: MapLibreMap,
+  {
+    places, lines, journey, selectedSlug, 
+  }: MapData & { selectedSlug?: string | null },
+) {
   map.addSource(PLACES_SOURCE_ID, {
     type: 'geojson',
-    data: toMapPlaces(places),
+    data: toMapPlaces(places, selectedSlug),
     cluster: true,
+    clusterProperties: {
+      selectedCount: ['+', ['get', 'selected']],
+    },
     clusterRadius: PLACES_CLUSTER_RADIUS,
     clusterMaxZoom: PLACES_CLUSTER_MAX_ZOOM,
   });
@@ -346,6 +363,42 @@ export function selectedPlaceFilter(
 }
 
 /** Point the selected-cluster overlay at a cluster, or clear it. */
+/** Hide base-map city labels whose names are already represented by a cluster. */
+export function setBaseCityLabelExclusions(
+  map: MapLibreMap,
+  names: string[],
+) {
+  if (!map.getLayer(BASE_CITY_LABEL_LAYER_ID)) {
+    return;
+  }
+
+  if (!baseCityFilterCache.has(map)) {
+    baseCityFilterCache.set(map, map.getFilter(BASE_CITY_LABEL_LAYER_ID) ?? null);
+  }
+
+  const original = baseCityFilterCache.get(map) ?? null;
+
+  if (names.length === 0) {
+    map.setFilter(BASE_CITY_LABEL_LAYER_ID, original);
+    return;
+  }
+
+  const excludedNames = ['literal', names] as unknown as FilterSpecification;
+  const exclusion = [
+    '!',
+    ['any',
+      ['in', ['get', 'name_en'], excludedNames],
+      ['in', ['get', 'name:en'], excludedNames],
+      ['in', ['get', 'name'], excludedNames],
+    ],
+  ] as unknown as FilterSpecification;
+
+  map.setFilter(
+    BASE_CITY_LABEL_LAYER_ID,
+    original ? ['all', original, exclusion] as FilterSpecification : exclusion,
+  );
+}
+
 export function setSelectedClusterData(
   map: MapLibreMap,
   cluster: MapGeoJSONFeature | null,
