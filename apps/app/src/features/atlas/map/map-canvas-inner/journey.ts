@@ -1,7 +1,45 @@
 import type { JourneyFeature, JourneyFeatureCollection } from '@/domains/places';
 
+import { JOURNEY_FIT_PADDING } from '../map-config';
 import { EMPTY_STOPS } from './constants';
 import type { JourneyStopCollection } from './types';
+
+export type JourneyFitPadding = {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
+type MapContainerMetrics = {
+  height: number;
+  viewportHeight: number;
+};
+
+/**
+ * Keep every journey stop inside the visible map. Compact viewports overlay a
+ * bottom sheet covering up to 65svh, while the desktop place panel sits beside
+ * the map instead of over it, so only the compact case reserves the bottom.
+ */
+export function journeyFitPadding(
+  { height, viewportHeight }: MapContainerMetrics,
+  compact: boolean,
+): JourneyFitPadding {
+  const edge = JOURNEY_FIT_PADDING;
+
+  if (!compact) {
+    return {
+      top: edge, right: edge, bottom: edge, left: edge, 
+    };
+  }
+
+  const sheet = Math.round(viewportHeight * 0.65) + (edge / 2);
+  const bottom = Math.min(sheet, Math.max(edge, height - edge - 64));
+
+  return {
+    top: edge, right: edge, bottom, left: edge, 
+  };
+}
 
 export function selectJourney(
   journeys: JourneyFeatureCollection | undefined,

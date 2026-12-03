@@ -16,6 +16,7 @@ import { cn } from '@shared/lib/utils';
 
 import {
   INITIAL_VIEW,
+  JOURNEY_FIT_MAX_ZOOM,
   JOURNEY_SOURCE_ID,
   JOURNEY_STOPS_LABEL_LAYER_ID,
   JOURNEY_STOPS_LAYER_ID,
@@ -30,6 +31,7 @@ import {
 import { EMPTY_LINES, EMPTY_PLACES, EMPTY_ROUTE } from './constants';
 import {
   buildStops,
+  journeyFitPadding,
   journeyStopSlugs,
   routeBounds,
   selectJourney,
@@ -38,6 +40,25 @@ import { addMapSourcesAndLayers, applyPlaceScope, selectedPlaceFilter } from './
 import type { MapCanvasProps } from './types';
 
 setWorkerUrl(MAP_WORKER_URL);
+
+function fitJourney(
+  map: MapLibreMap,
+  bounds: [[number, number], [number, number]],
+) {
+  const container = map.getContainer();
+  const compact = window.matchMedia('(max-width: 1023px)').matches;
+
+  map.fitBounds(bounds, {
+    padding: journeyFitPadding(
+      {
+        height: container.clientHeight,
+        viewportHeight: window.innerHeight,
+      },
+      compact,
+    ),
+    maxZoom: JOURNEY_FIT_MAX_ZOOM,
+  });
+}
 
 export default function MapCanvasInner({
   places,
@@ -87,6 +108,7 @@ export default function MapCanvasInner({
     });
 
     mapRef.current = map;
+
 
     map.addControl(new NavigationControl(), 'top-right');
     map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
@@ -140,6 +162,7 @@ export default function MapCanvasInner({
       mapRef.current = null;
       lastFlownSlugRef.current = null;
       lastFittedJourneyRef.current = null;
+
     };
   }, []);
 
@@ -176,14 +199,20 @@ export default function MapCanvasInner({
       map.getSource<GeoJSONSource>(JOURNEY_STOPS_SOURCE_ID)?.setData(buildStops(feature));
     };
 
+    const fit = () => {
+      if (!shouldFit || !bounds) {
+        return;
+      }
+
+      fitJourney(map, bounds);
+      lastFittedJourneyRef.current = selectedJourneyId;
+    };
+
     if (map.getSource(JOURNEY_SOURCE_ID)) {
       apply();
+      fit();
 
-      if (shouldFit && bounds) {
-        map.fitBounds(bounds, { padding: 64, maxZoom: 8 });
-        lastFittedJourneyRef.current = selectedJourneyId;
-      }
-      else if (!selectedJourneyId) {
+      if (!selectedJourneyId) {
         lastFittedJourneyRef.current = null;
       }
 
@@ -192,11 +221,7 @@ export default function MapCanvasInner({
 
     const handleLoad = () => {
       apply();
-
-      if (shouldFit && bounds) {
-        map.fitBounds(bounds, { padding: 64, maxZoom: 8 });
-        lastFittedJourneyRef.current = selectedJourneyId;
-      }
+      fit();
     };
 
     map.once('load', handleLoad);
@@ -247,6 +272,13 @@ export default function MapCanvasInner({
 
       if (!selectedSlug) {
         lastFlownSlugRef.current = null;
+        return;
+      }
+
+      // A selected journey owns the viewport: the route fit must stay visible,
+      // including while the guide steps through stops.
+      if (selectedJourneyId) {
+        lastFlownSlugRef.current = selectedSlug;
         return;
       }
 

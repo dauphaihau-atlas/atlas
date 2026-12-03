@@ -12,11 +12,19 @@ export const INITIAL_VIEW = {
   center: [35.2137, 31.7683] as [number, number],
   zoom: 5,
   maxZoom: 12,
+  // Eastern Mediterranean footprint: wide enough for every place and journey,
+  // including the Pauline route west to Rome (12.4964E, 41.9028N).
   maxBounds: [
-    [18, 24],
-    [45, 45],
+    [5, 18],
+    [55, 50],
   ] as [[number, number], [number, number]],
 };
+
+/** Journeys fit as one overview rather than zooming to a single stop. */
+export const JOURNEY_FIT_MAX_ZOOM = 8;
+
+/** Base breathing room around a fitted journey, in CSS pixels. */
+export const JOURNEY_FIT_PADDING = 48;
 
 export const PLACES_SOURCE_ID = 'places';
 
