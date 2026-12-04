@@ -245,6 +245,7 @@ export function PlacePanel({
               <ReferencesList
                 references={references}
                 books={booksQuery.data ?? []}
+                locale={locale}
                 isLoading={referencesQuery.isLoading || booksQuery.isLoading}
                 isError={referencesQuery.isError || booksQuery.isError}
               />

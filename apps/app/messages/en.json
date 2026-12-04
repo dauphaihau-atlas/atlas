@@ -91,6 +91,7 @@
     "traditionsEmpty": "No recorded traditions for this place.",
     "referencesEmpty": "No references for this place.",
     "referencesCount": "{count, plural, =0 {No verses} one {# verse} other {# verses}}",
+    "openReference": "Open {reference} in a new tab",
     "stats": {
       "verseReferences": "Verse References",
       "bibleBooks": "Bible Books"

@@ -91,6 +91,7 @@
     "traditionsEmpty": "Chưa ghi nhận truyền thống nào cho địa danh này.",
     "referencesEmpty": "Chưa có tham chiếu Kinh Thánh cho địa danh này.",
     "referencesCount": "{count, plural, =0 {Không có câu} other {# câu}}",
+    "openReference": "Mở {reference} trong tab mới",
     "stats": {
       "verseReferences": "Tham chiếu Kinh Thánh",
       "bibleBooks": "Sách Kinh Thánh"
