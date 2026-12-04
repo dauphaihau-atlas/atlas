@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { cn } from '@shared/lib/utils';
+
 import { rememberLocale } from '@/i18n/locale-preference';
 import { usePathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
@@ -16,6 +18,11 @@ function localeHref(locale: string, pathname: string, search: string) {
   return search ? `${path}?${search}` : path;
 }
 
+const localeLabel: Record<string, string> = { en: 'EN', vi: 'VN' };
+
+const linkClassName =
+  'inline-flex h-8 min-w-9 items-center justify-center rounded-full px-2 text-xs font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none';
+
 export function LanguageSwitcher() {
   const translate = useTranslations('LanguageSwitcher');
   const locale = useLocale();
@@ -25,24 +32,33 @@ export function LanguageSwitcher() {
   return (
     <nav
       aria-label={translate('label')}
-      className="flex items-center gap-1 rounded-full border border-border bg-card/80 px-2 py-1 text-xs backdrop-blur"
+      className="flex h-9 items-center rounded-full bg-muted p-0.5"
     >
-      {routing.locales.map((value) => (
-        <Link
-          key={value}
-          href={localeHref(value, pathname, search)}
-          hrefLang={value}
-          onClick={() => rememberLocale(value)}
-          aria-current={value === locale ? 'true' : undefined}
-          className={
-            value === locale
-              ? 'rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground'
-              : 'rounded-full px-2 py-0.5 text-muted-foreground transition-colors hover:text-foreground'
-          }
-        >
-          {translate(value)}
-        </Link>
-      ))}
+      {routing.locales.map((value) => {
+        const active = value === locale;
+        const name = translate(value);
+
+        return (
+          <Link
+            key={value}
+            href={localeHref(value, pathname, search)}
+            hrefLang={value}
+            lang={value}
+            title={name}
+            aria-label={name}
+            aria-current={active ? 'true' : undefined}
+            onClick={() => rememberLocale(value)}
+            className={cn(
+              linkClassName,
+              active
+                ? 'bg-card text-foreground shadow-sm ring-1 ring-border/70'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <span aria-hidden>{localeLabel[value] ?? value.toUpperCase()}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }
