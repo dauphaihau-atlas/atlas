@@ -3,6 +3,7 @@ import {
   placesSourceSchema,
   type Book,
   type Journey,
+  type JourneyEra,
   type ModernSite,
   type PlaceRecord,
   type PlacesSource,
@@ -17,6 +18,7 @@ export interface ValidatedPlacesSource {
   places: PlaceRecord[];
   books: Book[];
   references: Reference[];
+  journeyEras: JourneyEra[];
   journeys: Journey[];
   traditions: Tradition[];
 }
@@ -40,7 +42,7 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
   }
 
   const {
-    modernSites, places, books, references, journeys, traditions,
+    modernSites, places, books, references, journeyEras, journeys, traditions,
   } = parsed.data;
   const errors: string[] = [];
 
@@ -134,6 +136,19 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
     }
   });
 
+  const eraIds = new Set<string>();
+  const eraOrders = new Set<number>();
+  journeyEras.forEach((era, index) => {
+    if (eraIds.has(era.id)) {
+      errors.push(`journeyEras.${index}.id: duplicate era id "${era.id}"`);
+    }
+    eraIds.add(era.id);
+    if (eraOrders.has(era.order)) {
+      errors.push(`journeyEras.${index}.order: duplicate era order ${era.order}`);
+    }
+    eraOrders.add(era.order);
+  });
+
   const placesBySlug = new Map(places.map((place) => [place.slug, place]));
   const journeyIds = new Set<string>();
   journeys.forEach((journey, index) => {
@@ -143,8 +158,21 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
     journeyIds.add(journey.id);
   });
 
+  const journeyOrdersByEra = new Map<string, Set<number>>();
   journeys.forEach((journey, index) => {
     const prefix = `journeys.${index} (${journey.id})`;
+
+    if (!eraIds.has(journey.eraId)) {
+      errors.push(`${prefix}.eraId: unknown era "${journey.eraId}"`);
+    }
+    const eraJourneyOrders = journeyOrdersByEra.get(journey.eraId) ?? new Set<number>();
+    if (eraJourneyOrders.has(journey.order)) {
+      errors.push(
+        `${prefix}.order: duplicate journey order ${journey.order} in era "${journey.eraId}"`,
+      );
+    }
+    eraJourneyOrders.add(journey.order);
+    journeyOrdersByEra.set(journey.eraId, eraJourneyOrders);
 
     const seenStops = new Set<string>();
     journey.stopSlugs.forEach((slug, stopIndex) => {
@@ -220,7 +248,7 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
   }
 
   return {
-    modernSites, places, books, references, journeys, traditions,
+    modernSites, places, books, references, journeyEras, journeys, traditions,
   };
 }
 

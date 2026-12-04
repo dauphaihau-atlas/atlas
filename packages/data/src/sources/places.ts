@@ -1,5 +1,6 @@
 import type { PlacesSource } from '../schema';
 import { BOOKS } from './books';
+import { JOURNEY_ERAS } from './eras';
 import { JOURNEYS } from './journeys';
 import { REFERENCES } from './references';
 import { TRADITIONS } from './traditions';
@@ -288,6 +289,34 @@ export const PLACES_SOURCE: PlacesSource = {
       id: 'site-rameses',
       name: { vi: 'Pi-Ra-me-se', en: 'Pi-Ramesses (Qantir)' },
       coordinates: [31.83, 30.8],
+    },
+    {
+      id: 'site-shiloh',
+      name: { vi: 'Si-lô (Khirbet Seilun)', en: 'Shiloh (Khirbet Seilun)' },
+      coordinates: [35.2897, 32.0555],
+    },
+    {
+      id: 'site-gilgal',
+      name: { vi: 'Ghinh-ganh (Khirbet el-Mefjir)', en: 'Gilgal (Khirbet el-Mefjir)' },
+      coordinates: [35.4497, 31.8736],
+    },
+    {
+      id: 'site-kiriath-jearim',
+      name: {
+        vi: 'Ki-ri-át-Giê-a-rim (Deir el-Azar)',
+        en: 'Kiriath-jearim (Deir el-Azar)',
+      },
+      coordinates: [35.1082, 31.7992],
+    },
+    {
+      id: 'site-ramah',
+      name: { vi: 'Ra-ma (er-Ram)', en: 'Ramah (er-Ram)' },
+      coordinates: [35.2333, 31.8533],
+    },
+    {
+      id: 'site-dothan',
+      name: { vi: 'Đô-than (Tell Dothan)', en: 'Dothan (Tell Dothan)' },
+      coordinates: [35.2336, 32.4125],
     },
   ],
   places: [
@@ -1117,9 +1146,85 @@ export const PLACES_SOURCE: PlacesSource = {
         },
       ],
     },
+    {
+      slug: 'shiloh',
+      name: { vi: 'Si-lô', en: 'Shiloh' },
+      category: 'city',
+      tier: 2,
+      identifications: [
+        {
+          id: 'identification-shiloh',
+          modernSiteId: 'site-shiloh',
+          status: 'identified',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'gilgal',
+      name: { vi: 'Ghinh-ganh', en: 'Gilgal' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-gilgal',
+          modernSiteId: 'site-gilgal',
+          status: 'proposed',
+          confidence: 'low',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'kiriath-jearim',
+      name: { vi: 'Ki-ri-át-Giê-a-rim', en: 'Kiriath-jearim' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-kiriath-jearim',
+          modernSiteId: 'site-kiriath-jearim',
+          status: 'proposed',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'ramah',
+      name: { vi: 'Ra-ma', en: 'Ramah' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-ramah',
+          modernSiteId: 'site-ramah',
+          status: 'proposed',
+          confidence: 'low',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'dothan',
+      name: { vi: 'Đô-than', en: 'Dothan' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-dothan',
+          modernSiteId: 'site-dothan',
+          status: 'identified',
+          confidence: 'medium',
+          primary: true,
+        },
+      ],
+    },
   ],
   books: BOOKS,
   references: REFERENCES,
+  journeyEras: JOURNEY_ERAS,
   journeys: JOURNEYS,
   traditions: TRADITIONS,
 };

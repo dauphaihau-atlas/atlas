@@ -128,11 +128,22 @@ export const referenceSchema = z
 
 export type Reference = z.infer<typeof referenceSchema>;
 
+/** An editorial era grouping journeys in display order. */
+export const journeyEraSchema = z.object({
+  id: idSchema,
+  name: nameSchema,
+  order: z.number().int().min(1),
+});
+
+export type JourneyEra = z.infer<typeof journeyEraSchema>;
+
 /** An ordered itinerary between mapped places. */
 export const journeySchema = z.object({
   id: idSchema,
   name: nameSchema,
   description: nameSchema.optional(),
+  eraId: idSchema,
+  order: z.number().int().min(1),
   stopSlugs: z.array(idSchema).min(2, 'a journey needs at least two stops'),
   referenceIds: z.array(idSchema),
 });
@@ -156,6 +167,7 @@ export const placesSourceSchema = z.object({
   places: z.array(placeRecordSchema),
   books: z.array(bookSchema).default([]),
   references: z.array(referenceSchema).default([]),
+  journeyEras: z.array(journeyEraSchema).default([]),
   journeys: z.array(journeySchema).default([]),
   traditions: z.array(traditionSchema).default([]),
 });
@@ -267,6 +279,10 @@ export interface JourneyFeatureProperties {
   id: string;
   name: string;
   description?: string;
+  eraId: string;
+  eraName: string;
+  eraOrder: number;
+  order: number;
   stops: JourneyStop[];
   referenceIds: string[];
 }

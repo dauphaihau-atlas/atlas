@@ -121,10 +121,19 @@ function canonicalSharedSource(source: PlacesSource): string {
       journeyIds: reference.journeyIds,
     }));
 
+  const journeyEras = [...source.journeyEras]
+    .sort((left, right) => left.order - right.order || byString(left.id, right.id))
+    .map((era) => ({
+      id: era.id,
+      order: era.order,
+    }));
+
   const journeys = [...source.journeys]
     .sort((left, right) => byString(left.id, right.id))
     .map((journey) => ({
       id: journey.id,
+      eraId: journey.eraId,
+      order: journey.order,
       stopSlugs: journey.stopSlugs,
       referenceIds: journey.referenceIds,
     }));
@@ -139,7 +148,7 @@ function canonicalSharedSource(source: PlacesSource): string {
     }));
 
   return JSON.stringify({
-    modernSites, places, books, references, journeys, traditions,
+    modernSites, places, books, references, journeyEras, journeys, traditions,
   });
 }
 
@@ -292,10 +301,16 @@ function buildJourneysArtifact(
 ): JourneyFeatureCollection {
   const sitesById = new Map(source.modernSites.map((site) => [site.id, site]));
   const placesBySlug = new Map(source.places.map((place) => [place.slug, place]));
+  const erasById = new Map(source.journeyEras.map((era) => [era.id, era]));
 
   const features = [...source.journeys]
     .sort((left, right) => byString(left.id, right.id))
     .map((journey: Journey) => {
+      const era = erasById.get(journey.eraId);
+      if (!era) {
+        throw new Error(`Journey "${journey.id}" references unknown era "${journey.eraId}"`);
+      }
+
       const stops: JourneyStop[] = journey.stopSlugs.map((slug, order) => {
         const place = placesBySlug.get(slug);
         const identification = place ? primaryIdentification(place) : undefined;
@@ -322,6 +337,10 @@ function buildJourneysArtifact(
           id: journey.id,
           name: journey.name[locale],
           description: journey.description?.[locale],
+          eraId: era.id,
+          eraName: era.name[locale],
+          eraOrder: era.order,
+          order: journey.order,
           stops,
           referenceIds: journey.referenceIds,
         },

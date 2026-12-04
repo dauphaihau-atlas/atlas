@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   bookSchema,
   identificationSchema,
+  journeyEraSchema,
   journeySchema,
   modernSiteSchema,
   placeGeometrySchema,
@@ -12,6 +13,7 @@ import {
   traditionSchema,
   type Book,
   type Identification,
+  type JourneyEra,
   type ModernSite,
   type PlaceRecord,
   type PlacesSource,
@@ -46,11 +48,17 @@ const genesis: Book = {
   testament: 'old',
   deuterocanonical: false,
 };
+const era: JourneyEra = {
+  id: 'era-test',
+  name: { vi: 'Thời kỳ thử', en: 'Test era' },
+  order: 1,
+};
 const validSource: PlacesSource = {
   modernSites: [modernSite],
   places: [validPlace],
   books: [genesis],
   references: [],
+  journeyEras: [era],
   journeys: [],
   traditions: [],
 };
@@ -229,16 +237,44 @@ describe('referenceSchema', () => {
   });
 });
 
+describe('journeyEraSchema', () => {
+  test('accepts a valid era and rejects a bad order', () => {
+    expect(journeyEraSchema.safeParse(era).success).toBe(true);
+    expect(journeyEraSchema.safeParse({ ...era, order: 0 }).success).toBe(false);
+    expect(journeyEraSchema.safeParse({ ...era, order: 1.5 }).success).toBe(false);
+  });
+
+  test('rejects an invalid era id', () => {
+    expect(journeyEraSchema.safeParse({ ...era, id: 'Era Test' }).success).toBe(false);
+  });
+});
+
 describe('journeySchema', () => {
   test('requires at least two stops', () => {
     const journey = {
       id: 'journey-test',
       name: { vi: 'Hành trình', en: 'Test journey' },
+      eraId: era.id,
+      order: 1,
       stopSlugs: ['test-place', 'test-place-2'],
       referenceIds: [],
     };
     expect(journeySchema.safeParse(journey).success).toBe(true);
     expect(journeySchema.safeParse({ ...journey, stopSlugs: ['test-place'] }).success).toBe(false);
+  });
+
+  test('requires an era and a positive order', () => {
+    const journey = {
+      id: 'journey-test',
+      name: { vi: 'Hành trình', en: 'Test journey' },
+      eraId: era.id,
+      order: 1,
+      stopSlugs: ['test-place', 'test-place-2'],
+      referenceIds: [],
+    };
+    expect(journeySchema.safeParse({ ...journey, eraId: undefined }).success).toBe(false);
+    expect(journeySchema.safeParse({ ...journey, order: 0 }).success).toBe(false);
+    expect(journeySchema.safeParse({ ...journey, order: 1.5 }).success).toBe(false);
   });
 });
 
@@ -263,6 +299,7 @@ describe('placesSourceSchema', () => {
     const parsed = placesSourceSchema.parse({ modernSites: [modernSite], places: [validPlace] });
     expect(parsed.books).toEqual([]);
     expect(parsed.references).toEqual([]);
+    expect(parsed.journeyEras).toEqual([]);
     expect(parsed.journeys).toEqual([]);
     expect(parsed.traditions).toEqual([]);
   });
@@ -275,11 +312,22 @@ describe('placesSourceSchema', () => {
 describe('validateSource', () => {
   test('accepts the shipped editorial source', () => {
     const source = validateSource(PLACES_SOURCE);
-    expect(source.modernSites).toHaveLength(54);
-    expect(source.places).toHaveLength(55);
+    expect(source.modernSites).toHaveLength(59);
+    expect(source.places).toHaveLength(60);
     expect(source.books).toHaveLength(73);
-    expect(source.references).toHaveLength(43);
-    expect(source.journeys).toHaveLength(3);
+    expect(source.references).toHaveLength(58);
+    expect(source.journeyEras).toHaveLength(6);
+    expect(source.journeyEras.map((entry) => entry.id)).toEqual([
+      'genesis-exodus',
+      'conquest-judges',
+      'monarchy-prophets',
+      'exile-second-temple',
+      'jesus-ministry',
+      'apostles-early-church',
+    ]);
+    expect(source.journeys).toHaveLength(25);
+    const eraIds = new Set(source.journeyEras.map((entry) => entry.id));
+    expect(source.journeys.every((journey) => eraIds.has(journey.eraId))).toBe(true);
     expect(source.traditions).toHaveLength(4);
     expect(source.modernSites.every((site) => site.name.vi.length > 0 && site.name.en.length > 0)).toBe(
       true,
@@ -292,7 +340,7 @@ describe('validateSource', () => {
 
   test('summarizes mapped, pending, lines, identifications and modern sites', () => {
     expect(summarizeSource(PLACES_SOURCE)).toContain(
-      '55 places (53 mapped, 1 pending, 1 lines), 54 identifications, 54 modern sites',
+      '60 places (58 mapped, 1 pending, 1 lines), 59 identifications, 59 modern sites',
     );
 
     const withPending: PlacesSource = {
@@ -303,7 +351,7 @@ describe('validateSource', () => {
       ],
     };
     expect(summarizeSource(withPending)).toContain(
-      '56 places (53 mapped, 2 pending, 1 lines), 54 identifications, 54 modern sites',
+      '61 places (58 mapped, 2 pending, 1 lines), 59 identifications, 59 modern sites',
     );
   });
 
@@ -519,6 +567,8 @@ describe('validateSource', () => {
     const journey = {
       id: 'journey-test',
       name: { vi: 'Hành trình', en: 'Test journey' },
+      eraId: era.id,
+      order: 1,
       stopSlugs: ['test-place', 'test-place-2'],
       referenceIds: [],
     };
@@ -527,6 +577,7 @@ describe('validateSource', () => {
       validateSource({
         modernSites: [modernSite],
         places: [validPlace],
+        journeyEras: [era],
         journeys: [journey],
       }),
     ).toThrow(/stopSlugs.1: unknown place "test-place-2"/);
@@ -535,6 +586,7 @@ describe('validateSource', () => {
       validateSource({
         modernSites: [modernSite],
         places: [validPlace, place('pending-place', { identifications: [] })],
+        journeyEras: [era],
         journeys: [{ ...journey, stopSlugs: ['test-place', 'pending-place'] }],
       }),
     ).toThrow(/is not mapped/);
@@ -543,6 +595,7 @@ describe('validateSource', () => {
       validateSource({
         modernSites: [modernSite],
         places: [validPlace, place('test-place-2')],
+        journeyEras: [era],
         journeys: [{ ...journey, stopSlugs: ['test-place', 'test-place', 'test-place-2'] }],
       }),
     ).toThrow(/duplicate stop "test-place"/);
@@ -551,9 +604,65 @@ describe('validateSource', () => {
       validateSource({
         modernSites: [modernSite],
         places: [validPlace, place('test-place-2')],
+        journeyEras: [era],
         journeys: [{ ...journey, referenceIds: ['ref-nowhere'] }],
       }),
     ).toThrow(/unknown reference "ref-nowhere"/);
+  });
+
+  test('rejects duplicate era ids and orders', () => {
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [],
+        journeyEras: [era, { ...era }],
+      }),
+    ).toThrow(/duplicate era id "era-test"/);
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [],
+        journeyEras: [era, { ...era, id: 'era-other' }],
+      }),
+    ).toThrow(/duplicate era order 1/);
+  });
+
+  test('rejects journeys with an unknown era or a duplicate order within one era', () => {
+    const journey = {
+      id: 'journey-test',
+      name: { vi: 'Hành trình', en: 'Test journey' },
+      eraId: era.id,
+      order: 1,
+      stopSlugs: ['test-place', 'test-place-2'],
+      referenceIds: [],
+    };
+
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace, place('test-place-2')],
+        journeyEras: [era],
+        journeys: [{ ...journey, eraId: 'era-nowhere' }],
+      }),
+    ).toThrow(/unknown era "era-nowhere"/);
+
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace, place('test-place-2')],
+        journeyEras: [era],
+        journeys: [journey, { ...journey, id: 'journey-other' }],
+      }),
+    ).toThrow(/duplicate journey order 1 in era "era-test"/);
+
+    expect(() =>
+      validateSource({
+        modernSites: [modernSite],
+        places: [validPlace, place('test-place-2')],
+        journeyEras: [era],
+        journeys: [journey, { ...journey, id: 'journey-other', order: 2 }],
+      }),
+    ).not.toThrow();
   });
 
   test('rejects traditions for unknown places and duplicate ids', () => {

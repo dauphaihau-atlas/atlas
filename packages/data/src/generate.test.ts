@@ -28,15 +28,15 @@ import { PLACES_SOURCE } from './sources/places';
 const jerusalem = PLACES_SOURCE.places.find((place) => place.slug === 'jerusalem')!;
 
 const SEED_COUNTS = {
-  places: 55,
-  mapped: 53,
+  places: 60,
+  mapped: 58,
   pending: 1,
   lines: 1,
-  identifications: 54,
-  modernSites: 54,
+  identifications: 59,
+  modernSites: 59,
   books: 73,
-  references: 43,
-  journeys: 3,
+  references: 58,
+  journeys: 25,
   traditions: 4,
 } as const;
 
@@ -524,10 +524,45 @@ describe('place artifacts', () => {
     const actual = journeys(out, 'en');
 
     expect(actual.features).toHaveLength(SEED_COUNTS.journeys);
-    expect(actual.features.map((feature) => feature.id)).toEqual(['exodus', 'holy-family', 'pauline-mission']);
+    expect(actual.features.map((feature) => feature.id)).toEqual([
+      'ark-jerusalem',
+      'child-jesus-jerusalem',
+      'damascus-road',
+      'elijah-horeb',
+      'elisha-elijah',
+      'emmaus-road',
+      'exodus',
+      'final-journey',
+      'flight-to-egypt',
+      'galilean-ministry',
+      'gilgal-jericho',
+      'hannah-shiloh',
+      'holy-family',
+      'jacob-egypt',
+      'jonah-nineveh',
+      'joseph-egypt',
+      'maccabean-campaign',
+      'naaman-healing',
+      'nativity-journey',
+      'nehemiah-walls',
+      'pauline-mission',
+      'peter-caesarea',
+      'philip-gaza',
+      'return-from-exile',
+      'samaritan-journey',
+    ]);
+
+    const erasById = new Map(PLACES_SOURCE.journeyEras.map((entry) => [entry.id, entry]));
+    const journeysById = new Map(PLACES_SOURCE.journeys.map((entry) => [entry.id, entry]));
 
     for (const feature of actual.features) {
       const { stops, referenceIds: journeyReferences } = feature.properties;
+      const sourceJourney = journeysById.get(feature.id)!;
+      const sourceEra = erasById.get(sourceJourney.eraId)!;
+      expect(feature.properties.eraId).toBe(sourceJourney.eraId);
+      expect(feature.properties.eraName).toBe(sourceEra.name.en);
+      expect(feature.properties.eraOrder).toBe(sourceEra.order);
+      expect(feature.properties.order).toBe(sourceJourney.order);
       expect(stops.length).toBeGreaterThanOrEqual(2);
       expect(stops.map((stop) => stop.order)).toEqual(stops.map((_value, index) => index));
       expect(feature.geometry.type).toBe('LineString');
@@ -549,6 +584,22 @@ describe('place artifacts', () => {
     ]);
     expect(exodus.properties.name).toBe('The Exodus');
     expect(exodus.properties.stops[1]!.name).toBe('Sinai');
+    expect(exodus.properties.eraId).toBe('genesis-exodus');
+    expect(exodus.properties.eraName).toBe('Genesis & Exodus');
+    expect(exodus.properties.eraOrder).toBe(1);
+    expect(exodus.properties.order).toBe(3);
+    expect(journeys(out, 'vi').features.find((feature) => feature.id === 'exodus')!.properties.eraName).toBe(
+      'Sáng Thế & Xuất Hành',
+    );
+  });
+
+  test('journey artifacts throw when an era is missing', () => {
+    expect(() =>
+      buildPlaceArtifacts({
+        ...PLACES_SOURCE,
+        journeyEras: PLACES_SOURCE.journeyEras.filter((entry) => entry.id !== 'genesis-exodus'),
+      }),
+    ).toThrow(/references unknown era "genesis-exodus"/);
   });
 
   test('traditions reference existing places and allow multiple claims', () => {

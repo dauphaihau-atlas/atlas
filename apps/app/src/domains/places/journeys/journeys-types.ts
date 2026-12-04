@@ -9,6 +9,10 @@ export type JourneyFeatureProperties = {
   id: string;
   name: string;
   description?: string;
+  eraId: string;
+  eraName: string;
+  eraOrder: number;
+  order: number;
   stops: JourneyStop[];
   referenceIds: string[];
 };
@@ -100,11 +104,15 @@ function isJourneyFeature(value: unknown): value is JourneyFeature {
   }
 
   const {
-    id, name, description, stops, referenceIds,
+    id, name, description, eraId, eraName, eraOrder, order, stops, referenceIds,
   } = feature.properties as {
     id?: unknown;
     name?: unknown;
     description?: unknown;
+    eraId?: unknown;
+    eraName?: unknown;
+    eraOrder?: unknown;
+    order?: unknown;
     stops?: unknown;
     referenceIds?: unknown;
   };
@@ -113,6 +121,12 @@ function isJourneyFeature(value: unknown): value is JourneyFeature {
     typeof id === 'string'
     && typeof name === 'string'
     && (description === undefined || typeof description === 'string')
+    && typeof eraId === 'string'
+    && typeof eraName === 'string'
+    && typeof eraOrder === 'number'
+    && Number.isInteger(eraOrder)
+    && typeof order === 'number'
+    && Number.isInteger(order)
     && Array.isArray(stops)
     && stops.every(isJourneyStop)
     && Array.isArray(referenceIds)
