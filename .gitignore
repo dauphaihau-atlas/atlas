@@ -51,3 +51,6 @@ next-env.d.ts
 
 # Wrangler local state
 /.wrangler/
+
+# Archify diagram workspace and verification receipts
+/.archify/
