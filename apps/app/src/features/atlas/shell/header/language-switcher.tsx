@@ -21,7 +21,7 @@ function localeHref(locale: string, pathname: string, search: string) {
 const localeLabel: Record<string, string> = { en: 'EN', vi: 'VN' };
 
 const linkClassName =
-  'inline-flex h-8 min-w-9 items-center justify-center rounded-full px-2 text-xs font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none';
+  'inline-flex h-8 min-w-9 items-center justify-center rounded-md px-2 text-xs font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none';
 
 export function LanguageSwitcher() {
   const translate = useTranslations('LanguageSwitcher');
@@ -32,7 +32,7 @@ export function LanguageSwitcher() {
   return (
     <nav
       aria-label={translate('label')}
-      className="flex h-9 items-center rounded-full bg-muted p-0.5"
+      className="flex h-9 items-center rounded-lg bg-muted p-0.5"
     >
       {routing.locales.map((value) => {
         const active = value === locale;

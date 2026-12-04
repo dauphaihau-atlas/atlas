@@ -24,7 +24,7 @@ export function SearchTrigger({
         aria-expanded={expanded}
         aria-label={translate('searchLabel')}
         onClick={onClick}
-        className="flex h-9 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-0 text-left text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none xl:justify-start xl:pr-2.5 xl:pl-9"
+        className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-0 text-left text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none xl:justify-start xl:pr-2.5 xl:pl-9"
       >
         <SearchIcon
           aria-hidden

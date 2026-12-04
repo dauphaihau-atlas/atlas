@@ -21,7 +21,7 @@ import { AtlasCommandPalette } from './command-palette';
 import { LanguageSwitcher } from './language-switcher';
 
 const filterButtonClassName =
-  'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm xl:w-auto xl:px-3';
+  'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm xl:w-auto xl:px-3';
 
 type HeaderProps = {
   places: PlaceFeatureCollection | undefined;
