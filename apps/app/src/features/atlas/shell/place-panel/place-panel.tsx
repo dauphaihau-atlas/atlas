@@ -37,6 +37,8 @@ export function PlacePanel({
   showListClose = false,
   className,
   focusListToken,
+  journeyName,
+  onClearJourney,
 }: PlacePanelProps) {
   const translate = useTranslations('Panel');
   const isOpen = Boolean(place);
@@ -264,6 +266,8 @@ export function PlacePanel({
             onClose={onClose}
             showClose={showListClose}
             focusToken={focusListToken}
+            journeyName={journeyName}
+            onClearJourney={onClearJourney}
           />
         )}
     </div>

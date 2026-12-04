@@ -647,7 +647,7 @@ test('journey guide disables Next at the last stop', async ({ page }) => {
   await expect(guide.getByRole('button', { name: 'Previous' })).toBeEnabled();
 });
 
-test('All places keeps the selected stop but drops journey context', async ({ page }) => {
+test('closing the journey from the place list clears journey and place', async ({ page }) => {
   await page.goto('/?journey=pauline-mission&place=ephesus');
 
   const panel = page.getByRole('complementary');
@@ -655,16 +655,20 @@ test('All places keeps the selected stop but drops journey context', async ({ pa
   await expect(panel.getByTestId('journey-guide')).toBeVisible();
   await expect(panel.getByText('Stop 2', { exact: true })).toBeVisible();
 
-  const journeysButton = page.getByRole('button', { name: 'Journeys', exact: true });
-  await expect(journeysButton).toBeEnabled();
-  await journeysButton.click();
-  await page.getByRole('menuitem', { name: /All places/ }).click();
+  await panel.getByRole('button', { name: 'Close' }).click();
+
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(page).toHaveURL(/journey=pauline-mission/);
+  await expect(panel.getByRole('heading', { name: 'Pauline Mission' })).toBeVisible();
+  await expect(panel.getByText('Journey', { exact: true })).toBeVisible();
+  await expect(panel.getByTestId('place-list-close')).toBeVisible();
+
+  await panel.getByTestId('place-list-close').click();
 
   await expect(page).not.toHaveURL(/journey=/);
-  await expect(page).toHaveURL(/place=ephesus/);
-  await expect(panel.getByRole('heading', { name: 'Ephesus' })).toBeVisible();
-  await expect(panel.getByTestId('journey-guide')).toHaveCount(0);
-  await expect(panel.getByText(/^Stop \d+$/)).toHaveCount(0);
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
+  await expect(page.getByTestId('map-count')).toHaveText('58 places');
 });
 
 test('Vietnamese journey stop and guide copy is localized', async ({ page }) => {

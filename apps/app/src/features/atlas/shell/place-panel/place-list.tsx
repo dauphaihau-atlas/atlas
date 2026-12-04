@@ -29,12 +29,16 @@ type PlaceListProps = {
   onClose?: () => void;
   showClose?: boolean;
   focusToken?: number;
+  journeyName?: string;
+  onClearJourney?: () => void;
 };
 
 const sortTriggerClassName =
   'inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none';
 const rowClassName =
   'flex w-full items-center justify-between gap-3 border-b border-border px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none';
+const closeButtonClassName =
+  'inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground';
 
 export function PlaceList({
   places,
@@ -43,6 +47,8 @@ export function PlaceList({
   onClose,
   showClose = false,
   focusToken,
+  journeyName,
+  onClearJourney,
 }: PlaceListProps) {
   const translate = useTranslations('Panel');
   const referencesQuery = useReferences();
@@ -95,27 +101,48 @@ export function PlaceList({
   return (
     <div data-testid="place-list" className="flex h-full min-h-0 flex-col">
       <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3">
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          data-testid="place-list-heading"
-          className="font-reading text-3xl leading-tight font-medium tracking-tight text-foreground outline-none"
-        >
-          {translate('placeList')}
-        </h2>
-        {showClose
+        <div className="min-w-0 flex-1 space-y-1.5">
+          {journeyName
+            ? (
+              <p className="text-[13px] leading-5 font-medium text-muted-foreground">
+                {translate('journeyEyebrow')}
+              </p>
+            )
+            : null}
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            data-testid="place-list-heading"
+            className="min-w-0 font-reading text-3xl leading-tight font-medium tracking-tight break-words text-foreground outline-none"
+          >
+            {journeyName ?? translate('placeList')}
+          </h2>
+        </div>
+        {journeyName
           ? (
             <button
               type="button"
-              onClick={onClose}
-              aria-label={translate('close')}
+              onClick={onClearJourney}
+              aria-label={translate('closeJourney')}
               data-testid="place-list-close"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className={closeButtonClassName}
             >
               <X aria-hidden className="size-4" />
             </button>
           )
-          : null}
+          : showClose
+            ? (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={translate('close')}
+                data-testid="place-list-close"
+                className={closeButtonClassName}
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            )
+            : null}
       </div>
 
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 pb-3">

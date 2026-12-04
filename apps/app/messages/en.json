@@ -69,6 +69,8 @@
     "sortNameAsc": "Name, A–Z",
     "placeListEmpty": "No places match these filters.",
     "close": "Close",
+    "closeJourney": "Close journey",
+    "journeyEyebrow": "Journey",
     "stop": "Stop {number}",
     "journeyGuide": "Journey Guide",
     "previous": "Previous",

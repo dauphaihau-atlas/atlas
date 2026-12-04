@@ -218,7 +218,7 @@ function ShellContent() {
   };
 
   const clearJourney = () => {
-    updateParams({ journey: null });
+    updateParams({ journey: null, place: null });
   };
 
   const selectedJourneyGuide = selectedJourney && selectedStopIndex >= 0
@@ -343,6 +343,8 @@ function ShellContent() {
               places={filteredPlaces}
               locale={locale}
               journeyGuide={selectedJourneyGuide}
+              journeyName={selectedJourney?.properties.name}
+              onClearJourney={clearJourney}
               onSelectPlace={selectPlace}
               onClose={clearSelection}
               focusListToken={focusListToken}
@@ -359,6 +361,8 @@ function ShellContent() {
                 places={filteredPlaces}
                 locale={locale}
                 journeyGuide={selectedJourneyGuide}
+                journeyName={selectedJourney?.properties.name}
+                onClearJourney={clearJourney}
                 onSelectPlace={selectPlace}
                 onClose={closeMobilePanel}
                 showListClose

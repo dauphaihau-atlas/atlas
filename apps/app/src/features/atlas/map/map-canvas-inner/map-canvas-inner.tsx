@@ -285,6 +285,7 @@ export default function MapCanvasInner({
       && bounds
       && lastFittedJourneyRef.current !== selectedJourneyId,
     );
+    const shouldResetCamera = Boolean(!selectedJourneyId && lastFittedJourneyRef.current);
 
     const apply = () => {
       map.getSource<GeoJSONSource>(JOURNEY_SOURCE_ID)?.setData(
@@ -296,21 +297,24 @@ export default function MapCanvasInner({
     };
 
     const fit = () => {
-      if (!shouldFit || !bounds) {
+      if (shouldFit && bounds) {
+        fitJourney(map, bounds);
+        lastFittedJourneyRef.current = selectedJourneyId;
         return;
       }
 
-      fitJourney(map, bounds);
-      lastFittedJourneyRef.current = selectedJourneyId;
+      if (shouldResetCamera) {
+        map.easeTo({
+          center: INITIAL_VIEW.center,
+          zoom: INITIAL_VIEW.zoom,
+        });
+        lastFittedJourneyRef.current = null;
+      }
     };
 
     if (map.getSource(JOURNEY_SOURCE_ID)) {
       apply();
       fit();
-
-      if (!selectedJourneyId) {
-        lastFittedJourneyRef.current = null;
-      }
 
       return;
     }

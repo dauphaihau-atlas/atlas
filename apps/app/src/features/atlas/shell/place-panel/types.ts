@@ -22,4 +22,6 @@ export type PlacePanelProps = {
   showListClose?: boolean;
   className?: string;
   focusListToken?: number;
+  journeyName?: string;
+  onClearJourney?: () => void;
 };

@@ -222,6 +222,10 @@ describe('map layers', () => {
       properties: {
         id: 'exodus',
         name: 'Exodus',
+        eraId: 'genesis-exodus',
+        eraName: 'Genesis & Exodus',
+        eraOrder: 1,
+        order: 3,
         referenceIds: [],
         stops: [
           {
