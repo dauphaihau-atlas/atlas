@@ -135,6 +135,36 @@ export const PLACES_SOURCE: PlacesSource = {
       coordinates: [36.1606, 36.2022],
     },
     {
+      id: 'site-daphne',
+      name: { vi: 'Đa-phê (Harbiye)', en: 'Daphne (Harbiye)' },
+      coordinates: [36.1114, 36.1343],
+    },
+    {
+      id: 'site-seleucia-pieria',
+      name: { vi: 'Xê-lơ-xi-a Pi-ê-ri-a (Samandağ)', en: 'Seleucia Pieria (Samandağ)' },
+      coordinates: [35.93, 36.08],
+    },
+    {
+      id: 'site-cyrrhus',
+      name: { vi: 'Xy-rút (Nebi Huri)', en: 'Cyrrhus (Nebi Huri)' },
+      coordinates: [36.956, 36.736],
+    },
+    {
+      id: 'site-alexandretta',
+      name: { vi: 'A-lịch-sơn-đrét-ta (I-xken-đơ-run)', en: 'Alexandretta (İskenderun)' },
+      coordinates: [36.1726, 36.5871],
+    },
+    {
+      id: 'site-latakia',
+      name: { vi: 'Lao-đi-xê (La-ti-ki-a)', en: 'Latakia (Laodicea ad Mare)' },
+      coordinates: [35.7915, 35.5317],
+    },
+    {
+      id: 'site-apamea',
+      name: { vi: 'A-pa-mê-a (Qalaat al-Madiq)', en: 'Apamea (Qalaat al-Madiq)' },
+      coordinates: [36.3989, 35.4147],
+    },
+    {
       id: 'site-ephesus',
       name: { vi: 'Ê-phê-sô', en: 'Ephesus (Selçuk)' },
       coordinates: [27.3417, 37.9397],
@@ -600,6 +630,96 @@ export const PLACES_SOURCE: PlacesSource = {
         {
           id: 'identification-antioch',
           modernSiteId: 'site-antioch',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'daphne',
+      name: { vi: 'Đa-phê (Harbiye)', en: 'Daphne' },
+      category: 'landmark',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-daphne',
+          modernSiteId: 'site-daphne',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'seleucia-pieria',
+      name: { vi: 'Xê-lơ-xi-a Pi-ê-ri-a', en: 'Seleucia Pieria' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-seleucia-pieria',
+          modernSiteId: 'site-seleucia-pieria',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'cyrrhus',
+      name: { vi: 'Xy-rút', en: 'Cyrrhus' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-cyrrhus',
+          modernSiteId: 'site-cyrrhus',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'alexandretta',
+      name: { vi: 'A-lịch-sơn-đrét-ta', en: 'Alexandretta' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-alexandretta',
+          modernSiteId: 'site-alexandretta',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'latakia',
+      name: { vi: 'Lao-đi-xê (La-ti-ki-a)', en: 'Latakia' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-latakia',
+          modernSiteId: 'site-latakia',
+          status: 'identified',
+          confidence: 'high',
+          primary: true,
+        },
+      ],
+    },
+    {
+      slug: 'apamea',
+      name: { vi: 'A-pa-mê-a', en: 'Apamea' },
+      category: 'city',
+      tier: 3,
+      identifications: [
+        {
+          id: 'identification-apamea',
+          modernSiteId: 'site-apamea',
           status: 'identified',
           confidence: 'high',
           primary: true,

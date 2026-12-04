@@ -48,10 +48,18 @@ export const SELECTED_CLUSTER_COUNT_LAYER_ID = 'selected-cluster-count';
 
 export const SELECTED_CLUSTER_LABEL_LAYER_ID = 'selected-cluster-label';
 
-export const PLACES_CLUSTER_RADIUS = 48;
+/**
+ * The 500 km view lands on floor zoom 3; a larger radius merged the Antioch
+ * group into the southern-Levant cluster. 26 px keeps the local Antioch group
+ * intact while leaving the Levant group neutral.
+ */
+export const PLACES_CLUSTER_RADIUS = 26;
 
-/** Above this zoom the clusters dissolve into individual points. */
-export const PLACES_CLUSTER_MAX_ZOOM = 7;
+/**
+ * The map stops at {@link INITIAL_VIEW.maxZoom}, so clusters persist at every
+ * reachable zoom.
+ */
+export const PLACES_CLUSTER_MAX_ZOOM = 18;
 
 export const PLACES_LAYER_ID = 'places-markers';
 

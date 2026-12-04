@@ -28,12 +28,12 @@ import { PLACES_SOURCE } from './sources/places';
 const jerusalem = PLACES_SOURCE.places.find((place) => place.slug === 'jerusalem')!;
 
 const SEED_COUNTS = {
-  places: 49,
-  mapped: 47,
+  places: 55,
+  mapped: 53,
   pending: 1,
   lines: 1,
-  identifications: 48,
-  modernSites: 48,
+  identifications: 54,
+  modernSites: 54,
   books: 73,
   references: 43,
   journeys: 3,
@@ -257,7 +257,7 @@ describe('place artifacts', () => {
     expect(computeVersion(alteredTradition)).not.toBe(base);
   });
 
-  test('every locale contains all 47 mapped places localized, sorted by slug', () => {
+  test('every locale contains all 53 mapped places localized, sorted by slug', () => {
     const out = buildPlaceArtifacts(PLACES_SOURCE);
 
     for (const locale of ['vi', 'en'] as const) {

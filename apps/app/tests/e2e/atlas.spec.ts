@@ -6,13 +6,13 @@ test('English atlas defaults to the place list without selecting a place', async
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('link', { name: /Elora/ })).toBeVisible();
   await expect(page.getByTestId('atlas-map')).toBeVisible();
-  await expect(page.getByTestId('map-count')).toHaveText('47 places');
+  await expect(page.getByTestId('map-count')).toHaveText('53 places');
   await expect(page).not.toHaveURL(/place=/);
 
   const panel = page.getByRole('complementary');
 
   await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
-  await expect(panel.getByTestId('place-list-row')).toHaveCount(47);
+  await expect(panel.getByTestId('place-list-row')).toHaveCount(53);
   await expect(panel.getByTestId('place-list-close')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Jerusalem' })).toHaveCount(0);
 });
@@ -38,7 +38,7 @@ test('place list hides the eyebrow and total count in its header', async ({ page
 
   await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
   await expect(panel.getByText('CURRENT PLACES')).toHaveCount(0);
-  await expect(panel.getByText('47 places')).toHaveCount(0);
+  await expect(panel.getByText('53 places')).toHaveCount(0);
 });
 
 test('place list sorts by most references and by name', async ({ page }) => {
@@ -47,7 +47,7 @@ test('place list sorts by most references and by name', async ({ page }) => {
   const panel = page.getByRole('complementary');
   const rows = panel.getByTestId('place-list-row');
 
-  await expect(rows).toHaveCount(47);
+  await expect(rows).toHaveCount(53);
   await expect(rows.first()).toContainText('Jerusalem');
   await expect(rows.first()).toContainText('7');
   await expect(rows.first()).toContainText('references');
@@ -55,7 +55,7 @@ test('place list sorts by most references and by name', async ({ page }) => {
   await panel.getByRole('button', { name: /Most references/ }).click();
   await page.getByRole('menuitem', { name: 'Name, A–Z' }).click();
 
-  await expect(rows.first()).toContainText('Alexandria');
+  await expect(rows.first()).toContainText('Alexandretta');
   await expect(panel.getByRole('button', { name: /Name, A–Z/ })).toBeVisible();
 
   await panel.getByRole('button', { name: /Name, A–Z/ }).click();
@@ -508,7 +508,7 @@ test('journey menu lists stops under each journey and marks all places', async (
   const items = page.getByRole('menuitem');
 
   await expect(items.first()).toContainText('All places');
-  await expect(items.first()).toContainText('47 mapped places');
+  await expect(items.first()).toContainText('53 mapped places');
   await expect(page.getByRole('menuitem', { name: /The Exodus/ }))
     .toContainText('Rameses, Sinai, Jericho');
   await expect(page.getByRole('menuitem', { name: /Pauline Mission/ }))
@@ -572,7 +572,7 @@ test('journey selection filters the map, counts stops and scopes search', async 
   await page.getByRole('menuitem', { name: /All places/ }).click();
 
   await expect(page).not.toHaveURL(/journey=/);
-  await expect(page.getByText('47 places')).toBeVisible();
+  await expect(page.getByText('53 places')).toBeVisible();
   await expect(page.getByPlaceholder('Search places…')).toBeVisible();
 });
 
@@ -738,10 +738,10 @@ test('filter panel exposes facet fields and closes with its close button', async
     await expect(chip).toHaveText(label);
   }
 
-  await expect(dialog.getByRole('button', { name: /^Show 47 places/ })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /^Show 53 places/ })).toBeVisible();
 
   await dialog.getByRole('combobox', { name: 'Book' }).click();
-  await expect(page.getByRole('option', { name: /^All Bible books/ })).toContainText('47 places');
+  await expect(page.getByRole('option', { name: /^All Bible books/ })).toContainText('53 places');
   await expect(page.getByRole('option', { name: /^Matthew/ })).toContainText('4 places');
   await dialog.getByRole('combobox', { name: 'Book' }).press('Escape');
 
@@ -762,7 +762,7 @@ test('applying a category filters the map and shows a removable chip', async ({ 
 
   await dialog.getByRole('button', { name: /^Other feature/ }).click();
 
-  const showButton = dialog.getByRole('button', { name: /^Show 4 places/ });
+  const showButton = dialog.getByRole('button', { name: /^Show 5 places/ });
   await expect(showButton).toBeEnabled();
   await showButton.click();
 
@@ -782,7 +782,7 @@ test('applying a category filters the map and shows a removable chip', async ({ 
   await expect(chips).toHaveCount(0);
 
   const mapCount = page.getByTestId('map-count');
-  await expect(mapCount).toHaveText('47 places');
+  await expect(mapCount).toHaveText('53 places');
 });
 
 test('applying a category and confidence combines both filters', async ({ page }) => {
@@ -908,7 +908,7 @@ test('filter panel reset only clears the draft until Show is pressed', async ({ 
   await page.goto('/?type=landmark');
 
   const mapCount = page.getByTestId('map-count');
-  await expect(mapCount).toHaveText('4 places');
+  await expect(mapCount).toHaveText('5 places');
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();
@@ -925,15 +925,15 @@ test('filter panel reset only clears the draft until Show is pressed', async ({ 
     'true',
   );
   await expect(page).toHaveURL(/type=landmark/);
-  await expect(mapCount).toHaveText('4 places');
+  await expect(mapCount).toHaveText('5 places');
 
-  const showButton = dialog.getByRole('button', { name: /^Show 47 places/ });
+  const showButton = dialog.getByRole('button', { name: /^Show 53 places/ });
   await expect(showButton).toBeEnabled();
   await showButton.click();
 
   await expect(page).not.toHaveURL(/type=/);
   await expect(dialog).toBeHidden();
-  await expect(mapCount).toHaveText('47 places');
+  await expect(mapCount).toHaveText('53 places');
 });
 
 test('filter panel fits the mobile viewport without horizontal scrolling', async ({ page }) => {

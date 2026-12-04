@@ -48,10 +48,10 @@ describe('atlas world view', () => {
 });
 
 describe('atlas place clusters', () => {
-  test('groups dissolve before the street-level zoom', () => {
-    expect(PLACES_CLUSTER_RADIUS).toBeGreaterThanOrEqual(40);
-    expect(PLACES_CLUSTER_RADIUS).toBeLessThanOrEqual(56);
-    expect(PLACES_CLUSTER_MAX_ZOOM).toBe(7);
+  test('groups persist through every reachable zoom', () => {
+    expect(PLACES_CLUSTER_RADIUS).toBe(26);
+    expect(PLACES_CLUSTER_MAX_ZOOM).toBe(18);
+    expect(PLACES_CLUSTER_MAX_ZOOM).toBeGreaterThan(INITIAL_VIEW.maxZoom);
   });
 
   test('confidence expression colors each level and falls back to uncertain', () => {

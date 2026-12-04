@@ -275,8 +275,8 @@ describe('placesSourceSchema', () => {
 describe('validateSource', () => {
   test('accepts the shipped editorial source', () => {
     const source = validateSource(PLACES_SOURCE);
-    expect(source.modernSites).toHaveLength(48);
-    expect(source.places).toHaveLength(49);
+    expect(source.modernSites).toHaveLength(54);
+    expect(source.places).toHaveLength(55);
     expect(source.books).toHaveLength(73);
     expect(source.references).toHaveLength(43);
     expect(source.journeys).toHaveLength(3);
@@ -292,7 +292,7 @@ describe('validateSource', () => {
 
   test('summarizes mapped, pending, lines, identifications and modern sites', () => {
     expect(summarizeSource(PLACES_SOURCE)).toContain(
-      '49 places (47 mapped, 1 pending, 1 lines), 48 identifications, 48 modern sites',
+      '55 places (53 mapped, 1 pending, 1 lines), 54 identifications, 54 modern sites',
     );
 
     const withPending: PlacesSource = {
@@ -303,7 +303,7 @@ describe('validateSource', () => {
       ],
     };
     expect(summarizeSource(withPending)).toContain(
-      '50 places (47 mapped, 2 pending, 1 lines), 48 identifications, 48 modern sites',
+      '56 places (53 mapped, 2 pending, 1 lines), 54 identifications, 54 modern sites',
     );
   });
 
