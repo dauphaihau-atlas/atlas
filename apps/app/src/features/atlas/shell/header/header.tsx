@@ -1,6 +1,8 @@
 'use client';
 
+import { SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { DrawerTrigger } from '@shared/components/ui/drawer';
 import { cn } from '@shared/lib/utils';
@@ -14,11 +16,12 @@ import type {
 import { Link } from '@/i18n/navigation';
 
 import { JourneysMenu } from './journeys-menu';
-import { Search } from './search';
+import { SearchTrigger } from './search-trigger';
+import { AtlasCommandPalette } from './command-palette';
 import { LanguageSwitcher } from './language-switcher';
 
 const filterButtonClassName =
-  'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm';
+  'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm xl:w-auto xl:px-3';
 
 type HeaderProps = {
   places: PlaceFeatureCollection | undefined;
@@ -27,7 +30,6 @@ type HeaderProps = {
   selectedJourneyId: string | null;
   onSelectPlace: (result: PlaceSearchResult) => void;
   onSelectJourney: (journeyId: string) => void;
-  onClearJourney: () => void;
   activeFilterCount: number;
 };
 
@@ -38,14 +40,10 @@ export function Header({
   selectedJourneyId,
   onSelectPlace,
   onSelectJourney,
-  onClearJourney,
   activeFilterCount,
 }: HeaderProps) {
   const translate = useTranslations('Header');
-  const selectedJourney = selectedJourneyId
-    ? journeys?.features.find((feature) => feature.properties.id === selectedJourneyId)
-    : undefined;
-  const journeyStopSlugs = selectedJourney?.properties.stops.map((stop) => stop.slug);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   return (
     <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
@@ -58,20 +56,15 @@ export function Header({
         </span>
       </Link>
 
-      <Search
-        places={places}
-        pending={pending}
-        scopeSlugs={journeyStopSlugs}
-        onSelect={onSelectPlace}
-      />
-
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <SearchTrigger
+          expanded={paletteOpen}
+          onClick={() => setPaletteOpen(true)}
+        />
         <JourneysMenu
           journeys={journeys}
-          placeCount={places?.features.length ?? 0}
           selectedJourneyId={selectedJourneyId}
           onSelectJourney={onSelectJourney}
-          onClearJourney={onClearJourney}
         />
         <DrawerTrigger
           render={(
@@ -89,10 +82,11 @@ export function Header({
             />
           )}
         >
-          {translate('filters')}
+          <SlidersHorizontal aria-hidden className="size-4 shrink-0" />
+          <span className="hidden xl:inline">{translate('filters')}</span>
           {activeFilterCount > 0
             ? (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-card px-1.5 py-0.5 text-[10px] font-semibold text-foreground">
+              <span className="hidden min-w-5 items-center justify-center rounded-full bg-card px-1.5 py-0.5 text-[10px] font-semibold text-foreground xl:inline-flex">
                 {activeFilterCount}
               </span>
             )
@@ -100,6 +94,16 @@ export function Header({
         </DrawerTrigger>
         <LanguageSwitcher />
       </div>
+
+      <AtlasCommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        places={places}
+        pending={pending}
+        journeys={journeys}
+        onSelectPlace={onSelectPlace}
+        onSelectJourney={onSelectJourney}
+      />
     </header>
   );
 }

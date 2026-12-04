@@ -2,7 +2,7 @@
 
 import type * as React from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
-import { CheckIcon, SearchIcon } from 'lucide-react';
+import { SearchIcon } from 'lucide-react';
 
 import { cn } from '@shared/lib/utils';
 import {
@@ -57,7 +57,7 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          'top-1/3 translate-y-0 overflow-hidden rounded-2xl! p-0',
+          'top-[10vh] h-[min(76vh,40rem)] max-h-[calc(100svh-8rem)] translate-y-0 overflow-hidden rounded-2xl! p-0 sm:max-w-2xl!',
           className,
         )}
         showCloseButton={showCloseButton}
@@ -78,8 +78,8 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="p-3 pb-2">
-      <InputGroup className="h-9! rounded-lg! border-input/40 bg-input/60 shadow-none! *:data-[slot=input-group-addon]:pl-3!">
+    <div data-slot="command-input-wrapper" className="bg-transparent p-3 pb-0">
+      <InputGroup className="h-11! rounded-xl! border-transparent bg-muted/50 shadow-none! *:data-[slot=input-group-addon]:pl-3!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
@@ -104,7 +104,7 @@ function CommandList({
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        'max-h-72 scroll-py-2 overflow-x-hidden overflow-y-auto px-3 pb-3 outline-none',
+        'app-scrollbar min-h-0 flex-1 max-h-none scroll-py-0 overflow-x-hidden overflow-y-auto px-3 pb-0 outline-none',
         className,
       )}
       {...props}
@@ -163,13 +163,12 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        'group/command-item relative flex cursor-default items-center gap-3 rounded-xl px-4 py-2.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 hover:bg-zinc-200/50 data-selected:bg-muted/75 data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=\'size-\'])]:size-4 data-selected:*:[svg]:text-foreground cursor-pointer',
+        'group/command-item relative flex cursor-default items-center gap-3 rounded-xl px-4 py-2.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 hover:bg-muted/60 data-selected:bg-muted/75 data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=\'size-\'])]:size-4 data-selected:*:[svg]:text-foreground cursor-pointer',
         className,
       )}
       {...props}
     >
       {children}
-      <CheckIcon className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
     </CommandPrimitive.Item>
   );
 }
@@ -190,10 +189,27 @@ function CommandShortcut({
   );
 }
 
+function CommandFooter({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="command-footer"
+      className={cn(
+        'flex shrink-0 items-center gap-2 border-t border-border px-4 py-2.5 text-xs text-muted-foreground',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export {
   Command,
   CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
