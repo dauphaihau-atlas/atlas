@@ -963,3 +963,48 @@ test('filter panel fits the mobile viewport without horizontal scrolling', async
 
   expect(pageHasOverflow).toBe(false);
 });
+
+test('a Vietnamese browser lands on the Vietnamese atlas', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, locale: 'vi-VN' });
+  const page = await context.newPage();
+
+  await page.goto('/?place=rome');
+
+  await expect(page).toHaveURL(/\/vi\/\?place=rome$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+
+  await context.close();
+});
+
+test('an unsupported browser language keeps the English default', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, locale: 'fr-FR' });
+  const page = await context.newPage();
+
+  await page.goto('/');
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(new URL(page.url()).pathname).toBe('/');
+
+  await context.close();
+});
+
+test('an explicit language choice overrides browser detection', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, locale: 'vi-VN' });
+  const page = await context.newPage();
+
+  await page.goto('/vi/');
+  await page.getByRole('link', { name: 'English' }).click();
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(new URL(page.url()).pathname).toBe('/');
+  expect((await context.cookies()).find((cookie) => cookie.name === 'NEXT_LOCALE')?.value).toBe('en');
+
+  await page.goto('/');
+  // Give the detection effect time to run; the stored preference must keep the page in English.
+  await page.waitForTimeout(1000);
+
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await context.close();
+});

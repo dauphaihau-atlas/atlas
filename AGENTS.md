@@ -40,6 +40,10 @@ Editorial data is versioned source code; generated artifacts are not committed.
   `src/i18n/metadata.ts`.
 - All user-facing chrome text lives in `messages/{vi,en}.json`. Biblical content
   arrives localized from the generated datasets, never from catalogs.
+- The unprefixed `/` detects the browser language client-side and sends `vi`
+  browsers to `/vi/`; English is the fallback. An explicit switcher choice is
+  stored in the `NEXT_LOCALE` cookie and wins. See ADR 0015. There is no
+  server-side locale negotiation in a static export.
 
 ## Map
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { rememberLocale } from '@/i18n/locale-preference';
 import { usePathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 
@@ -31,6 +32,7 @@ export function LanguageSwitcher() {
           key={value}
           href={localeHref(value, pathname, search)}
           hrefLang={value}
+          onClick={() => rememberLocale(value)}
           aria-current={value === locale ? 'true' : undefined}
           className={
             value === locale
