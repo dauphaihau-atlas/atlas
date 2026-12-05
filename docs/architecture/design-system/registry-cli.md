@@ -37,14 +37,14 @@ Verified with `--dry-run`:
 
 - `registry:ui` items land in `packages/shared/src/components/ui/` from any workspace.
 - `registry:component` / `registry:block` files land in the app's `src/app/_components/`; pages they generate land under `src/app/`. Move both to the route's `_components/` folder per `application-structure.md`.
-- `registry:lib` / hook items resolve through the `lib` and `hooks` aliases (`@shared/lib`, `@/shared/hooks`).
+- `registry:lib` / hook items resolve through the `lib` and `hooks` aliases (`@shared/lib`, `@shared/hooks`).
 
 ## Rules
 
 - Always inspect with `--dry-run` or `--diff` before applying. The registry is upstream of these primitives, so a plain `add` reports `overwrite` for files that carry local additions (`destructive-solid` button variant, `icon-xl`, `nativeButton`/`render` passthrough, `destructive-surface` tokens). Merge by hand.
 - Never let the CLI rewrite `packages/shared/styles/globals.css` tokens wholesale; it would replace the custom palette with registry defaults.
 - Add or update the primitives you touched in the [Primitives](./primitives.md) inventory.
-- Keep `style`, `baseColor`, and `iconLibrary` identical across the three files; the CLI resolves cross-workspace imports from them.
+- Keep `style`, `baseColor`, and `iconLibrary` identical across both `components.json` files; the CLI resolves cross-workspace imports from them.
 
 ---
 

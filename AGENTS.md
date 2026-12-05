@@ -8,11 +8,10 @@ Current rules:
 
 ## Architecture
 
-This monorepo builds two statically exported Next.js apps. There is no API client
+This monorepo builds a statically exported Next.js app. There is no API client
 and no runtime backend.
 
 - `apps/app` - atlas application; `output: 'export'`, English at `src/app/(en)` and Vietnamese under `src/app/(vi)/vi`.
-- `apps/landing` - reserved empty workspace; no app exists yet. Do not add code here without an explicit request.
 - `packages/shared` - UI kit, providers, utilities, and test harness.
 - `packages/data` - build-time data pipeline (`@elora/data`).
 

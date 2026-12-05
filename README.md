@@ -1,7 +1,7 @@
 # Elora Web
 
-Bun + Turborepo monorepo for the Elora web clients. Both apps are Next.js
-**static exports** (`output: 'export'`) with build-time data; there is no web
+Bun + Turborepo monorepo for the Elora web client. The app is a Next.js
+**static export** (`output: 'export'`) with build-time data; there is no web
 backend in this repository.
 
 ## Workspaces
@@ -9,7 +9,6 @@ backend in this repository.
 | Workspace | Package | Port (dev) | Purpose |
 | --- | --- | --- | --- |
 | `apps/app` | `elora-web-app` | 5102 | Atlas application (`app.elora.hau.sarl`) |
-| `apps/landing` | — | — | Reserved empty workspace; no app yet |
 | `packages/data` | `@elora/data` | — | Deterministic data pipeline (manifest + GeoJSON) |
 | `packages/shared` | `@elora/shared` | — | Shared UI primitives and utilities |
 
@@ -29,7 +28,7 @@ generated JSON and the vendored MapLibre worker are always fresh.
 At runtime the atlas loads `/data/manifest.json`, reads the localized dataset
 path from `datasets.places.locales[locale]`, and fetches that GeoJSON file with
 the manifest version as a cache-busting query. Data is cached per locale in the
-browser; there is no API client in the web apps.
+browser; there is no API client in the web app.
 
 The manifest is schema version 8 and reports `counts` (`places`, `mapped`,
 `pending`, `lines`, `identifications`, `modernSites`, `books`, `references`,
@@ -221,7 +220,7 @@ packages/data/src/     # deterministic manifest + GeoJSON generation and validat
 packages/shared/src/
   components/ # shared UI kit and providers
   lib/        # utilities
-  test/       # vitest + msw harness
+  test/       # vitest test harness
 ```
 
 Architecture rules live in [`AGENTS.md`](./AGENTS.md) and

@@ -146,7 +146,6 @@ Generic hooks with no domain knowledge.
 
 Examples:
 
-- `use-mobile`
 - `use-debounce`
 - `use-event-listener`
 - `use-controllable-state`

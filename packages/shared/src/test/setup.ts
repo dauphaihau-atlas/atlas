@@ -1,7 +1,5 @@
 import '@testing-library/jest-dom/vitest';
 
-import { mswServer } from './msw/server';
-
 if (!globalThis.localStorage) {
   const values = new Map<string, string>();
 
@@ -44,17 +42,3 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     value: ResizeObserverStub,
   });
 }
-
-beforeAll(() => {
-  mswServer.listen({
-    onUnhandledRequest: 'error',
-  });
-});
-
-afterEach(() => {
-  mswServer.resetHandlers();
-});
-
-afterAll(() => {
-  mswServer.close();
-});

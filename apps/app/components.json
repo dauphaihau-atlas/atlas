@@ -15,7 +15,7 @@
     "components": "@/app/_components",
     "ui": "@shared/components/ui",
     "lib": "@shared/lib",
-    "hooks": "@/shared/hooks",
+    "hooks": "@shared/hooks",
     "utils": "@shared/lib/utils"
   }
 }

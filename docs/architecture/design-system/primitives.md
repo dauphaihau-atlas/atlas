@@ -29,17 +29,15 @@ Representative entries.
 
 | File | Notable exports |
 | --- | --- |
-| `sidebar.tsx` | `Sidebar` and parts, `SidebarProvider`, `useSidebar` |
-| `field.tsx` | `Field`, `FieldLabel`, `FieldError` and form-layout parts |
-| `command.tsx` | `cmdk` command palette |
-| `message-scroller.tsx` | scroll container with jump-to-bottom |
-| `tabs.tsx` | `Tabs` and parts |
+| `command.tsx` | `Command` and parts, `CommandDialog` |
+| `dropdown-menu.tsx` | `DropdownMenu` and parts |
+| `kbd.tsx` | `Kbd`, `KbdGroup` |
+| `label.tsx` | `Label` |
+| `tabs.tsx` | `Tabs` and parts, `tabsListVariants` |
 
-Marketing has `navigation-menu.tsx` only.
+Every primitive listed here is rendered at `/design` in development (`apps/app/src/app/(en)/design`), which is what the [visual regression suite](./design-system.md#gallery) screenshots. Add a section there when you add a primitive so it is covered.
 
-Every primitive listed here is rendered at `/design` in development (`apps/app/src/app/design`), which is what the [visual regression suite](./design-system.md#gallery) screenshots. Add a section there when you add a primitive so it is covered.
-
-These live in the app because they depend on app-only state (for example `sidebar.tsx` uses `@/shared/hooks/use-mobile`) or are only needed by the app. Move a primitive into `packages/shared/src/components/ui/` when a second app genuinely needs it, and update both apps' imports in the same change.
+These live in the app because they are only needed by the app. Move a primitive into `packages/shared/src/components/ui/` when a second app genuinely needs it, and update the imports in the same change.
 
 ## Variant API
 
@@ -70,7 +68,7 @@ The app aliases `@shared/*` to `packages/shared/src/*` (`apps/app/tsconfig.json`
 | What | Import |
 | --- | --- |
 | Shared primitive | `import { Button } from '@shared/components/ui/button'` |
-| App primitive | `import { Sidebar } from '@/shared/ui/sidebar'` |
+| App primitive | `import { Tabs } from '@/shared/ui/tabs'` |
 | Utilities | `import { cn } from '@shared/lib/utils'` |
 | Tokens | `@import "@elora/shared/styles/globals.css"` |
 
@@ -78,7 +76,7 @@ There is no barrel file for `components/ui`. Import the concrete module so tree-
 
 ## Adding a primitive
 
-1. Default to `packages/shared/src/components/ui/<name>.tsx` so both apps can use it. `bunx shadcn@4.12.0 add <name> --dry-run -c apps/app` already routes there — see [Registry CLI](./registry-cli.md).
+1. Default to `packages/shared/src/components/ui/<name>.tsx` so the app can use it. `bunx shadcn@4.12.0 add <name> --dry-run -c apps/app` already routes there — see [Registry CLI](./registry-cli.md).
 2. Use the shared conventions: `cva`, `cn`, `data-slot`, `@base-ui/react` primitive, token-only classes.
 3. Add it to the inventory table above.
 4. If it introduces a color or radius that tokens cannot express, add the token to `packages/shared/styles/globals.css` in both `:root` and `.dark` first.
