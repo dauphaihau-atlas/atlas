@@ -9,7 +9,7 @@ Every app workspace has a `components.json` so `bunx shadcn@4.12.0 add` routes f
 | Workspace | File | `ui` alias | `components` alias |
 | --- | --- | --- | --- |
 | shared | `packages/shared/components.json` | `@shared/components/ui` | `@shared/components` |
-| app | `apps/app/components.json` | `@shared/components/ui` | `@/app/_components` |
+| app | `apps/atlas/components.json` | `@shared/components/ui` | `@/app/_components` |
 
 Both share:
 
@@ -25,7 +25,7 @@ Both share:
 Run from the repo root with `-c`:
 
 ```bash
-bunx shadcn@4.12.0 add button --dry-run -c apps/app
+bunx shadcn@4.12.0 add button --dry-run -c apps/atlas
 bunx shadcn@4.12.0 info -c packages/shared
 ```
 

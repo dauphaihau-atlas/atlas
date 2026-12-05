@@ -34,18 +34,18 @@ jobs:
 
       - name: Run visual harness
         if: ${{ !inputs.update }}
-        run: bun run --cwd apps/app test:visual
+        run: bun run --cwd apps/atlas test:visual
 
       - name: Run visual harness (update)
         if: ${{ inputs.update }}
-        run: bun run --cwd apps/app test:visual:update
+        run: bun run --cwd apps/atlas test:visual:update
 
       - name: Upload visual screenshots
         if: ${{ inputs.update }}
         uses: actions/upload-artifact@v7
         with:
           name: visual-artifacts-linux
-          path: apps/app/test-results/visual
+          path: apps/atlas/test-results/visual
           if-no-files-found: error
 
       - name: Upload failure artifacts
@@ -55,4 +55,4 @@ jobs:
           name: visual-artifacts
           if-no-files-found: ignore
           path: |
-            apps/app/test-results
+            apps/atlas/test-results

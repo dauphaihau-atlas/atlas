@@ -51,7 +51,7 @@ export interface PlaceArtifacts {
 }
 
 export function dataOutputDir(): string {
-  return fileURLToPath(new URL('../../../apps/app/public/data/', import.meta.url));
+  return fileURLToPath(new URL('../../../apps/atlas/public/data/', import.meta.url));
 }
 
 function byString(left: string, right: string): number {

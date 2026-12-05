@@ -14,15 +14,15 @@
   "packageManager": "bun@1.4.0",
   "scripts": {
     "dev": "bun run dev:app",
-    "dev:app": "bun run --cwd apps/app dev",
+    "dev:app": "bun run --cwd apps/atlas dev",
     "build": "turbo run build",
-    "build:app": "bun run --cwd apps/app build",
+    "build:app": "bun run --cwd apps/atlas build",
     "check": "bun run typecheck && bun run lint && bun run test",
-    "typecheck:app": "bun run --cwd apps/app typecheck",
+    "typecheck:app": "bun run --cwd apps/atlas typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "bun run --cwd apps/app test:e2e",
+    "test:e2e": "bun run --cwd apps/atlas test:e2e",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "prepare": "husky",
@@ -30,7 +30,7 @@
     "typecheck:shared": "bun run --cwd packages/shared typecheck",
     "generate:data": "bun run --cwd packages/data generate",
     "check:data": "bun run --cwd packages/data check",
-    "deploy:cf": "bun run build && bunx wrangler deploy --config apps/app/wrangler.jsonc"
+    "deploy:cf": "bun run build && bunx wrangler deploy --config apps/atlas/wrangler.jsonc"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,jsx,ts,tsx}": [

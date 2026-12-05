@@ -269,5 +269,5 @@ export const JOURNEY_STOPS_LABEL_PAINT: SymbolLayerSpecification['paint'] = {
   'text-halo-width': 1.4,
 };
 
-// Served from apps/app/public/maplibre by scripts/copy-maplibre-worker.mjs.
+// Served from apps/atlas/public/maplibre by scripts/copy-maplibre-worker.mjs.
 export const MAP_WORKER_URL = '/maplibre/maplibre-gl-worker.mjs';

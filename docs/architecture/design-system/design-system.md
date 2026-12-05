@@ -29,7 +29,7 @@ packages/shared/
       ui/                    # shared primitives
       create-theme-provider.tsx
 
-apps/app/
+apps/atlas/
   components.json            # registry CLI config (app workspace)
   src/
     app/globals.css          # imports shared tokens, adds app-only CSS
@@ -43,17 +43,17 @@ apps/app/
 | Tokens | `packages/shared/styles/globals.css` | app | [Tokens](./tokens.md) |
 | Theme provider | `packages/shared/src/components/create-theme-provider.tsx` | app | [Theme](./theme.md) |
 | Shared primitives | `packages/shared/src/components/ui/` | app | [Primitives](./primitives.md) |
-| App primitives | `apps/app/src/shared/ui/` | app only | [Primitives](./primitives.md) |
-| Registry config | `packages/shared/components.json`, `apps/app/components.json` | CLI only | [Registry CLI](./registry-cli.md) |
+| App primitives | `apps/atlas/src/shared/ui/` | app only | [Primitives](./primitives.md) |
+| Registry config | `packages/shared/components.json`, `apps/atlas/components.json` | CLI only | [Registry CLI](./registry-cli.md) |
 
 ## Gallery
 
-`apps/app/src/app/design` is a dev-only gallery (`/design`) that renders the primitives from `packages/shared/src/components/ui` and `apps/app/src/shared/ui` with a Light/Dark/System switch. It returns 404 in production builds. It is the surface linked from [Primitives](./primitives.md).
+`apps/atlas/src/app/design` is a dev-only gallery (`/design`) that renders the primitives from `packages/shared/src/components/ui` and `apps/atlas/src/shared/ui` with a Light/Dark/System switch. It returns 404 in production builds. It is the surface linked from [Primitives](./primitives.md).
 
-`apps/app/tests/visual/atlas-landing.spec.ts` is the visual harness: it renders the atlas landing page and writes a full-page screenshot to `apps/app/test-results/visual/` for review.
+`apps/atlas/tests/visual/atlas-landing.spec.ts` is the visual harness: it renders the atlas landing page and writes a full-page screenshot to `apps/atlas/test-results/visual/` for review.
 
 ```bash
-bun run --cwd apps/app test:visual
+bun run --cwd apps/atlas test:visual
 ```
 
 The `Visual regression` workflow (`.github/workflows/visual.yml`) is manual and uploads the screenshots as the `visual-artifacts-linux` artifact.
@@ -61,5 +61,5 @@ The `Visual regression` workflow (`.github/workflows/visual.yml`) is manual and 
 ## Known gaps
 
 - Light and dark palettes are maintained by hand, so a token added to one block can be forgotten in the other. Both blocks must change in the same commit.
-- `packages/shared/src/components/ui/` and `apps/app/src/shared/ui/` both exist; which one owns a given primitive is convention only.
+- `packages/shared/src/components/ui/` and `apps/atlas/src/shared/ui/` both exist; which one owns a given primitive is convention only.
 - The registry CLI cannot express route ownership, so blocks and templates still need manual relocation after `add`.

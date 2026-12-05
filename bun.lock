@@ -49,8 +49,8 @@
         "vitest": "^4.1.9",
       },
     },
-    "apps/app": {
-      "name": "elora-web-app",
+    "apps/atlas": {
+      "name": "elora-web-atlas",
       "version": "0.0.1",
       "dependencies": {
         "@base-ui/react": "^1.6.0",
@@ -800,7 +800,7 @@
 
     "electron-to-chromium": ["electron-to-chromium@1.5.496", "", {}, "sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ=="],
 
-    "elora-web-app": ["elora-web-app@workspace:apps/app"],
+    "elora-web-atlas": ["elora-web-atlas@workspace:apps/atlas"],
 
     "emoji-regex": ["emoji-regex@10.6.0", "", {}, "sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A=="],
 

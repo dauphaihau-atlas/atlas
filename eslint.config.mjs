@@ -18,7 +18,7 @@ export default defineConfig([
     },
     settings: {
       next: {
-        rootDir: ['apps/app'],
+        rootDir: ['apps/atlas'],
       },
     },
     rules: nextRules,
@@ -42,7 +42,7 @@ export default defineConfig([
       '**/.next/**',
       '**/next-env.d.ts',
       // Vendored MapLibre worker copied from node_modules before dev/build.
-      'apps/app/public/maplibre/**',
+      'apps/atlas/public/maplibre/**',
     ],
   },
 ]);

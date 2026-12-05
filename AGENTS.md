@@ -11,7 +11,7 @@ Current rules:
 This monorepo builds a statically exported Next.js app. There is no API client
 and no runtime backend.
 
-- `apps/app` - atlas application; `output: 'export'`, English at `src/app/(en)` and Vietnamese under `src/app/(vi)/vi`.
+- `apps/atlas` - atlas application; `output: 'export'`, English at `src/app/(en)` and Vietnamese under `src/app/(vi)/vi`.
 - `packages/shared` - UI kit, providers, utilities, and test harness.
 - `packages/data` - build-time data pipeline (`@elora/data`).
 
@@ -25,7 +25,7 @@ Editorial data is versioned source code; generated artifacts are not committed.
 
 - Source: `packages/data/src/sources/*.ts`, validated by Zod in `src/schema.ts`.
 - Generate: `bun run generate:data` (from `apps/web`), writes gitignored
-  `apps/app/public/data/` with `manifest.json` and one GeoJSON file per locale.
+  `apps/atlas/public/data/` with `manifest.json` and one GeoJSON file per locale.
 - The app reads `manifest.json` first and fetches the versioned dataset path;
   never hardcode a JSON path or fetch an API.
 - The output is deterministic: same source, same bytes and version. Do not edit
@@ -51,7 +51,7 @@ Editorial data is versioned source code; generated artifacts are not committed.
 - The map always loads the bundled `/styles/atlas.json`; there is no style URL
   environment override.
 - MapLibre's worker is copied to `public/maplibre/` by
-  `apps/app/scripts/copy-maplibre-worker.mjs` on `predev`/`prebuild`; keep that
+  `apps/atlas/scripts/copy-maplibre-worker.mjs` on `predev`/`prebuild`; keep that
   script and `setWorkerUrl` in place for Turbopack.
 
 ## Verification and evidence

@@ -18,7 +18,7 @@ The app passes a predicate for routes that must render light.
 
 Each app owns a one-line provider file that supplies only its predicate:
 
-`apps/app/src/app/_components/theme-provider.tsx`:
+`apps/atlas/src/app/_components/theme-provider.tsx`:
 
 ```tsx
 'use client';

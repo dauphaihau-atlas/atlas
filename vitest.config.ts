@@ -8,7 +8,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      '@': path.resolve(rootDir, 'apps/app/src'),
+      '@': path.resolve(rootDir, 'apps/atlas/src'),
       '@shared': path.resolve(rootDir, 'packages/shared/src'),
     },
   },

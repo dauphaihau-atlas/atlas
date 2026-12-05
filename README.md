@@ -8,20 +8,20 @@ backend in this repository.
 
 | Workspace | Package | Port (dev) | Purpose |
 | --- | --- | --- | --- |
-| `apps/app` | `elora-web-app` | 5102 | Atlas application (`app.elora.hau.sarl`) |
+| `apps/atlas` | `elora-web-atlas` | 5102 | Atlas application (`app.elora.hau.sarl`) |
 | `packages/data` | `@elora/data` | — | Deterministic data pipeline (manifest + GeoJSON) |
 | `packages/shared` | `@elora/shared` | — | Shared UI primitives and utilities |
 
 ## Data pipeline
 
-`packages/data` generates the atlas data into `apps/app/public/data`:
+`packages/data` generates the atlas data into `apps/atlas/public/data`:
 
 ```bash
 bun run generate:data   # writes the manifest and every dataset under public/data
 bun run check:data      # validates the generated output
 ```
 
-The output directory is gitignored. `apps/app` runs `prepare:assets`
+The output directory is gitignored. `apps/atlas` runs `prepare:assets`
 (`copy:worker` + `generate:data`) automatically before `dev` and `build`, so the
 generated JSON and the vendored MapLibre worker are always fresh.
 
@@ -111,7 +111,7 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
 
 ### Cloudflare Workers
 
-`apps/app/wrangler.jsonc` deploys the export as Workers static assets:
+`apps/atlas/wrangler.jsonc` deploys the export as Workers static assets:
 
 ```jsonc
 "assets": {
@@ -137,7 +137,7 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
   applied by Workers.
 - Build with `bun run build`; production normally deploys through Cloudflare's
   Git integration. `bun run deploy:cf` (or `bunx wrangler deploy` from
-  `apps/app`) is the manual break-glass/rollback path for when CI is unavailable
+  `apps/atlas`) is the manual break-glass/rollback path for when CI is unavailable
   or a forced deployment is needed.
 
 ## Languages
@@ -146,20 +146,20 @@ The atlas app is localized with [`next-intl`](https://next-intl.dev/). English
 is the default and unprefixed (`/`, `/?place=jerusalem`); Vietnamese is prefixed
 (`/vi/`, `/vi/?place=jerusalem`).
 
-- Routing config: `apps/app/src/i18n/routing.ts`, request config: `apps/app/src/i18n/request.ts`.
-- UI copy lives in `apps/app/messages/{vi,en}.json`.
+- Routing config: `apps/atlas/src/i18n/routing.ts`, request config: `apps/atlas/src/i18n/request.ts`.
+- UI copy lives in `apps/atlas/messages/{vi,en}.json`.
 - Navigation and links go through `src/i18n/navigation.ts`, which keeps the active locale prefix.
 - Page metadata sets `alternates.languages` (`hreflang`) through `src/i18n/metadata.ts`.
 
 ## Typography
 
 All fonts are self-hosted variable WOFF2 files in
-`apps/app/src/app/fonts/` and loaded with `next/font/local`; the app makes no
+`apps/atlas/src/app/fonts/` and loaded with `next/font/local`; the app makes no
 Google Fonts request at build or runtime. Literata covers serif headings
 (`font-serif`) and reading (`font-reading`, 200–900), alongside Be Vietnam Pro
 (`font-sans`, 100–900) and Geist Mono (`font-mono`, 100–900), which is
 coordinates-only. The text families cover Vietnamese; the licenses and
-upstream sources are listed in `apps/app/src/app/fonts/SOURCES.md`.
+upstream sources are listed in `apps/atlas/src/app/fonts/SOURCES.md`.
 
 ## Commands
 
@@ -176,16 +176,16 @@ bun run typecheck        # every workspace
 bun run test             # vitest
 bun run build            # static export for the app (out/)
 
-bun run test:e2e         # Playwright smoke suite for apps/app
+bun run test:e2e         # Playwright smoke suite for apps/atlas
 ```
 
-The `apps/app` build writes `apps/app/out`. Serve that directory with any static
+The `apps/atlas` build writes `apps/atlas/out`. Serve that directory with any static
 file server.
 
 ## Map style and labels
 
 The atlas ships its own editorial MapLibre style at
-`apps/app/public/styles/atlas.json`, served as `/styles/atlas.json`. It is a
+`apps/atlas/public/styles/atlas.json`, served as `/styles/atlas.json`. It is a
 trimmed copy of [OpenFreeMap Liberty](https://openfreemap.org/): roads, water,
 boundaries, water names and airport labels stay, while POIs, road names/shields
 and modern settlement labels (towns, villages, suburbs, neighbourhoods) are
@@ -194,7 +194,7 @@ labels are capped at rank 6 and disappear by zoom 7 so they never compete with
 biblical places.
 
 The style URL is fixed to `/styles/atlas.json`; the app no longer reads a
-style from the environment. `apps/app/scripts/check-map-style.mjs` runs from
+style from the environment. `apps/atlas/scripts/check-map-style.mjs` runs from
 `prebuild` and fails the build if the trimmed rules or map attribution drift.
 
 Biblical places carry an adapter-assigned `tier` (2 for high-score places with
@@ -207,7 +207,7 @@ second app exists.
 ## Layout
 
 ```text
-apps/app/src/
+apps/atlas/src/
   app/(en)/            # English atlas at /, dev-only design gallery, not-found
   app/(vi)/vi/         # Vietnamese atlas at /vi/
   domains/places/      # typed dataset loaders, GeoJSON guards, search, selection
