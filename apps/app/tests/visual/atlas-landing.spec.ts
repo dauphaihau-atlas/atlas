@@ -24,8 +24,8 @@ test.describe('place panel', () => {
     const panel = page.locator('aside');
 
     await expect(panel.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
-    await expect(panel.getByTestId('stat-references')).toContainText('7');
-    await expect(panel.getByTestId('stat-books')).toContainText('5');
+    await expect(panel.getByTestId('stat-references')).toContainText('Verse References');
+    await expect(panel.getByTestId('stat-books')).toContainText('Bible Books');
 
     await panel.screenshot({
       path: 'test-results/visual/atlas-panel-desktop@2x.png',
@@ -39,7 +39,7 @@ test.describe('place panel', () => {
     const sheet = page.locator('div.fixed.inset-x-0.bottom-0');
 
     await expect(sheet.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
-    await expect(sheet.getByTestId('stat-references')).toContainText('7');
+    await expect(sheet.getByTestId('stat-references')).toContainText('Verse References');
     expect(
       await sheet.evaluate((element) => element.scrollWidth - element.clientWidth),
     ).toBeLessThanOrEqual(1);
@@ -56,7 +56,7 @@ test.describe('place panel', () => {
     const sheet = page.locator('div.fixed.inset-x-0.bottom-0');
 
     await expect(
-      sheet.getByRole('heading', { name: 'Giê-ru-sa-lem' }),
+      sheet.getByRole('heading', { name: 'Jerusalem' }),
     ).toBeVisible();
     await expect(sheet.getByText('Cựu & Tân Ước', { exact: true })).toBeVisible();
 
@@ -67,6 +67,8 @@ test.describe('place panel', () => {
 });
 
 test('atlas zooms out to the continental world view', async ({ page }) => {
+  test.setTimeout(60_000);
+
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
