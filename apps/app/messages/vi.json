@@ -15,6 +15,7 @@
     "closeJourneys": "Đóng hành trình",
     "journeyStops": "{count, plural, =0 {Không có điểm dừng} other {# điểm dừng}}",
     "filters": "Bộ lọc",
+    "dataSources": "Nguồn dữ liệu",
     "searchPalettePlaceholder": "Tìm địa danh và hành trình…",
     "commandTitle": "Tìm trong Elora",
     "commandDescription": "Tìm địa danh và hành trình",
@@ -136,6 +137,29 @@
       "proposed": "Nhận diện đề xuất"
     },
     "referenceLabel": "tham chiếu"
+  },
+  "DataSources": {
+    "title": "Nguồn dữ liệu",
+    "description": "Ghi nhận nguồn và giấy phép cho các địa danh, tọa độ và nội dung biên tập trong Elora.",
+    "intro": "Elora kết hợp nghiên cứu biên tập Kinh Thánh với dữ liệu địa lý mở. Các nguồn và giấy phép dưới đây áp dụng cho dữ liệu bản đồ.",
+    "licenseLabel": "Giấy phép",
+    "sections": {
+      "openbible": {
+        "title": "Dữ liệu Địa lý Kinh Thánh của OpenBible.info",
+        "body": "Vị trí địa danh và dữ liệu liên quan được điều chỉnh từ Dữ liệu Địa lý Kinh Thánh của OpenBible.info.",
+        "license": "CC BY 4.0"
+      },
+      "openstreetmap": {
+        "title": "Các cộng tác viên OpenStreetMap",
+        "body": "Tọa độ được dẫn xuất sử dụng dữ liệu OpenStreetMap. © Các cộng tác viên OpenStreetMap.",
+        "license": "ODbL"
+      },
+      "editorial": {
+        "title": "Nội dung biên tập của Elora",
+        "body": "Các mô tả, hành trình và tham chiếu do Elora biên soạn được cấp phép riêng, tách khỏi dữ liệu địa lý mở.",
+        "license": "Cấp phép riêng"
+      }
+    }
   },
   "NotFound": {
     "title": "Không tìm thấy trang",

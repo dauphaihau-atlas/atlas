@@ -15,6 +15,7 @@
     "closeJourneys": "Close journeys",
     "journeyStops": "{count, plural, =0 {No stops} one {# stop} other {# stops}}",
     "filters": "Filters",
+    "dataSources": "Data sources",
     "searchPalettePlaceholder": "Search places and journeys…",
     "commandTitle": "Search Elora",
     "commandDescription": "Search places and journeys",
@@ -136,6 +137,29 @@
       "proposed": "Proposed identification"
     },
     "referenceLabel": "references"
+  },
+  "DataSources": {
+    "title": "Data sources",
+    "description": "Attribution and licensing for the places, coordinates, and editorial content shown in Elora.",
+    "intro": "Elora combines editorial Biblical research with open geocoding data. The sources and licenses below apply to the atlas data.",
+    "licenseLabel": "License",
+    "sections": {
+      "openbible": {
+        "title": "OpenBible.info Bible Geocoding Data",
+        "body": "Place locations and related place data are adapted from OpenBible.info Bible Geocoding Data.",
+        "license": "CC BY 4.0"
+      },
+      "openstreetmap": {
+        "title": "OpenStreetMap contributors",
+        "body": "Derived coordinates use OpenStreetMap data. © OpenStreetMap contributors.",
+        "license": "ODbL"
+      },
+      "editorial": {
+        "title": "Elora editorial content",
+        "body": "Elora's editorial descriptions, journeys, and references are licensed separately from the open geocoding data.",
+        "license": "Separately licensed"
+      }
+    }
   },
   "NotFound": {
     "title": "This page could not be found",

@@ -18,6 +18,7 @@ import { Link } from '@/i18n/navigation';
 import { JourneysMenu } from './journeys-menu';
 import { SearchTrigger } from './search-trigger';
 import { AtlasCommandPalette } from './command-palette';
+import { DataSourcesSheet } from './data-sources-sheet';
 import { LanguageSwitcher } from './language-switcher';
 
 const filterButtonClassName =
@@ -93,6 +94,7 @@ export function Header({
             : null}
         </DrawerTrigger>
         <LanguageSwitcher />
+        <DataSourcesSheet />
       </div>
 
       <AtlasCommandPalette
