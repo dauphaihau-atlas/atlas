@@ -65,6 +65,3 @@ export { normalizeSearchText, searchPlaces } from './search';
 export type { PlaceSearchResult } from './search';
 export { findSelectedPlace } from './selection';
 export type { SelectedPlace } from './selection';
-export { useTraditions } from './traditions';
-export type { Tradition } from './traditions';
-export { isTraditionList } from './traditions';

@@ -9,7 +9,6 @@ import { cn } from '@shared/lib/utils';
 import {
   useBooks,
   useReferences,
-  useTraditions,
   type BookTestament,
 } from '@/domains/places';
 import {
@@ -23,8 +22,6 @@ import { JourneyGuideCard } from './journey-guide-card';
 import { LocationTab } from './location-tab';
 import { PlaceList } from './place-list';
 import { ReferencesList } from './references-list';
-import { SectionLabel } from './section-label';
-import { TraditionsList } from './traditions-list';
 import type { PlacePanelProps } from './types';
 
 export function PlacePanel({
@@ -42,7 +39,6 @@ export function PlacePanel({
 }: PlacePanelProps) {
   const translate = useTranslations('Panel');
   const isOpen = Boolean(place);
-  const traditionsQuery = useTraditions(locale, isOpen);
   const referencesQuery = useReferences(isOpen);
   const booksQuery = useBooks(locale, isOpen);
 
@@ -51,12 +47,6 @@ export function PlacePanel({
       ? place.feature.properties.slug
       : place.place.slug
     : undefined;
-  const traditions = useMemo(
-    () => (traditionsQuery.data ?? []).filter(
-      (tradition) => tradition.placeSlug === slug,
-    ),
-    [slug, traditionsQuery.data],
-  );
   const references = useMemo(
     () => (referencesQuery.data ?? []).filter(
       (reference) => reference.placeSlugs.includes(slug ?? ''),
@@ -225,17 +215,6 @@ export function PlacePanel({
                 )
                 : null}
 
-              <div className="space-y-2">
-                <SectionLabel>{translate('traditionsTitle')}</SectionLabel>
-                <TraditionsList
-                  traditions={traditions}
-                  isLoading={traditionsQuery.isLoading}
-                />
-              </div>
-
-              <p className="text-xs leading-5 text-muted-foreground">
-                {translate('illustrative')}
-              </p>
             </TabsContent>
 
             <TabsContent

@@ -11,7 +11,6 @@ export type DatasetKey =
   | 'lines'
   | 'books'
   | 'journeys'
-  | 'traditions'
   | 'references';
 
 type DatasetManifestEntry = {
