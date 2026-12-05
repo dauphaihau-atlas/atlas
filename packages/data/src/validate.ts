@@ -8,9 +8,8 @@ import {
   type PlaceRecord,
   type PlacesSource,
   type Reference,
-  type Tradition,
 } from './schema';
-import { PLACES_SOURCE } from './sources/places';
+import { loadPlacesSource } from './import/openbible';
 
 /** The source after schema parsing and cross-record checks. */
 export interface ValidatedPlacesSource {
@@ -20,7 +19,6 @@ export interface ValidatedPlacesSource {
   references: Reference[];
   journeyEras: JourneyEra[];
   journeys: Journey[];
-  traditions: Tradition[];
 }
 
 /**
@@ -30,7 +28,7 @@ export interface ValidatedPlacesSource {
  * broken reference aborts with a readable error instead of producing
  * artifacts the site would later choke on.
  */
-export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesSource {
+export function validateSource(input: unknown): ValidatedPlacesSource {
   const parsed = placesSourceSchema.safeParse(input);
   if (!parsed.success) {
     const errors: string[] = [];
@@ -42,7 +40,7 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
   }
 
   const {
-    modernSites, places, books, references, journeyEras, journeys, traditions,
+    modernSites, places, books, references, journeyEras, journeys,
   } = parsed.data;
   const errors: string[] = [];
 
@@ -229,26 +227,12 @@ export function validateSource(input: unknown = PLACES_SOURCE): ValidatedPlacesS
     });
   });
 
-  const traditionIds = new Set<string>();
-  traditions.forEach((tradition, index) => {
-    const prefix = `traditions.${index} (${tradition.id})`;
-
-    if (traditionIds.has(tradition.id)) {
-      errors.push(`traditions.${index}.id: duplicate tradition id "${tradition.id}"`);
-    }
-    traditionIds.add(tradition.id);
-
-    if (!placesBySlug.has(tradition.placeSlug)) {
-      errors.push(`${prefix}.placeSlug: unknown place "${tradition.placeSlug}"`);
-    }
-  });
-
   if (errors.length > 0) {
     throw new Error(`Invalid place source:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
   }
 
   return {
-    modernSites, places, books, references, journeyEras, journeys, traditions,
+    modernSites, places, books, references, journeyEras, journeys,
   };
 }
 
@@ -301,9 +285,9 @@ export function summarizeSource(source: PlacesSource): string {
 
   const categories = `cities ${byCategory.city}, regions ${byCategory.region}, landmarks ${byCategory.landmark}, waterways ${byCategory.waterway}`;
   const confidences = `high ${byConfidence.high}, medium ${byConfidence.medium}, low ${byConfidence.low}, uncertain ${byConfidence.uncertain}`;
-  return `${source.places.length} places (${mapped} mapped, ${pending} pending, ${lines} lines), ${identifications} identifications, ${source.modernSites.length} modern sites; ${categories}; confidence: ${confidences}; ${source.books.length} books, ${source.references.length} references, ${source.journeys.length} journeys, ${source.traditions.length} traditions`;
+  return `${source.places.length} places (${mapped} mapped, ${pending} pending, ${lines} lines), ${identifications} identifications, ${source.modernSites.length} modern sites; ${categories}; confidence: ${confidences}; ${source.books.length} books, ${source.references.length} references, ${source.journeys.length} journeys`;
 }
 
 if (import.meta.main) {
-  console.log(summarizeSource(validateSource()));
+  console.log(summarizeSource(validateSource(await loadPlacesSource())));
 }

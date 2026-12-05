@@ -31,12 +31,19 @@ path from `datasets.places.locales[locale]`, and fetches that GeoJSON file with
 the manifest version as a cache-busting query. Data is cached per locale in the
 browser; there is no API client in the web apps.
 
-The manifest is schema version 6 and reports `counts` (`places`, `mapped`,
+The manifest is schema version 8 and reports `counts` (`places`, `mapped`,
 `pending`, `lines`, `identifications`, `modernSites`, `books`, `references`,
-`journeys`, `traditions`) plus `referenceNumbering: "editorial"`. The seed is
-illustrative, never a verified gazetteer, and the manifest carries that
-attribution on every dataset. `datasets.places` is the app-facing catalog; the
-other entries feed the v6 app surfaces and validators:
+`journeys`) plus
+`referenceNumbering: { source: "osis", display: { en: "nabre", vi: "kpv" } }`.
+All geography and references are adapted from the pinned OpenBible.info Bible
+Geocoding Data snapshot (`packages/data/openbible.lock.json`); there are no
+hand-authored place, modern-site, reference, or tradition datasets. Book names,
+journey eras, and journeys are editorial; there is no traditions dataset or
+artifact. OpenBible supplies English place names only, so the Vietnamese locale
+falls back to the English name. The manifest carries per-dataset license and
+attribution plus the pinned `sources`.
+`datasets.places` is the app-facing catalog; the other entries feed the v8 app
+surfaces and validators:
 
 | Dataset | Artifact | Shape |
 | --- | --- | --- |
@@ -47,7 +54,6 @@ other entries feed the v6 app surfaces and validators:
 | `books` | `books/{vi,en}.json` | 73 localized canonical books by order, each with a localized `abbreviation` |
 | `references` | `references.json` | shared structured references |
 | `journeys` | `journeys/{vi,en}.json` | GeoJSON journey routes and ordered stops |
-| `traditions` | `traditions/{vi,en}.json` | localized claimed-site traditions |
 
 Each localized place dataset contains only mapped point places: a `Feature`
 carries the point geometry and flat `slug`, `name`, `category` and `tier`, the
@@ -55,27 +61,31 @@ primary `identification` (`id`, `modernSiteId`, `status`, `confidence`), the
 full `identifications` candidate array (each with `primary`), and
 `identificationCount`. Pending places (no geometry, no identifications) and
 waterway lines never appear there, so the app contract stays point-only.
-`references.json` uses one editorial numbering; book identity is the canonical
-Catholic list (Letter of Jeremiah inside Baruch, Susanna and Bel inside Daniel),
-and only Tobit, Judith, Wisdom, Sirach, Baruch, 1 Maccabees and 2 Maccabees are
-flagged deuterocanonical.
+`references.json` shows the edition numbering declared in the manifest (NABRE
+for English, KPV for Vietnamese) and keeps the canonical OSIS source reference;
+book identity is the canonical Catholic list (Letter of Jeremiah inside Baruch,
+Susanna and Bel inside Daniel), and only Tobit, Judith, Wisdom, Sirach, Baruch,
+1 Maccabees and 2 Maccabees are flagged deuterocanonical. OpenBible contributes
+no deuterocanonical references and no editorial reference set remains, so those
+are absent from `references.json`.
 
-### Atlas v6 surfaces
+### Atlas v8 surfaces
 
 The atlas loads `places`, `pending`, `lines`, `journeys`, `references` and
 `books` on start (references once, shared across locales), then lazily fetches
-`traditions` and `modernSites` when a place panel opens. Every dataset is
+`modernSites` when a place panel opens. Every dataset is
 fetched through the manifest version, so a locale switch refetches the
 localized files and the browser keeps one copy per locale.
 
-- **Search** matches mapped and pending places by localized name, normalized
-  for case and diacritics (`gie-ru` finds `Giê-ru-sa-lem`). Pending results are
+- **Search** matches mapped and pending places by localized name and imported
+  alternative names, normalized for case and diacritics (`gie-ru` finds
+  `Giê-ru-sa-lem`). Pending results are
   marked “Unlocated” and open the panel without a map point. With a journey
   selected it searches only that journey’s stops.
 - **Place panel** opens with an editorial header: place name in serif, category
   and testament coverage, then verse-reference and Bible-book counts. Tabs are
   Overview, References and Location. References group citations into
-  collapsible book cards by chapter, using the localized book name and editorial
+  collapsible book cards by chapter, using the localized book name and the display
   numbering (`Matthew 2:1-12`). Location shows the modern identification above
   the coordinates, then candidates with stacked status and confidence fields.
   Journey stops also show `Stop N` and a Journey Guide with Previous/Next stop
@@ -188,11 +198,12 @@ The style URL is fixed to `/styles/atlas.json`; the app no longer reads a
 style from the environment. `apps/app/scripts/check-map-style.mjs` runs from
 `prebuild` and fails the build if the trimmed rules or map attribution drift.
 
-Biblical places carry an editorial `tier` (1 = most narrative-critical, 3 = the
-rest) in the generated GeoJSON. On the map, tier 1–2 labels appear from zoom 4,
-tier 3 labels wait until zoom 8, collision is on, and labels sort by tier so
-the most important names win. The tier is display priority only, not a
-historical claim. `NEXT_PUBLIC_APP_HOST` is unused until a second app exists.
+Biblical places carry an adapter-assigned `tier` (2 for high-score places with
+many verses, 3 otherwise) in the generated GeoJSON. On the map, tier 1–2 labels
+appear from zoom 4, tier 3 labels wait until zoom 8, collision is on, and labels
+sort by tier so the most important names win. The tier is a display-priority
+default only, not a historical claim. `NEXT_PUBLIC_APP_HOST` is unused until a
+second app exists.
 
 ## Layout
 

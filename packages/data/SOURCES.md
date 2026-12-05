@@ -1,8 +1,46 @@
 # Data sources
 
-The atlas seed is editorial, but Bible-book abbreviations follow published
-Catholic reference lists rather than invented short forms. This file records
-the exact lists the `books` dataset draws on.
+Geography and reference links are imported from OpenBible.info, the only place
+and reference source; books, journey eras, and journeys are editorial. There is no
+traditions dataset or artifact. Book abbreviations follow published Catholic
+reference lists rather than invented short forms. This file records the exact
+sources the import pipeline and the editorial files draw on.
+
+## OpenBible Bible-Geocoding-Data
+
+- Source: https://github.com/openbibleinfo/Bible-Geocoding-Data
+- Pinned commit: `7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f` (2021-11-01),
+  recorded with its SHA-256 in `openbible.lock.json`.
+- Imported files: `data/ancient.jsonl`, `data/modern.jsonl`,
+  `data/source.jsonl`.
+- License: CC BY 4.0. Attribution is required and is carried in manifest
+  schema v8.
+- Coordinates derived from OpenStreetMap remain under ODbL 1.0; that license
+  and attribution are recorded separately from the dataset's CC BY 4.0.
+- Images shipped with the dataset are not imported.
+- OpenBible is the only source of places, modern sites, identifications, place
+  names, and Bible references; the adapter in `src/import/openbible/` converts
+  its records into Elora's schema with no editorial overlay.
+- References are 66-book ESV/OSIS. Elora stores them as canonical source
+  references and maps them to the NABRE and KPV display editions. OpenBible
+  supplies no deuterocanonical references, and no editorial reference set
+  remains, so those references are absent.
+- The imported places carry English names only; the Vietnamese locale falls
+  back to English.
+- Journeys and eras are editorial (`src/sources/journeys.ts`,
+  `src/sources/eras.ts`) and reference OpenBible place slugs; journeys are
+  stops-only with empty `referenceIds`. There is no traditions dataset or artifact.
+
+The snapshot is fetched into a gitignored cache. Raw snapshots and generated
+artifacts are not committed to the repository.
+
+## Versification mapping
+
+- Source: https://github.com/ubsicap/versification_json
+- Files: `examples/eng.json` and `org.json`.
+- License: MIT.
+- Purpose: maps ESV/OSIS numbering to original/Hebrew versification; NABRE
+  Psalm and cross-chapter numbering follows this mapping.
 
 ## English abbreviations
 

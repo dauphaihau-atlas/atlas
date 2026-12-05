@@ -1,8 +1,9 @@
 import type { Journey } from '../schema';
 
 /**
- * Illustrative itineraries. Stops are ordered mapped place slugs; a journey
- * line is drawn through their primary-site coordinates.
+ * Editorial itineraries over OpenBible-backed places. Stops are ordered
+ * OpenBible place slugs; a journey line is drawn through their primary-site
+ * coordinates.
  */
 export const JOURNEYS: Journey[] = [
   {
@@ -14,8 +15,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Ram-se qua Xi-nai đến Giê-ri-cô.',
       en: 'From Rameses through Sinai to Jericho.',
     },
-    stopSlugs: ['rameses', 'sinai', 'jericho'],
-    referenceIds: ['ref-rameses-exodus', 'ref-sinai-covenant', 'ref-jericho-fall'],
+    stopSlugs: ['rameses', 'mount-sinai', 'jericho-1'],
+    referenceIds: [],
   },
   {
     id: 'pauline-mission',
@@ -26,14 +27,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ An-ti-ốt qua Ê-phê-sô, A-thên, Cô-rinh-tô đến Rô-ma.',
       en: 'From Antioch through Ephesus, Athens and Corinth to Rome.',
     },
-    stopSlugs: ['antioch', 'ephesus', 'athens', 'corinth', 'rome'],
-    referenceIds: [
-      'ref-antioch-sent',
-      'ref-ephesus-paul',
-      'ref-athens-areopagus',
-      'ref-corinth-paul',
-      'ref-rome-paul',
-    ],
+    stopSlugs: ['antioch-1', 'ephesus', 'athens', 'corinth', 'rome'],
+    referenceIds: [],
   },
   {
     id: 'holy-family',
@@ -44,13 +39,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Na-xa-rét đến Bết-lê-hem, Giê-ru-sa-lem và A-lịch-sơn.',
       en: 'From Nazareth to Bethlehem, Jerusalem and Alexandria.',
     },
-    stopSlugs: ['nazareth', 'bethlehem', 'jerusalem', 'alexandria'],
-    referenceIds: [
-      'ref-nazareth-annunciation',
-      'ref-bethlehem-nativity',
-      'ref-jerusalem-presentation',
-      'ref-alexandria-flight',
-    ],
+    stopSlugs: ['nazareth', 'bethlehem-1', 'jerusalem', 'alexandria'],
+    referenceIds: [],
   },
   {
     id: 'ark-jerusalem',
@@ -62,7 +52,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Kiriath-jearim to Jerusalem.',
     },
     stopSlugs: ['kiriath-jearim', 'jerusalem'],
-    referenceIds: ['ref-ark-jerusalem'],
+    referenceIds: [],
   },
   {
     id: 'child-jesus-jerusalem',
@@ -74,7 +64,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Nazareth to Jerusalem for the Passover.',
     },
     stopSlugs: ['nazareth', 'jerusalem'],
-    referenceIds: ['ref-temple-found'],
+    referenceIds: [],
   },
   {
     id: 'damascus-road',
@@ -86,7 +76,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Jerusalem to Damascus, where Saul meets the risen Christ.',
     },
     stopSlugs: ['jerusalem', 'damascus'],
-    referenceIds: ['ref-damascus-conversion'],
+    referenceIds: [],
   },
   {
     id: 'elijah-horeb',
@@ -97,8 +87,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Bê-e-sê-ba đến Xi-nai, nơi Thiên Chúa hiện ra trong tiếng gió hiu hiu.',
       en: 'From Beersheba to Sinai, where God speaks in a gentle breeze.',
     },
-    stopSlugs: ['beersheba', 'sinai'],
-    referenceIds: ['ref-horeb-elijah'],
+    stopSlugs: ['beersheba-1', 'mount-sinai'],
+    referenceIds: [],
   },
   {
     id: 'elisha-elijah',
@@ -109,8 +99,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Bê-tên đến Giê-ri-cô, khi Ê-li-a được cất lên trời.',
       en: 'From Bethel to Jericho, as Elijah is taken up to heaven.',
     },
-    stopSlugs: ['bethel', 'jericho'],
-    referenceIds: ['ref-elisha-mantle'],
+    stopSlugs: ['bethel-1', 'jericho-1'],
+    referenceIds: [],
   },
   {
     id: 'emmaus-road',
@@ -122,7 +112,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Jerusalem to Emmaus with the risen Jesus.',
     },
     stopSlugs: ['jerusalem', 'emmaus'],
-    referenceIds: ['ref-emmaus-road'],
+    referenceIds: [],
   },
   {
     id: 'final-journey',
@@ -133,8 +123,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Ca-bê-na-um qua Giê-ri-cô và Bê-tha-ni-a đến Giê-ru-sa-lem.',
       en: 'From Capernaum through Jericho and Bethany to Jerusalem.',
     },
-    stopSlugs: ['capernaum', 'jericho', 'bethany', 'jerusalem'],
-    referenceIds: ['ref-jericho-bartimaeus', 'ref-bethany-lazarus', 'ref-jerusalem-passion'],
+    stopSlugs: ['capernaum', 'jericho-1', 'bethany-1', 'jerusalem'],
+    referenceIds: [],
   },
   {
     id: 'flight-to-egypt',
@@ -145,8 +135,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Bết-lê-hem đến A-lịch-sơn để tránh vua Hê-rô-đê.',
       en: 'From Bethlehem to Alexandria to escape King Herod.',
     },
-    stopSlugs: ['bethlehem', 'alexandria'],
-    referenceIds: ['ref-alexandria-flight'],
+    stopSlugs: ['bethlehem-1', 'alexandria'],
+    referenceIds: [],
   },
   {
     id: 'galilean-ministry',
@@ -158,12 +148,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Capernaum through Cana and Magdala to Nazareth.',
     },
     stopSlugs: ['capernaum', 'cana', 'magdala', 'nazareth'],
-    referenceIds: [
-      'ref-capernaum-call',
-      'ref-cana-wedding',
-      'ref-magdala-mary',
-      'ref-nazareth-rejection',
-    ],
+    referenceIds: [],
   },
   {
     id: 'gilgal-jericho',
@@ -174,8 +159,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ trại Ghinh-ganh đến Giê-ri-cô sau khi qua sông Gio-đan.',
       en: 'From the camp at Gilgal to Jericho after crossing the Jordan.',
     },
-    stopSlugs: ['gilgal', 'jericho'],
-    referenceIds: ['ref-jordan-crossing', 'ref-jericho-fall'],
+    stopSlugs: ['gilgal-1', 'jericho-1'],
+    referenceIds: [],
   },
   {
     id: 'hannah-shiloh',
@@ -186,8 +171,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Ra-ma đến Si-lô để cầu nguyện trong thánh điện.',
       en: 'From Ramah to Shiloh to pray at the sanctuary.',
     },
-    stopSlugs: ['ramah', 'shiloh'],
-    referenceIds: ['ref-hannah-shiloh'],
+    stopSlugs: ['ramah-1', 'shiloh'],
+    referenceIds: [],
   },
   {
     id: 'jacob-egypt',
@@ -198,8 +183,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Hếp-rôn qua Bê-e-sê-ba đến Ram-se.',
       en: 'From Hebron through Beersheba to Rameses.',
     },
-    stopSlugs: ['hebron', 'beersheba', 'rameses'],
-    referenceIds: ['ref-jacob-egypt'],
+    stopSlugs: ['hebron', 'beersheba-1', 'rameses'],
+    referenceIds: [],
   },
   {
     id: 'jonah-nineveh',
@@ -210,8 +195,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Gia-phô đến Ni-ni-vê sau khi chạy trốn Thiên Chúa.',
       en: 'From Jaffa to Nineveh after fleeing from God.',
     },
-    stopSlugs: ['jaffa', 'nineveh'],
-    referenceIds: ['ref-nineveh-jonah'],
+    stopSlugs: ['joppa', 'nineveh'],
+    referenceIds: [],
   },
   {
     id: 'joseph-egypt',
@@ -223,19 +208,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Hebron through Dothan to Rameses.',
     },
     stopSlugs: ['hebron', 'dothan', 'rameses'],
-    referenceIds: ['ref-joseph-egypt'],
-  },
-  {
-    id: 'maccabean-campaign',
-    eraId: 'exile-second-temple',
-    order: 3,
-    name: { vi: 'Chiến dịch của anh em Ma-ca-bê', en: 'The Maccabean Campaign' },
-    description: {
-      vi: 'Từ Mô-đin đến Giê-ru-sa-lem và Líp-na để giành lại tự do.',
-      en: 'From Modein to Jerusalem and Libnah to win back freedom.',
-    },
-    stopSlugs: ['modein', 'jerusalem', 'libnah'],
-    referenceIds: ['ref-maccabean-campaign', 'ref-modein-maccabees'],
+    referenceIds: [],
   },
   {
     id: 'naaman-healing',
@@ -246,8 +219,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Đa-mát đến Sa-ma-ri để được chữa lành phong hủi.',
       en: 'From Damascus to Samaria to be healed of leprosy.',
     },
-    stopSlugs: ['damascus', 'samaria'],
-    referenceIds: ['ref-naaman-healing'],
+    stopSlugs: ['damascus', 'samaria-1'],
+    referenceIds: [],
   },
   {
     id: 'nativity-journey',
@@ -258,8 +231,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Na-xa-rét đến Bết-lê-hem, nơi Đức Giê-su sinh ra.',
       en: 'From Nazareth to Bethlehem, where Jesus is born.',
     },
-    stopSlugs: ['nazareth', 'bethlehem'],
-    referenceIds: ['ref-nazareth-annunciation', 'ref-bethlehem-nativity'],
+    stopSlugs: ['nazareth', 'bethlehem-1'],
+    referenceIds: [],
   },
   {
     id: 'nehemiah-walls',
@@ -271,7 +244,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Susa to Jerusalem to rebuild the city walls.',
     },
     stopSlugs: ['susa', 'jerusalem'],
-    referenceIds: ['ref-nehemiah-walls'],
+    referenceIds: [],
   },
   {
     id: 'peter-caesarea',
@@ -282,8 +255,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Gia-phô đến Xê-da-rê để gặp Cô-nê-li-ô.',
       en: 'From Jaffa to Caesarea to meet Cornelius.',
     },
-    stopSlugs: ['jaffa', 'caesarea'],
-    referenceIds: ['ref-caesarea-cornelius'],
+    stopSlugs: ['joppa', 'caesarea'],
+    referenceIds: [],
   },
   {
     id: 'philip-gaza',
@@ -295,7 +268,7 @@ export const JOURNEYS: Journey[] = [
       en: 'From Jerusalem to Gaza to meet the Ethiopian official.',
     },
     stopSlugs: ['jerusalem', 'gaza'],
-    referenceIds: ['ref-gaza-eunuch'],
+    referenceIds: [],
   },
   {
     id: 'return-from-exile',
@@ -306,8 +279,8 @@ export const JOURNEYS: Journey[] = [
       vi: 'Từ Ba-by-lon về Giê-ru-sa-lem để tái thiết Đền Thờ.',
       en: 'From Babylon to Jerusalem to rebuild the Temple.',
     },
-    stopSlugs: ['babylon', 'jerusalem'],
-    referenceIds: ['ref-return-exile', 'ref-babylon-exile'],
+    stopSlugs: ['babylon-1', 'jerusalem'],
+    referenceIds: [],
   },
   {
     id: 'samaritan-journey',
@@ -319,6 +292,6 @@ export const JOURNEYS: Journey[] = [
       en: 'From Jerusalem to Sychar, where he meets the woman at the well.',
     },
     stopSlugs: ['jerusalem', 'sychar'],
-    referenceIds: ['ref-sychar-well'],
+    referenceIds: [],
   },
 ];

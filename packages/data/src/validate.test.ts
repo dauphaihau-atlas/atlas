@@ -10,7 +10,6 @@ import {
   placeRecordSchema,
   placesSourceSchema,
   referenceSchema,
-  traditionSchema,
   type Book,
   type Identification,
   type JourneyEra,
@@ -18,7 +17,9 @@ import {
   type PlaceRecord,
   type PlacesSource,
 } from './schema';
-import { PLACES_SOURCE } from './sources/places';
+import {
+  FIXTURE_SOURCE,
+} from './test/fixture';
 import { summarizeSource, validateSource } from './validate';
 
 const modernSite: ModernSite = {
@@ -60,7 +61,6 @@ const validSource: PlacesSource = {
   references: [],
   journeyEras: [era],
   journeys: [],
-  traditions: [],
 };
 
 function place(slug: string, overrides: Partial<PlaceRecord> = {}): PlaceRecord {
@@ -278,21 +278,6 @@ describe('journeySchema', () => {
   });
 });
 
-describe('traditionSchema', () => {
-  test('accepts a claim and rejects an unknown confidence', () => {
-    const tradition = {
-      id: 'tradition-test',
-      placeSlug: 'test-place',
-      claim: { vi: 'Truyền thống', en: 'Test tradition' },
-      siteName: 'Test site',
-      confidence: 'medium',
-    };
-    expect(traditionSchema.safeParse(tradition).success).toBe(true);
-    expect(traditionSchema.safeParse({ ...tradition, confidence: 'sure' }).success).toBe(false);
-    expect(traditionSchema.safeParse({ ...tradition, siteName: '   ' }).success).toBe(false);
-  });
-});
-
 describe('placesSourceSchema', () => {
   test('accepts a valid source container and defaults new collections', () => {
     expect(placesSourceSchema.safeParse(validSource).success).toBe(true);
@@ -301,7 +286,6 @@ describe('placesSourceSchema', () => {
     expect(parsed.references).toEqual([]);
     expect(parsed.journeyEras).toEqual([]);
     expect(parsed.journeys).toEqual([]);
-    expect(parsed.traditions).toEqual([]);
   });
 
   test('rejects a missing modernSites container', () => {
@@ -310,48 +294,36 @@ describe('placesSourceSchema', () => {
 });
 
 describe('validateSource', () => {
-  test('accepts the shipped editorial source', () => {
-    const source = validateSource(PLACES_SOURCE);
-    expect(source.modernSites).toHaveLength(59);
-    expect(source.places).toHaveLength(60);
-    expect(source.books).toHaveLength(73);
-    expect(source.references).toHaveLength(58);
-    expect(source.journeyEras).toHaveLength(6);
-    expect(source.journeyEras.map((entry) => entry.id)).toEqual([
-      'genesis-exodus',
-      'conquest-judges',
-      'monarchy-prophets',
-      'exile-second-temple',
-      'jesus-ministry',
-      'apostles-early-church',
-    ]);
-    expect(source.journeys).toHaveLength(25);
+  test('accepts the fixture source', () => {
+    const source = validateSource(FIXTURE_SOURCE);
+    expect(source.modernSites).toHaveLength(FIXTURE_SOURCE.modernSites.length);
+    expect(source.places).toHaveLength(FIXTURE_SOURCE.places.length);
+    expect(source.books).toHaveLength(FIXTURE_SOURCE.books.length);
+    expect(source.references).toHaveLength(FIXTURE_SOURCE.references.length);
+    expect(source.journeyEras).toHaveLength(FIXTURE_SOURCE.journeyEras.length);
     const eraIds = new Set(source.journeyEras.map((entry) => entry.id));
+    expect(source.journeys).toHaveLength(FIXTURE_SOURCE.journeys.length);
     expect(source.journeys.every((journey) => eraIds.has(journey.eraId))).toBe(true);
-    expect(source.traditions).toHaveLength(4);
-    expect(source.modernSites.every((site) => site.name.vi.length > 0 && site.name.en.length > 0)).toBe(
-      true,
-    );
-    expect(source.modernSites.find((site) => site.id === 'site-jericho')!.name).toEqual({
-      vi: 'Tell es-Sultan',
-      en: 'Tell es-Sultan',
-    });
+    expect(source.modernSites.every((site) => (
+      site.name.en.length > 0
+      && (site.name.vi === undefined || site.name.vi.length > 0)
+    ))).toBe(true);
   });
 
   test('summarizes mapped, pending, lines, identifications and modern sites', () => {
-    expect(summarizeSource(PLACES_SOURCE)).toContain(
-      '60 places (58 mapped, 1 pending, 1 lines), 59 identifications, 59 modern sites',
+    expect(summarizeSource(FIXTURE_SOURCE)).toContain(
+      '4 places (2 mapped, 1 pending, 1 lines), 3 identifications, 2 modern sites',
     );
 
     const withPending: PlacesSource = {
-      ...PLACES_SOURCE,
+      ...FIXTURE_SOURCE,
       places: [
-        ...PLACES_SOURCE.places,
+        ...FIXTURE_SOURCE.places,
         place('pending-place', { identifications: [] }),
       ],
     };
     expect(summarizeSource(withPending)).toContain(
-      '61 places (58 mapped, 2 pending, 1 lines), 59 identifications, 59 modern sites',
+      '5 places (2 mapped, 2 pending, 1 lines), 3 identifications, 2 modern sites',
     );
   });
 
@@ -663,29 +635,6 @@ describe('validateSource', () => {
         journeys: [journey, { ...journey, id: 'journey-other', order: 2 }],
       }),
     ).not.toThrow();
-  });
-
-  test('rejects traditions for unknown places and duplicate ids', () => {
-    const tradition = {
-      id: 'tradition-test',
-      placeSlug: 'test-place',
-      claim: { vi: 'Truyền thống', en: 'Test tradition' },
-      siteName: 'Test site',
-    };
-    expect(() =>
-      validateSource({
-        modernSites: [modernSite],
-        places: [validPlace],
-        traditions: [{ ...tradition, placeSlug: 'nowhere' }],
-      }),
-    ).toThrow(/unknown place "nowhere"/);
-    expect(() =>
-      validateSource({
-        modernSites: [modernSite],
-        places: [validPlace],
-        traditions: [tradition, { ...tradition }],
-      }),
-    ).toThrow(/duplicate tradition id "tradition-test"/);
   });
 
   test('rejects malformed records with a readable error', () => {

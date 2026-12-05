@@ -14,7 +14,6 @@ import {
   type JourneyStop,
   type LocalizedBook,
   type LocalizedModernSite,
-  type LocalizedTradition,
   type ModernSite,
   type PendingPlaceRecord,
   type PlaceFeatureCollection,
@@ -24,9 +23,9 @@ import {
   type PlacesManifest,
   type PlacesSource,
   type Reference,
-  type Tradition,
 } from './schema';
-import { PLACES_SOURCE } from './sources/places';
+import openBibleLock from '../openbible.lock.json';
+import { loadPlacesSource } from './import/openbible';
 import {
   isMappedPlace,
   isPendingPlace,
@@ -36,14 +35,12 @@ import {
   type ValidatedPlacesSource,
 } from './validate';
 
-const SCHEMA_VERSION = 6 as const;
-const REFERENCE_NUMBERING = 'editorial' as const;
-const LICENSE = 'proprietary';
-/**
- * The seed is illustrative, not a verified gazetteer; the manifest says so
- * to every consumer instead of inventing provenance.
- */
-const ATTRIBUTION = 'Elora illustrative seed data; not a verified gazetteer.';
+const SCHEMA_VERSION = 8 as const;
+const OPENBIBLE_LICENSE = 'CC-BY-4.0';
+const OSM_LICENSE = 'ODbL-1.0';
+const EDITORIAL_LICENSE = 'proprietary';
+const OPENBIBLE_ATTRIBUTION = 'OpenBible.info Bible Geocoding Data (CC BY 4.0), adapted by Elora; Elora editorial content is separately licensed. Some coordinates derive from OpenStreetMap contributors (ODbL 1.0).';
+const EDITORIAL_ATTRIBUTION = 'Elora editorial content.';
 
 /** Built artifacts for the static site's `public/data` directory. */
 export interface PlaceArtifacts {
@@ -63,17 +60,21 @@ function byString(left: string, right: string): number {
 
 /**
  * Locale-independent projection of the source, used for the content version.
- * Every collection is sorted so the hash does not depend on source order, and
- * localized display strings are excluded as they always have been.
+ * Every collection is sorted so the hash does not depend on source order.
+ * Display strings are included because a renamed place or book is a data
+ * change clients must refetch.
  */
 function canonicalSharedSource(source: PlacesSource): string {
   const places = [...source.places]
     .sort((left, right) => byString(left.slug, right.slug))
     .map((place) => ({
       slug: place.slug,
+      name: place.name,
       category: place.category,
       tier: place.tier,
       externalIds: place.externalIds,
+      alternativeNames: place.alternativeNames ?? [],
+      source: place.source,
       geometry: place.geometry
         ? {
           type: place.geometry.type,
@@ -88,6 +89,8 @@ function canonicalSharedSource(source: PlacesSource): string {
           status: identification.status,
           confidence: identification.confidence,
           primary: identification.primary === true,
+          score: identification.score,
+          source: identification.source,
         })),
     }));
 
@@ -95,15 +98,19 @@ function canonicalSharedSource(source: PlacesSource): string {
     .sort((left, right) => byString(left.id, right.id))
     .map((site) => ({
       id: site.id,
+      name: site.name,
       coordinates: [site.coordinates[0], site.coordinates[1]],
       precisionMeters: site.precisionMeters,
       coordSource: site.coordSource,
+      source: site.source,
     }));
 
   const books = [...source.books]
     .sort((left, right) => left.order - right.order || byString(left.id, right.id))
     .map((book) => ({
       id: book.id,
+      name: book.name,
+      abbreviation: book.abbreviation,
       order: book.order,
       testament: book.testament,
       deuterocanonical: book.deuterocanonical,
@@ -119,12 +126,16 @@ function canonicalSharedSource(source: PlacesSource): string {
       verseEnd: reference.verseEnd,
       placeSlugs: reference.placeSlugs,
       journeyIds: reference.journeyIds,
+      sourceRef: reference.sourceRef,
+      editionRefs: reference.editionRefs,
+      source: reference.source,
     }));
 
   const journeyEras = [...source.journeyEras]
     .sort((left, right) => left.order - right.order || byString(left.id, right.id))
     .map((era) => ({
       id: era.id,
+      name: era.name,
       order: era.order,
     }));
 
@@ -132,23 +143,16 @@ function canonicalSharedSource(source: PlacesSource): string {
     .sort((left, right) => byString(left.id, right.id))
     .map((journey) => ({
       id: journey.id,
+      name: journey.name,
+      description: journey.description,
       eraId: journey.eraId,
       order: journey.order,
       stopSlugs: journey.stopSlugs,
       referenceIds: journey.referenceIds,
     }));
 
-  const traditions = [...source.traditions]
-    .sort((left, right) => byString(left.id, right.id))
-    .map((tradition) => ({
-      id: tradition.id,
-      placeSlug: tradition.placeSlug,
-      siteName: tradition.siteName,
-      confidence: tradition.confidence,
-    }));
-
   return JSON.stringify({
-    modernSites, places, books, references, journeyEras, journeys, traditions,
+    modernSites, places, books, references, journeyEras, journeys,
   });
 }
 
@@ -187,9 +191,11 @@ function buildFeatureCollection(
         },
         properties: {
           slug: place.slug,
-          name: place.name[locale],
+          name: place.name[locale] ?? place.name.en,
+          alternativeNames: place.alternativeNames ?? [],
           category: place.category,
           tier: place.tier,
+          source: place.source,
           identification: {
             id: identification.id,
             modernSiteId: identification.modernSiteId,
@@ -225,7 +231,7 @@ function buildPendingArtifact(
     .sort((left, right) => byString(left.slug, right.slug))
     .map((place) => ({
       slug: place.slug,
-      name: place.name[locale],
+      name: place.name[locale] ?? place.name.en,
       category: place.category,
       tier: place.tier,
     }));
@@ -247,7 +253,7 @@ function buildLineArtifact(
       },
       properties: {
         slug: place.slug,
-        name: place.name[locale],
+        name: place.name[locale] ?? place.name.en,
         category: place.category,
         tier: place.tier,
       },
@@ -264,7 +270,7 @@ function buildModernSitesArtifact(
     .sort((left, right) => byString(left.id, right.id))
     .map((site: ModernSite) => ({
       id: site.id,
-      name: site.name[locale],
+      name: site.name[locale] ?? site.name.en,
     }));
 }
 
@@ -292,6 +298,7 @@ function buildReferencesArtifact(source: PlacesSource): Reference[] {
       verseEnd: reference.verseEnd,
       placeSlugs: reference.placeSlugs,
       journeyIds: reference.journeyIds,
+      sourceRef: reference.sourceRef,
     }));
 }
 
@@ -320,7 +327,7 @@ function buildJourneysArtifact(
         }
         return {
           slug,
-          name: place.name[locale],
+          name: place.name[locale] ?? place.name.en,
           order,
           coordinates: [site.coordinates[0], site.coordinates[1]],
         };
@@ -350,21 +357,6 @@ function buildJourneysArtifact(
   return { type: 'FeatureCollection', features };
 }
 
-function buildTraditionsArtifact(
-  source: PlacesSource,
-  locale: PlaceLocale,
-): LocalizedTradition[] {
-  return [...source.traditions]
-    .sort((left, right) => byString(left.id, right.id))
-    .map((tradition: Tradition) => ({
-      id: tradition.id,
-      placeSlug: tradition.placeSlug,
-      claim: tradition.claim[locale],
-      siteName: tradition.siteName,
-      confidence: tradition.confidence,
-    }));
-}
-
 /** Deterministic 2-space JSON with a trailing newline. */
 function toJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
@@ -385,7 +377,6 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
     files[`lines/${locale}.json`] = toJson(buildLineArtifact(source, locale));
     files[`books/${locale}.json`] = toJson(buildBooksArtifact(source, locale));
     files[`journeys/${locale}.json`] = toJson(buildJourneysArtifact(source, locale));
-    files[`traditions/${locale}.json`] = toJson(buildTraditionsArtifact(source, locale));
   }
   files['references.json'] = toJson(buildReferencesArtifact(source));
 
@@ -406,46 +397,60 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
     version,
     defaultLocale: DEFAULT_PLACE_LOCALE,
     locales: [...PLACE_LOCALES],
-    referenceNumbering: REFERENCE_NUMBERING,
+    referenceNumbering: {
+      source: 'osis',
+      display: { vi: 'kpv', en: 'nabre' },
+    },
+    sources: [
+      {
+        dataset: 'openbible',
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
+        url: openBibleLock.repository,
+        commit: openBibleLock.commit,
+        files: openBibleLock.files,
+      },
+      {
+        dataset: 'openstreetmap',
+        license: OSM_LICENSE,
+        attribution: 'OpenStreetMap contributors',
+        url: 'https://www.openstreetmap.org/copyright',
+      },
+    ],
     datasets: {
       places: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
         locales: localizedDataset('places'),
       },
       modernSites: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
         locales: localizedDataset('modern-sites'),
       },
       pending: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
         locales: localizedDataset('pending'),
       },
       lines: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
         locales: localizedDataset('lines'),
       },
       books: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
+        license: EDITORIAL_LICENSE,
+        attribution: EDITORIAL_ATTRIBUTION,
         locales: localizedDataset('books'),
       },
       journeys: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
+        license: EDITORIAL_LICENSE,
+        attribution: EDITORIAL_ATTRIBUTION,
         locales: localizedDataset('journeys'),
       },
-      traditions: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
-        locales: localizedDataset('traditions'),
-      },
       references: {
-        license: LICENSE,
-        attribution: ATTRIBUTION,
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
         path: '/data/references.json',
       },
     },
@@ -462,7 +467,6 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
       books: source.books.length,
       references: source.references.length,
       journeys: source.journeys.length,
-      traditions: source.traditions.length,
     },
   };
   files['manifest.json'] = toJson(manifest);
@@ -480,9 +484,9 @@ async function writeAtomic(target: string, contents: string): Promise<void> {
 export async function generatePlaceData(
   options: {
     outDir?: string;
-    source?: unknown;
+    source: unknown;
     log?: (message: string) => void;
-  } = {},
+  },
 ): Promise<{
   outDir: string;
   version: string;
@@ -491,9 +495,8 @@ export async function generatePlaceData(
   books: Book[];
   references: Reference[];
   journeys: Journey[];
-  traditions: Tradition[];
 }> {
-  const { outDir = dataOutputDir(), source = PLACES_SOURCE, log = console.log } = options;
+  const { outDir = dataOutputDir(), source, log = console.log } = options;
   const validated: ValidatedPlacesSource = validateSource(source);
   const artifacts = buildPlaceArtifacts(validated);
 
@@ -513,10 +516,9 @@ export async function generatePlaceData(
     books: validated.books,
     references: validated.references,
     journeys: validated.journeys,
-    traditions: validated.traditions,
   };
 }
 
 if (import.meta.main) {
-  await generatePlaceData();
+  await generatePlaceData({ source: await loadPlacesSource() });
 }

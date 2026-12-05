@@ -1,0 +1,12 @@
+{
+  "dataset": "openbible",
+  "repository": "https://github.com/openbibleinfo/Bible-Geocoding-Data",
+  "commit": "7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f",
+  "license": "CC-BY-4.0",
+  "attribution": "OpenBible.info Bible Geocoding Data, adapted by Elora",
+  "files": {
+    "ancient.jsonl": "b8187aa4737e8517ccc090f765d2be11da4c548cd2a59d3cdcb62e952cb8c0f2",
+    "modern.jsonl": "da731f6e110bac4ea66a9f037a0a31cfb11c4f1efc1206aa9e109092b2c60087",
+    "source.jsonl": "b93709cfd947430a3befe3a02a82787ef589c3223c903f4f234adaa46727856a"
+  }
+}
