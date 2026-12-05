@@ -111,11 +111,11 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
 
 ### Cloudflare Workers
 
-`wrangler.jsonc` deploys the export as Workers static assets:
+`apps/app/wrangler.jsonc` deploys the export as Workers static assets:
 
 ```jsonc
 "assets": {
-  "directory": "./apps/app/out",
+  "directory": "./out",
   "not_found_handling": "404-page",
   "html_handling": "auto-trailing-slash"
 }
@@ -137,7 +137,7 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
   applied by Workers.
 - Build with `bun run build`; production normally deploys through Cloudflare's
   Git integration. `bun run deploy:cf` (or `bunx wrangler deploy` from
-  `apps/web`) is the manual break-glass/rollback path for when CI is unavailable
+  `apps/app`) is the manual break-glass/rollback path for when CI is unavailable
   or a forced deployment is needed.
 
 ## Languages

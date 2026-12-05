@@ -15,7 +15,6 @@
     "isolatedModules": true
   },
   "include": [
-    "scripts/**/*.mjs",
     "*.config.*"
   ],
   "exclude": [

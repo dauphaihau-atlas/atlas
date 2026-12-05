@@ -27,11 +27,10 @@
     "lint:fix": "eslint . --fix",
     "prepare": "husky",
     "typecheck": "turbo run typecheck",
-    "deploy:why": "node ./scripts/netlify-ignore-build.mjs",
     "typecheck:shared": "bun run --cwd packages/shared typecheck",
     "generate:data": "bun run --cwd packages/data generate",
     "check:data": "bun run --cwd packages/data check",
-    "deploy:cf": "bun run build && bunx wrangler deploy"
+    "deploy:cf": "bun run build && bunx wrangler deploy --config apps/app/wrangler.jsonc"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,jsx,ts,tsx}": [
