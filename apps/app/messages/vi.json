@@ -51,7 +51,8 @@
     "types": {
       "city": "Khu định cư",
       "region": "Vùng đất",
-      "landmark": "Địa danh khác"
+      "landmark": "Địa danh khác",
+      "waterway": "Sông ngòi"
     },
     "optionCount": "{count, plural, =0 {Chưa có địa danh} other {# địa danh}}",
     "reset": "Đặt lại bộ lọc",

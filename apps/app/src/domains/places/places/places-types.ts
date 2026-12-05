@@ -1,6 +1,6 @@
 export type PlaceLocale = 'vi' | 'en';
 
-export type PlaceCategory = 'city' | 'region' | 'landmark';
+export type PlaceCategory = 'city' | 'region' | 'landmark' | 'waterway';
 
 export type PlaceIdentificationStatus = 'identified' | 'proposed' | 'pending';
 
@@ -27,6 +27,13 @@ export type PlaceFeatureProperties = {
   identification: PlaceIdentification;
   identifications: PlaceFeatureCandidate[];
   identificationCount: number;
+  alternativeNames?: string[];
+  source?: {
+    dataset: 'openbible' | 'editorial';
+    datasetRecordId?: string;
+    license: string;
+    url?: string;
+  };
 };
 
 export type PlaceFeature = {
@@ -44,7 +51,9 @@ export type PlaceFeatureCollection = {
   features: PlaceFeature[];
 };
 
-const PLACE_CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark'];
+const PLACE_CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
+
+const PLACE_SOURCE_DATASETS = ['openbible', 'editorial'] as const;
 
 const PLACE_IDENTIFICATION_STATUSES: readonly PlaceIdentificationStatus[] = [
   'identified',
@@ -92,6 +101,29 @@ function isPlaceFeatureCandidate(value: unknown): value is PlaceFeatureCandidate
   );
 }
 
+function isPlaceSource(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const {
+    dataset, datasetRecordId, license, url,
+  } = value as {
+    dataset?: unknown;
+    datasetRecordId?: unknown;
+    license?: unknown;
+    url?: unknown;
+  };
+
+  return (
+    typeof dataset === 'string'
+    && PLACE_SOURCE_DATASETS.includes(dataset as (typeof PLACE_SOURCE_DATASETS)[number])
+    && typeof license === 'string'
+    && (datasetRecordId === undefined || typeof datasetRecordId === 'string')
+    && (url === undefined || typeof url === 'string')
+  );
+}
+
 function isPlaceFeature(value: unknown): value is PlaceFeature {
   if (typeof value !== 'object' || value === null) {
     return false;
@@ -132,7 +164,15 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
   }
 
   const {
-    slug, name, category, tier, identification, identifications, identificationCount,
+    slug,
+    name,
+    category,
+    tier,
+    identification,
+    identifications,
+    identificationCount,
+    alternativeNames,
+    source,
   } = properties as {
     slug?: unknown;
     name?: unknown;
@@ -141,6 +181,8 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     identification?: unknown;
     identifications?: unknown;
     identificationCount?: unknown;
+    alternativeNames?: unknown;
+    source?: unknown;
   };
 
   if (
@@ -156,6 +198,14 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     || !Number.isInteger(identificationCount)
     || identificationCount < 1
     || identificationCount !== identifications.length
+    || (
+      alternativeNames !== undefined
+      && (
+        !Array.isArray(alternativeNames)
+        || !alternativeNames.every((alternativeName) => typeof alternativeName === 'string')
+      )
+    )
+    || (source !== undefined && !isPlaceSource(source))
   ) {
     return false;
   }

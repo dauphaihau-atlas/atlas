@@ -10,7 +10,7 @@ export type AtlasFilters = {
 
 export const EMPTY_FILTERS: AtlasFilters = { categories: [] };
 
-export const CATEGORY_ORDER: readonly PlaceCategory[] = ['city', 'region', 'landmark'];
+export const CATEGORY_ORDER: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
 
 export const CONFIDENCE_ORDER: readonly PlaceConfidence[] = [
   'high',

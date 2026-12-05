@@ -18,7 +18,7 @@ export type ActiveFilterChipsProps = {
   onReset: () => void;
 };
 
-const CATEGORY_ORDER: readonly PlaceCategory[] = ['city', 'region', 'landmark'];
+const CATEGORY_ORDER: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
 
 type ActiveChip = {
   key: string;

@@ -7,7 +7,7 @@ export type PendingPlace = {
   tier: PlaceTier;
 };
 
-const PLACE_CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark'];
+const PLACE_CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
 
 const PLACE_TIERS: readonly PlaceTier[] = [1, 2, 3];
 

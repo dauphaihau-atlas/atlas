@@ -60,7 +60,7 @@ const CONFIDENCES = [
   { value: 'uncertain', label: 'confidenceLevels.uncertain' },
 ] as const;
 
-const CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark'];
+const CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
 
 const sectionLabelClassName =
   'text-[13px] leading-5 font-medium text-muted-foreground';

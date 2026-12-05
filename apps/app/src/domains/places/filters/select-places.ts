@@ -74,7 +74,13 @@ export function selectAtlasPlaces(
       return false;
     }
 
-    if (query && !normalizeSearchText(properties.name).includes(query)) {
+    if (
+      query
+      && !normalizeSearchText(properties.name).includes(query)
+      && !(properties.alternativeNames ?? []).some(
+        (alternativeName) => normalizeSearchText(alternativeName).includes(query),
+      )
+    ) {
       return false;
     }
 
@@ -89,7 +95,9 @@ export function countFilterOptions(
 ): FilterCounts {
   const counts: FilterCounts = {
     total: 0,
-    categories: { city: 0, region: 0, landmark: 0 },
+    categories: {
+      city: 0, region: 0, landmark: 0, waterway: 0,
+    },
     confidences: {
       high: 0, medium: 0, low: 0, uncertain: 0, 
     },

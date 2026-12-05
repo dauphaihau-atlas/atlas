@@ -224,6 +224,25 @@ describe('selectAtlasPlaces', () => {
 
     expect(selected.map((feature) => feature.properties.slug)).toEqual(['jerusalem']);
   });
+
+  test('filters waterway places', () => {
+    const jordan = place('jordan', 'Jordan', 'waterway');
+
+    const selected = selectAtlasPlaces([...places, jordan], {
+      categories: ['waterway'],
+    });
+
+    expect(selected.map((feature) => feature.properties.slug)).toEqual(['jordan']);
+  });
+
+  test('query matches alternative names', () => {
+    const jordan = place('jordan', 'Jordan', 'waterway');
+    jordan.properties.alternativeNames = ['Yarden'];
+
+    const selected = selectAtlasPlaces([jordan], EMPTY_FILTERS, { query: 'yarden' });
+
+    expect(selected.map((feature) => feature.properties.slug)).toEqual(['jordan']);
+  });
 });
 
 describe('countFilterOptions', () => {
@@ -236,7 +255,9 @@ describe('countFilterOptions', () => {
     const counts = countFilterOptions(places, filters, { facets });
 
     expect(counts.total).toBe(1);
-    expect(counts.categories).toEqual({ city: 1, region: 0, landmark: 0 });
+    expect(counts.categories).toEqual({
+      city: 1, region: 0, landmark: 0, waterway: 0, 
+    });
     expect(counts.confidences).toEqual({
       high: 1,
       medium: 1,
@@ -251,7 +272,9 @@ describe('countFilterOptions', () => {
     const counts = countFilterOptions(places, { bookId: 'mat', categories: [] }, { facets });
 
     expect(counts.total).toBe(1);
-    expect(counts.categories).toEqual({ city: 1, region: 0, landmark: 0 });
+    expect(counts.categories).toEqual({
+      city: 1, region: 0, landmark: 0, waterway: 0, 
+    });
     expect(counts.testaments).toEqual({ old: 0, new: 1 });
     expect(counts.books).toEqual({
       gen: 2,
@@ -265,7 +288,9 @@ describe('countFilterOptions', () => {
     const counts = countFilterOptions(places, { bookId: 'mat', categories: [] });
 
     expect(counts.total).toBe(0);
-    expect(counts.categories).toEqual({ city: 0, region: 0, landmark: 0 });
+    expect(counts.categories).toEqual({
+      city: 0, region: 0, landmark: 0, waterway: 0, 
+    });
     expect(counts.confidences).toEqual({
       high: 0,
       medium: 0,
@@ -280,6 +305,8 @@ describe('countFilterOptions', () => {
     const counts = countFilterOptions(undefined, EMPTY_FILTERS);
 
     expect(counts.total).toBe(0);
-    expect(counts.categories).toEqual({ city: 0, region: 0, landmark: 0 });
+    expect(counts.categories).toEqual({
+      city: 0, region: 0, landmark: 0, waterway: 0, 
+    });
   });
 });

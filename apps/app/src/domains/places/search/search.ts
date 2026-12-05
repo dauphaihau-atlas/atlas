@@ -32,6 +32,22 @@ export function normalizeSearchText(value: string): string {
     .trim();
 }
 
+function matchesPlaceName(
+  normalizedQuery: string,
+  name: string,
+  alternativeNames: readonly string[] | undefined,
+): boolean {
+  if (normalizeSearchText(name).includes(normalizedQuery)) {
+    return true;
+  }
+
+  return (
+    alternativeNames?.some(
+      (alternativeName) => normalizeSearchText(alternativeName).includes(normalizedQuery),
+    ) ?? false
+  );
+}
+
 export function searchPlaces(
   query: string,
   places: PlaceFeature[] | undefined,
@@ -45,8 +61,10 @@ export function searchPlaces(
   }
 
   const mapped: PlaceSearchResult[] = (places ?? [])
-    .filter((feature) => (
-      normalizeSearchText(feature.properties.name).includes(normalizedQuery)
+    .filter((feature) => matchesPlaceName(
+      normalizedQuery,
+      feature.properties.name,
+      feature.properties.alternativeNames,
     ))
     .map((feature) => ({
       kind: 'mapped' as const,

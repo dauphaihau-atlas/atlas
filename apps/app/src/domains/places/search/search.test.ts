@@ -4,7 +4,12 @@ import type { PendingPlace } from '../pending/pending-types';
 import type { PlaceFeature } from '../places/places-types';
 import { normalizeSearchText, searchPlaces } from './search';
 
-function place(slug: string, name: string, category: PlaceFeature['properties']['category']): PlaceFeature {
+function place(
+  slug: string,
+  name: string,
+  category: PlaceFeature['properties']['category'],
+  alternativeNames?: string[],
+): PlaceFeature {
   return {
     type: 'Feature',
     id: slug,
@@ -30,6 +35,7 @@ function place(slug: string, name: string, category: PlaceFeature['properties'][
         },
       ],
       identificationCount: 1,
+      ...(alternativeNames ? { alternativeNames } : {}),
     },
   };
 }
@@ -62,6 +68,15 @@ describe('searchPlaces', () => {
   test('matches unaccented Vietnamese against a localized name', () => {
     expect(searchPlaces('gie-ru', places, pending).map((result) => result.slug))
       .toEqual(['jerusalem']);
+  });
+
+  test('matches alternative names case- and diacritic-insensitively', () => {
+    const jordan = place('jordan', 'Jordan', 'waterway', ['Yarden', 'Sông Gio-đanh']);
+
+    expect(searchPlaces('yarden', [jordan], []).map((result) => result.slug))
+      .toEqual(['jordan']);
+    expect(searchPlaces('song gio-danh', [jordan], []).map((result) => result.slug))
+      .toEqual(['jordan']);
   });
 
   test('includes pending places and marks their kind', () => {
