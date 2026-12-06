@@ -16,6 +16,12 @@ export const FIXTURE_MODERN_SITES: ModernSite[] = [
     coordinates: [35.2, 31.7],
     precisionMeters: 100,
     coordSource: 'manual',
+    source: {
+      dataset: 'openbible',
+      datasetRecordId: 'm-alpha',
+      license: 'CC-BY-4.0',
+      url: 'https://www.openbible.info/geo/modern/m-alpha',
+    },
   },
   {
     id: 'site-beta',
@@ -29,6 +35,11 @@ export const FIXTURE_PLACES: PlaceRecord[] = [
     slug: 'alpha',
     name: { vi: 'An-pha', en: 'Alpha' },
     alternativeNames: ['Alpha alias', 'An-pha cổ'],
+    biblicalContext: {
+      vi: 'Bối cảnh Kinh Thánh của An-pha.',
+      en: 'Biblical context for Alpha.',
+    },
+    keyReferenceIds: ['ref-alpha'],
     category: 'city',
     tier: 1,
     identifications: [
@@ -38,6 +49,12 @@ export const FIXTURE_PLACES: PlaceRecord[] = [
         status: 'identified',
         confidence: 'high',
         primary: true,
+        score: {
+          timeTotal: 703,
+          voteTotal: 846,
+          voteAverage: 24,
+          bestPathScore: 673,
+        },
       },
     ],
     externalIds: { openbible: 'a-alpha', wikidata: 'Q1' },

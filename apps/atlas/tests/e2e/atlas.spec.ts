@@ -151,15 +151,65 @@ test('English place panel shows the editorial header and stats on /', async ({ p
   await expect(referencesStat).toContainText('Verse References');
   await expect(booksStat).toContainText('Bible Books');
 
+  await expect(panel.getByText('Biblical context', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByText(/David ruled from Jerusalem\./),
+  ).toBeVisible();
+  await expect(panel.getByRole('link', { name: /2 Sm 5:5/ })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /Mt 20:17-18/ })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /Acts 2:5/ })).toBeVisible();
+  await expect(panel.getByText('On the map', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Scripture footprint', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Most referenced books', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Jeremiah', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Journeys through this place', { exact: true })).toBeVisible();
+  await expect(panel.getByText('The Ark Comes to Jerusalem', { exact: true })).toBeVisible();
+
   await expect(panel.getByText('35.2342, 31.7767')).toHaveCount(0);
   await expect(panel.getByText('Coordinates', { exact: true })).toHaveCount(0);
 
-  await panel.getByRole('tab', { name: 'Location' }).click();
+  await panel.getByRole('button', { name: /1 candidate/ }).click();
 
   await expect(panel.getByText('35.2342, 31.7767')).toBeVisible();
   await expect(panel.getByText('Coordinates', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Status', { exact: true }).first()).toBeVisible();
-  await expect(panel.getByText('Confidence', { exact: true }).first()).toBeVisible();
+  await expect(panel.getByText('Location Confidence', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByTestId('location-confidence').getByText('High', { exact: true }),
+  ).toBeVisible();
+  await expect(panel.getByRole('link', { name: 'Open source record' })).toBeVisible();
+});
+
+test('places without biblical context do not show the generated reference span', async ({ page }) => {
+  await page.goto('/?place=shechem');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByText('On the map', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Biblical context', { exact: true })).toHaveCount(0);
+  await expect(panel.getByText(/references across/)).toHaveCount(0);
+});
+
+test('popular places render their authored biblical context', async ({ page }) => {
+  await page.goto('/?place=bethlehem-1');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByText('Biblical context', { exact: true })).toBeVisible();
+  await expect(panel.getByText(/hometown of David/)).toBeVisible();
+  await expect(panel.getByRole('link', { name: /Mt 2:1/ })).toBeVisible();
+});
+
+test('the overview hides the journey list while a journey is active', async ({ page }) => {
+  await page.goto('/?journey=final-journey&place=jerusalem');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByTestId('journey-guide')).toContainText(
+    'The Final Journey to Jerusalem',
+  );
+  await expect(
+    panel.getByText('Journeys through this place', { exact: true }),
+  ).toHaveCount(0);
 });
 
 test('local Vietnamese-first font stack is applied to body, headings, scripture and coordinates', async ({ page }) => {
@@ -248,8 +298,11 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
   await expect(panel.getByText('Thành phố', { exact: true })).toBeVisible();
   await expect(panel.getByText('Cựu & Tân Ước', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Tham chiếu Kinh Thánh')).toBeVisible();
-  await expect(panel.getByText('Sách Kinh Thánh')).toBeVisible();
+  await expect(panel.getByText('Bối cảnh Kinh Thánh', { exact: true })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /2 Sm 5:5/ })).toBeVisible();
+  await expect(panel.getByText('Phân bố Kinh Thánh', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Tham chiếu Kinh Thánh', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Sách Kinh Thánh', { exact: true })).toBeVisible();
 
   await expect(panel.getByText('35.2342, 31.7767')).toHaveCount(0);
   await panel.getByRole('tab', { name: 'Vị trí' }).click();
@@ -257,8 +310,10 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(panel.getByText('Tọa độ', { exact: true })).toBeVisible();
   await expect(panel.getByTestId('modern-identification')).toContainText('Nhận diện hiện đại');
   await expect(panel.getByTestId('modern-identification')).toContainText('Jerusalem');
-  await expect(panel.getByText('Độ tin cậy', { exact: true })).toBeVisible();
-  await expect(panel.getByTestId('candidate-confidence')).toHaveText('Cao');
+  await expect(panel.getByText('Độ tin cậy vị trí', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByTestId('location-confidence').getByText('Cao', { exact: true }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Đóng' }).click();
 
@@ -442,29 +497,40 @@ test('panel location tab lists candidates for Libnah', async ({ page }) => {
 
   await panel.getByRole('tab', { name: 'Location' }).click();
 
-  await expect(panel.getByText('7 candidates')).toBeVisible();
+  await expect(panel.getByText('6 alternatives', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Other proposals', { exact: true })).toBeVisible();
 
   const candidates = panel.getByTestId('candidate');
-  await expect(candidates).toHaveCount(7);
-  await expect(panel.getByText('Primary', { exact: true })).toHaveCount(0);
+  await expect(candidates).toHaveCount(6);
 
-  await expect(panel.getByTestId('modern-identification')).toContainText('Modern Identification');
-  await expect(panel.getByTestId('modern-identification')).toContainText('Tell Bornat');
+  const modern = panel.getByTestId('modern-identification');
+  await expect(modern).toContainText('Modern Identification');
+  await expect(modern).toContainText('Tell Bornat');
+  await expect(modern).toContainText('Medium');
 
   const first = candidates.first();
-  const second = candidates.nth(1);
+  const last = candidates.last();
 
-  await expect(first.getByText('Modern Identification', { exact: true })).toHaveCount(0);
-  await expect(first.getByText('Status', { exact: true })).toBeVisible();
-  await expect(first.getByText('Confidence', { exact: true })).toBeVisible();
-  await expect(first.getByText('Proposed identification', { exact: true })).toBeVisible();
-  await expect(first.getByTestId('candidate-confidence')).toHaveText('Medium');
-  await expect(first.getByTestId('candidate-confidence')).not.toContainText(/confidence/i);
+  await expect(first.getByText('Low', { exact: true })).toBeVisible();
+  await expect(first.getByTestId('candidate-confidence')).toContainText('Low');
 
-  await expect(second.getByText('Status', { exact: true })).toBeVisible();
-  await expect(second.getByText('Confidence', { exact: true })).toBeVisible();
-  await expect(second.getByTestId('candidate-confidence')).toHaveText('Low');
-  await expect(second.getByTestId('candidate-confidence')).not.toContainText(/confidence/i);
+  await expect(last).toContainText('Tell es Safi');
+  await expect(last.getByTestId('candidate-confidence')).toContainText('Uncertain');
+});
+
+test('panel location tab orders other proposals by confidence', async ({ page }) => {
+  await page.goto('/?place=mount-sinai');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByRole('tab', { name: 'Location' }).click();
+  await panel.getByTestId('other-proposals').waitFor();
+
+  const badges = await panel.getByTestId('candidate-confidence').allInnerTexts();
+  const confidenceOrder = ['High', 'Medium', 'Low', 'Uncertain'];
+  const ranks = badges.map((badge) => confidenceOrder.indexOf(badge.trim()));
+
+  expect(ranks).toEqual([...ranks].sort((left, right) => left - right));
 });
 
 test('panel location tab resolves the modern identification for Jericho', async ({ page }) => {
@@ -479,17 +545,74 @@ test('panel location tab resolves the modern identification for Jericho', async 
 
   await expect(modernIdentification.getByText('Modern Identification', { exact: true })).toBeVisible();
   await expect(modernIdentification).toContainText('Tell es Sultan');
-  await expect(candidate).toHaveCount(1);
-  await expect(candidate.getByText('Modern Identification', { exact: true })).toHaveCount(0);
-  await expect(candidate.getByText('Status', { exact: true })).toBeVisible();
-  await expect(candidate.getByText('Confidence', { exact: true })).toBeVisible();
-  await expect(candidate.getByTestId('candidate-confidence')).toHaveText('High');
+  await expect(modernIdentification).toContainText('High');
+  await expect(candidate).toHaveCount(0);
+  await expect(panel.getByText('Other proposals', { exact: true })).toHaveCount(0);
 
   const sectionOrder = await panel
-    .locator('[data-testid="modern-identification"], [data-testid="location-coordinates"]')
+    .locator('[data-testid="location-confidence"], [data-testid="location-coordinates"]')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
 
-  expect(sectionOrder).toEqual(['modern-identification', 'location-coordinates']);
+  expect(sectionOrder).toEqual(['location-confidence', 'location-coordinates']);
+});
+
+test('panel location tab exposes identification and scoring accordions', async ({ page }) => {
+  await page.goto('/?place=ur-1');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByRole('tab', { name: 'Location' }).click();
+
+  const locationTab = panel.getByRole('tabpanel', { name: 'Location' });
+  const widthBefore = await locationTab.evaluate((element) => element.clientWidth);
+  await expect(locationTab).toHaveCSS('scrollbar-gutter', 'stable');
+
+  const chosenTrigger = panel.getByRole('button', {
+    name: 'How this location was chosen',
+  });
+  const chosen = panel.getByTestId('location-chosen');
+
+  await expect(chosenTrigger).toHaveAttribute('aria-expanded', 'false');
+  await chosenTrigger.click();
+  await expect(chosenTrigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(chosen.getByText('Identification chain', { exact: true })).toBeVisible();
+  await expect(chosen.getByText('Identification score 703', { exact: true })).toBeVisible();
+  await expect(chosen.getByText('About 5 m', { exact: true })).toBeVisible();
+  await expect(chosen.getByRole('link', { name: 'OpenBible' })).toBeVisible();
+
+  const scoringTrigger = panel.getByRole('button', {
+    name: 'Confidence & source scoring',
+  });
+  const scoring = panel.getByTestId('location-scoring');
+
+  await scoringTrigger.click();
+  await expect(scoringTrigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(scoring.getByText('Urfa', { exact: true })).toBeVisible();
+  await expect(scoring.getByText('53', { exact: true })).toBeVisible();
+  await expect(scoring.getByText('Bayburt', { exact: true })).toBeVisible();
+  await expect(scoring.getByText('22', { exact: true })).toBeVisible();
+
+  expect(await locationTab.evaluate((element) => element.clientWidth)).toBe(widthBefore);
+});
+
+test('panel location tab separates the primary identification from other proposals', async ({ page }) => {
+  await page.goto('/?place=ur-1');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByRole('tab', { name: 'Location' }).click();
+
+  const primary = panel.getByTestId('modern-identification');
+  const proposals = panel.getByTestId('other-proposals');
+
+  await expect(primary).toContainText('Tell el Muqayyar');
+  await expect(primary).toContainText('Highest-scored of 4 candidates.');
+  await expect(proposals).toBeVisible();
+  await expect(proposals.getByText('3 alternatives', { exact: true })).toBeVisible();
+  await expect(proposals.getByTestId('candidate')).toHaveCount(3);
+  await expect(proposals).toContainText('Urfa');
+  await expect(proposals).toContainText('Bayburt');
+  await expect(proposals).toContainText('Urartu');
 });
 
 test('choosing a shared map point place returns to the chooser on back', async ({ page }) => {

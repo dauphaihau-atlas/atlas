@@ -22,6 +22,7 @@ The stylesheet has four parts:
 | Destructive | `destructive`, `destructive-solid`, `destructive-solid-foreground`, `destructive-solid-hover`, `destructive-surface`, `destructive-surface-foreground`, `destructive-surface-hover` |
 | Form | `border`, `input`, `ring` |
 | Data viz | `chart-1` … `chart-5` |
+| Confidence | `confidence-high`, `confidence-medium`, `confidence-low`, `confidence-uncertain` |
 | Sidebar | `sidebar`, `sidebar-foreground`, `sidebar-primary`, `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring` |
 
 Colors are OKLCH in `:root` and `.dark`, except the destructive-solid/surface family, which is hex for exact brand values. New tokens follow the OKLCH form and must be declared in both `:root` and `.dark`.

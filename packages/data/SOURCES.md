@@ -20,13 +20,15 @@ sources the import pipeline and the editorial files draw on.
 - Images shipped with the dataset are not imported.
 - OpenBible is the only source of places, modern sites, identifications, place
   names, and Bible references; the adapter in `src/import/openbible/` converts
-  its records into Elora's schema with no editorial overlay.
+  its records into Elora's schema. Biblical context is an editorial overlay
+  (`src/sources/contexts.ts`) keyed by place slug and attached after import.
 - References are 66-book ESV/OSIS. Elora stores them as canonical source
   references and maps them to the NABRE and KPV display editions. OpenBible
   supplies no deuterocanonical references, and no editorial reference set
   remains, so those references are absent.
 - The imported places carry English names only; the Vietnamese locale falls
-  back to English.
+  back to English. Authored Biblical context and key passage ids are localized
+  independently of the imported name.
 - Journeys and eras are editorial (`src/sources/journeys.ts`,
   `src/sources/eras.ts`) and reference OpenBible place slugs; journeys are
   stops-only with empty `referenceIds`. There is no traditions dataset or artifact.
@@ -72,6 +74,7 @@ this dataset follows the two sources above and uses `Hr`.
 
 ## Invariants
 
+- Every `keyReferenceIds` entry resolves to a reference that mentions the place.
 - Every book has a non-empty `abbreviation` for both `vi` and `en`.
 - Abbreviations are at most 12 characters.
 - Abbreviations are unique within each locale, so a badge such as `1 V 6:1-2`

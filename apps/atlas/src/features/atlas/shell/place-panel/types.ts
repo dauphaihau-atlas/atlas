@@ -1,4 +1,5 @@
 import type {
+  JourneyFeatureCollection,
   PlaceFeature,
   PlaceLocale,
   SelectedPlace,
@@ -25,4 +26,7 @@ export type PlacePanelProps = {
   focusListToken?: number;
   journeyName?: string;
   onClearJourney?: () => void;
+  journeys: JourneyFeatureCollection | undefined;
+  onSelectJourney: (journeyId: string) => void;
+  activeJourneyId?: string;
 };

@@ -8,11 +8,32 @@ export type PlaceConfidence = 'high' | 'medium' | 'low' | 'uncertain';
 
 export type PlaceTier = 1 | 2 | 3;
 
+export type PlaceSource = {
+  dataset: 'openbible' | 'editorial';
+  datasetRecordId?: string;
+  license: string;
+  url?: string;
+};
+
+export type PlaceExternalIds = {
+  openbible?: string;
+  wikidata?: string;
+  pleiades?: string;
+};
+
+export type PlaceIdentificationScore = {
+  timeTotal?: number;
+  voteTotal?: number;
+  voteAverage?: number;
+  bestPathScore?: number;
+};
+
 export type PlaceIdentification = {
   id: string;
   modernSiteId: string;
   status: PlaceIdentificationStatus;
   confidence: PlaceConfidence;
+  score?: PlaceIdentificationScore;
 };
 
 export type PlaceFeatureCandidate = PlaceIdentification & {
@@ -28,12 +49,10 @@ export type PlaceFeatureProperties = {
   identifications: PlaceFeatureCandidate[];
   identificationCount: number;
   alternativeNames?: string[];
-  source?: {
-    dataset: 'openbible' | 'editorial';
-    datasetRecordId?: string;
-    license: string;
-    url?: string;
-  };
+  biblicalContext?: string;
+  keyReferenceIds?: string[];
+  externalIds?: PlaceExternalIds;
+  source?: PlaceSource;
 };
 
 export type PlaceFeature = {
@@ -172,6 +191,8 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     identifications,
     identificationCount,
     alternativeNames,
+    biblicalContext,
+    keyReferenceIds,
     source,
   } = properties as {
     slug?: unknown;
@@ -182,6 +203,8 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     identifications?: unknown;
     identificationCount?: unknown;
     alternativeNames?: unknown;
+    biblicalContext?: unknown;
+    keyReferenceIds?: unknown;
     source?: unknown;
   };
 
@@ -203,6 +226,14 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
       && (
         !Array.isArray(alternativeNames)
         || !alternativeNames.every((alternativeName) => typeof alternativeName === 'string')
+      )
+    )
+    || (biblicalContext !== undefined && typeof biblicalContext !== 'string')
+    || (
+      keyReferenceIds !== undefined
+      && (
+        !Array.isArray(keyReferenceIds)
+        || !keyReferenceIds.every((referenceId) => typeof referenceId === 'string')
       )
     )
     || (source !== undefined && !isPlaceSource(source))

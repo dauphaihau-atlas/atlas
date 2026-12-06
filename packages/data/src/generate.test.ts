@@ -281,11 +281,31 @@ describe('place artifacts', () => {
     )!;
 
     expect(feature.properties.alternativeNames).toEqual(['Alpha alias', 'An-pha cổ']);
+    expect(feature.properties.externalIds).toEqual({
+      openbible: 'a-alpha',
+      wikidata: 'Q1',
+    });
+    expect(feature.properties.identification.score).toEqual({
+      timeTotal: 703,
+      voteTotal: 846,
+      voteAverage: 24,
+      bestPathScore: 673,
+    });
     expect(feature.properties.source).toEqual({
       dataset: 'openbible',
       datasetRecordId: 'a-alpha',
       license: 'CC-BY-4.0',
     });
+  });
+
+  test('serializes authored biblical context and key references on the feature', () => {
+    const out = buildPlaceArtifacts(FIXTURE_SOURCE);
+    const en = collection(out, 'en').features.find((entry) => entry.id === 'alpha')!;
+    const vi = collection(out, 'vi').features.find((entry) => entry.id === 'alpha')!;
+
+    expect(en.properties.biblicalContext).toBe('Biblical context for Alpha.');
+    expect(vi.properties.biblicalContext).toBe('Bối cảnh Kinh Thánh của An-pha.');
+    expect(en.properties.keyReferenceIds).toEqual(['ref-alpha']);
   });
 
   test('feature properties carry the primary identification and its count', () => {
@@ -389,6 +409,14 @@ describe('place artifacts', () => {
     expect(modernSites(out, 'vi').find((site) => site.id === 'site-alpha')).toEqual({
       id: 'site-alpha',
       name: 'Nơi An-pha',
+      precisionMeters: 100,
+      coordSource: 'manual',
+      source: {
+        dataset: 'openbible',
+        datasetRecordId: 'm-alpha',
+        license: 'CC-BY-4.0',
+        url: 'https://www.openbible.info/geo/modern/m-alpha',
+      },
     });
   });
 

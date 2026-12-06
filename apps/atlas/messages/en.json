@@ -92,6 +92,30 @@
     "next": "Next",
     "journeyStopsProgress": "{current} of {total} journey stops",
     "coordinates": "Coordinates",
+    "location": {
+      "single": "The source maps this place to a single location.",
+      "confidence": "Location Confidence",
+      "howChosen": "How this location was chosen",
+      "identificationChain": "Identification chain",
+      "identificationScore": "Identification score {score}",
+      "mapPointRole": "Map point role",
+      "mappedPoint": "Mapped point",
+      "mapPointRoleDescription": "OpenBible represents this candidate with a point coordinate.",
+      "coordinatePrecision": "Coordinate precision",
+      "precisionMeters": "About {meters} m",
+      "notSpecified": "Not specified",
+      "coordinatePrecisionDescription": "OpenBible estimate for the modern reference coordinate, not certainty that the biblical place belongs here.",
+      "coordinateSource": "Coordinate source",
+      "confidenceScoring": "Confidence & source scoring",
+      "mappedLocationScore": "Mapped-location score in OpenBible",
+      "scoringExplanation": "The mapped-location score combines OpenBible's identification confidence with any resolution-path adjustment. These are OpenBible model details, not user votes or Bible verse counts.",
+      "candidateScores": "Candidate scores",
+      "multiple": "Highest-scored of {count} candidates.",
+      "otherProposals": "Other proposals",
+      "alternatives": "{count} alternatives",
+      "source": "Source",
+      "openSourceRecord": "Open source record"
+    },
     "loading": "Loading…",
     "loadError": "Couldn't load this data.",
     "pendingLocation": "This place has not been located on the map yet.",
@@ -110,13 +134,21 @@
     "candidates": "Candidates",
     "candidatesCount": "{count, plural, =0 {No candidates} one {# candidate} other {# candidates}}",
     "primary": "Primary",
-    "statusLabel": "Status",
-    "confidenceLabel": "Confidence",
     "modernIdentification": "Modern Identification",
     "tabs": {
       "overview": "Overview",
       "references": "References",
       "location": "Location"
+    },
+    "overview": {
+      "empty": "No verse references recorded for this place yet.",
+      "footprint": "Scripture footprint",
+      "biblicalContext": "Biblical context",
+      "onTheMap": "On the map",
+      "topBooks": "Most referenced books",
+      "browseReferences": "Browse all references",
+      "journeys": "Journeys through this place",
+      "journeyStop": "Stop {current} of {total}"
     },
     "category": {
       "city": "City",
@@ -135,10 +167,6 @@
       "medium": "Medium",
       "low": "Low",
       "uncertain": "Uncertain"
-    },
-    "status": {
-      "identified": "Identified",
-      "proposed": "Proposed identification"
     },
     "referenceLabel": "references"
   },

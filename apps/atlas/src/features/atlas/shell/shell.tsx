@@ -403,6 +403,9 @@ function ShellContent() {
                   place={selectedPlace}
                   places={filteredPlaces}
                   locale={locale}
+                  journeys={journeysQuery.data}
+                  onSelectJourney={selectJourney}
+                  activeJourneyId={selectedJourneyId ?? undefined}
                   journeyGuide={selectedJourneyGuide}
                   journeyName={selectedJourney?.properties.name}
                   onClearJourney={clearJourney}
@@ -428,6 +431,9 @@ function ShellContent() {
                     place={selectedPlace}
                     places={filteredPlaces}
                     locale={locale}
+                    journeys={journeysQuery.data}
+                    onSelectJourney={selectJourney}
+                    activeJourneyId={selectedJourneyId ?? undefined}
                     journeyGuide={selectedJourneyGuide}
                     journeyName={selectedJourney?.properties.name}
                     onClearJourney={clearJourney}
@@ -449,6 +455,9 @@ function ShellContent() {
                     place={selectedPlace}
                     places={filteredPlaces}
                     locale={locale}
+                    journeys={journeysQuery.data}
+                    onSelectJourney={selectJourney}
+                    activeJourneyId={selectedJourneyId ?? undefined}
                     journeyGuide={selectedJourneyGuide}
                     journeyName={selectedJourney?.properties.name}
                     onClearJourney={clearJourney}
@@ -475,6 +484,9 @@ function ShellContent() {
                       place={selectedPlace}
                       places={filteredPlaces}
                       locale={locale}
+                      journeys={journeysQuery.data}
+                      onSelectJourney={selectJourney}
+                      activeJourneyId={selectedJourneyId ?? undefined}
                       journeyGuide={selectedJourneyGuide}
                       journeyName={selectedJourney?.properties.name}
                       onClearJourney={clearJourney}

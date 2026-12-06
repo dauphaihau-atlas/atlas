@@ -1,16 +1,49 @@
 'use client';
 
+import { ArrowUpRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import {
+  CONFIDENCE_ORDER,
   useModernSites,
+  type ModernSite,
   type PlaceLocale,
   type SelectedPlace,
 } from '@/domains/places';
 
+import { ConfidenceBadge } from './confidence-badge';
 import { formatCoordinates } from './format-coordinates';
-import { SectionLabel } from './section-label';
+import { LocationAccordions } from './location-accordions';
+import { SectionEyebrow } from './section-eyebrow';
+
+const confidenceRank = new Map(
+  CONFIDENCE_ORDER.map((confidence, index) => [confidence, index]),
+);
+
+const sourceNames: Readonly<Record<string, string>> = {
+  'openstreetmap.org': 'OpenStreetMap',
+  'wikipedia.org': 'Wikipedia',
+  'wikidata.org': 'Wikidata',
+};
+
+function coordinateSourceName(site: ModernSite | undefined) {
+  const url = site?.source?.url;
+
+  if (!url) {
+    return site?.coordSource === 'manual' ? 'Manual' : undefined;
+  }
+
+  try {
+    const host = new URL(url).hostname.replace(/^www\./u, '');
+    const match = Object.entries(sourceNames).find(([domain]) => host.endsWith(domain));
+
+    return match?.[1] ?? 'OpenBible';
+  }
+  catch {
+    return undefined;
+  }
+}
 
 export function LocationTab({
   place,
@@ -21,8 +54,8 @@ export function LocationTab({
 }) {
   const translate = useTranslations('Panel');
   const modernSites = useModernSites(locale);
-  const modernSiteNames = useMemo(
-    () => new Map((modernSites.data ?? []).map((site) => [site.id, site.name])),
+  const modernSitesById = useMemo(
+    () => new Map((modernSites.data ?? []).map((site) => [site.id, site])),
     [modernSites.data],
   );
 
@@ -34,64 +67,170 @@ export function LocationTab({
     );
   }
 
+  const properties = place.feature.properties;
+  const identification = properties.identification;
+  const primarySite = modernSitesById.get(identification.modernSiteId);
+  const otherProposals = properties.identifications
+    .filter((candidate) => !candidate.primary)
+    .sort((left, right) => {
+      const rank = (confidenceRank.get(left.confidence) ?? CONFIDENCE_ORDER.length) -
+        (confidenceRank.get(right.confidence) ?? CONFIDENCE_ORDER.length);
+
+      if (rank !== 0) {
+        return rank;
+      }
+
+      return (modernSitesById.get(left.modernSiteId)?.name ?? left.modernSiteId)
+        .localeCompare(modernSitesById.get(right.modernSiteId)?.name ?? right.modernSiteId);
+    });
+  const scoredProposals = otherProposals
+    .filter((candidate) => candidate.score?.timeTotal !== undefined)
+    .sort((left, right) => (
+      (right.score?.timeTotal ?? 0) - (left.score?.timeTotal ?? 0)
+      || (modernSitesById.get(left.modernSiteId)?.name ?? left.modernSiteId)
+        .localeCompare(modernSitesById.get(right.modernSiteId)?.name ?? right.modernSiteId)
+    ));
   const modernSiteFallback = modernSites.isLoading ? translate('loading') : '—';
-  const modernSiteName = modernSiteNames.get(
-    place.feature.properties.identification.modernSiteId,
-  );
+  const modernSiteName = primarySite?.name;
+  const primaryScore = identification.score?.timeTotal ?? identification.score?.bestPathScore;
+  const coordinateSource = coordinateSourceName(primarySite);
+  const coordinateSourceUrl = primarySite?.source?.url;
+  const precisionMeters = primarySite?.precisionMeters;
+  const source = properties.source;
+  const sourceLicense = source?.license.replace(/-/gu, ' ');
+  const sourceLabel = source?.dataset === 'openbible' ? 'OpenBible' : 'Elora';
+  const explanation = properties.identificationCount === 1
+    ? translate('location.single')
+    : translate('location.multiple', {
+      count: properties.identificationCount,
+    });
 
   return (
-    <>
-      <div className="space-y-2" data-testid="modern-identification">
-        <SectionLabel>{translate('modernIdentification')}</SectionLabel>
-        <p
-          className={
-            modernSiteName
-              ? 'text-sm leading-relaxed text-foreground'
-              : 'text-sm leading-relaxed text-muted-foreground'
-          }
-        >
-          {modernSiteName ?? modernSiteFallback}
-        </p>
-      </div>
-
-      <div className="space-y-2" data-testid="location-coordinates">
-        <SectionLabel>{translate('coordinates')}</SectionLabel>
-        <p className="font-mono text-sm leading-relaxed text-foreground">
-          {formatCoordinates(place.feature.geometry.coordinates)}
-        </p>
-      </div>
-
-      <div className="space-y-5">
-        <div className="space-y-2">
-          <SectionLabel>{translate('candidates')}</SectionLabel>
-          <p className="text-sm leading-relaxed text-foreground">
-            {translate('candidatesCount', {
-              count: place.feature.properties.identificationCount,
-            })}
+    <div className="space-y-6">
+      <section className="space-y-2" data-testid="modern-identification">
+        <SectionEyebrow>{translate('modernIdentification')}</SectionEyebrow>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h3 className="font-serif text-2xl leading-tight font-medium break-words text-foreground">
+            {modernSiteName ?? modernSiteFallback}
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            {explanation}
           </p>
+
+          <div className="mt-4 space-y-2 border-t border-border pt-3">
+            <div
+              data-testid="location-confidence"
+              className="flex items-center justify-between gap-3 text-[13px] leading-5"
+            >
+              <span className="text-muted-foreground">
+                {translate('location.confidence')}
+              </span>
+              <ConfidenceBadge confidence={identification.confidence} compact />
+            </div>
+            <div
+              data-testid="location-coordinates"
+              className="flex items-baseline justify-between gap-3 text-[13px] leading-5"
+            >
+              <span className="text-muted-foreground">
+                {translate('coordinates')}
+              </span>
+              <span className="font-mono text-foreground">
+                {formatCoordinates(place.feature.geometry.coordinates)}
+              </span>
+            </div>
+          </div>
         </div>
-        <ul className="space-y-6">
-          {place.feature.properties.identifications.map((candidate) => (
-            <li key={candidate.id} data-testid="candidate" className="space-y-5">
-              <div className="space-y-2">
-                <SectionLabel>{translate('statusLabel')}</SectionLabel>
-                <p data-testid="candidate-status" className="text-sm leading-relaxed text-foreground">
-                  {translate(`status.${candidate.status}`)}
-                </p>
-              </div>
-              <div className="space-y-2">
-                <SectionLabel>{translate('confidenceLabel')}</SectionLabel>
-                <p
-                  data-testid="candidate-confidence"
-                  className="text-sm leading-relaxed text-foreground"
+      </section>
+
+      {otherProposals.length > 0
+        ? (
+          <section className="space-y-2" data-testid="other-proposals">
+            <div className="flex items-baseline justify-between gap-3">
+              <SectionEyebrow>{translate('location.otherProposals')}</SectionEyebrow>
+              <span className="text-[11px] leading-4 text-muted-foreground">
+                {translate('location.alternatives', {
+                  count: otherProposals.length,
+                })}
+              </span>
+            </div>
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              {otherProposals.map((candidate) => (
+                <li
+                  key={candidate.id}
+                  data-testid="candidate"
+                  className="flex items-center justify-between gap-3 px-4 py-2.5"
                 >
-                  {translate(`confidenceLevel.${candidate.confidence}`)}
-                </p>
+                  <p className="min-w-0 truncate text-[13px] leading-5 font-medium text-foreground">
+                    {modernSitesById.get(candidate.modernSiteId)?.name ?? '—'}
+                  </p>
+                  <span
+                    data-testid="candidate-confidence"
+                    className="shrink-0"
+                  >
+                    <ConfidenceBadge confidence={candidate.confidence} compact />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+        : null}
+
+      <LocationAccordions
+        confidence={identification.confidence}
+        modernSiteName={modernSiteName ?? modernSiteFallback}
+        primaryScore={primaryScore}
+        precisionMeters={precisionMeters}
+        coordinateSource={coordinateSource}
+        coordinateSourceUrl={coordinateSourceUrl}
+        scoredCandidates={scoredProposals.map((candidate) => ({
+          id: candidate.id,
+          name: modernSitesById.get(candidate.modernSiteId)?.name ?? '—',
+          score: candidate.score?.timeTotal,
+        }))}
+      />
+
+      {source
+        ? (
+          <section className="space-y-2" data-testid="location-source">
+            <SectionEyebrow>{translate('location.source')}</SectionEyebrow>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-3">
+                {source.url
+                  ? (
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md text-[13px] leading-5 font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      {translate('location.openSourceRecord')}
+                      <ArrowUpRight aria-hidden className="size-3.5" />
+                    </a>
+                  )
+                  : null}
+                {properties.externalIds?.wikidata
+                  ? (
+                    <a
+                      href={`https://www.wikidata.org/wiki/${properties.externalIds.wikidata}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md text-[13px] leading-5 font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      Wikidata {properties.externalIds.wikidata}
+                      <ArrowUpRight aria-hidden className="size-3.5" />
+                    </a>
+                  )
+                  : null}
               </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
+              <p className="text-[11px] leading-4 text-muted-foreground">
+                {sourceLabel} · {sourceLicense}
+                {source.datasetRecordId ? ` · ${source.datasetRecordId}` : ''}
+              </p>
+            </div>
+          </section>
+        )
+        : null}
+    </div>
   );
 }

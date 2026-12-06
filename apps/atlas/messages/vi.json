@@ -92,6 +92,30 @@
     "next": "Tiếp",
     "journeyStopsProgress": "{current} trong {total} điểm dừng hành trình",
     "coordinates": "Tọa độ",
+    "location": {
+      "single": "Nguồn dữ liệu chỉ định vị địa danh này tại một điểm.",
+      "confidence": "Độ tin cậy vị trí",
+      "howChosen": "Cách xác định vị trí này",
+      "identificationChain": "Chuỗi nhận diện",
+      "identificationScore": "Điểm nhận diện {score}",
+      "mapPointRole": "Vai trò điểm bản đồ",
+      "mappedPoint": "Điểm đã định vị",
+      "mapPointRoleDescription": "OpenBible biểu diễn ứng viên này bằng một tọa độ điểm.",
+      "coordinatePrecision": "Độ chính xác tọa độ",
+      "precisionMeters": "Khoảng {meters} m",
+      "notSpecified": "Không xác định",
+      "coordinatePrecisionDescription": "Ước lượng của OpenBible cho tọa độ tham chiếu hiện đại, không phải mức chắc chắn rằng địa danh Kinh Thánh nằm ở đây.",
+      "coordinateSource": "Nguồn tọa độ",
+      "confidenceScoring": "Độ tin cậy & điểm nguồn",
+      "mappedLocationScore": "Điểm vị trí đã định vị trong OpenBible",
+      "scoringExplanation": "Điểm vị trí đã định vị kết hợp độ tin cậy nhận diện của OpenBible với điều chỉnh đường đi phân giải. Đây là chi tiết mô hình của OpenBible, không phải phiếu bầu của người dùng hay số câu Kinh Thánh.",
+      "candidateScores": "Điểm ứng viên",
+      "multiple": "Ứng viên có điểm cao nhất trong {count} ứng viên.",
+      "otherProposals": "Các đề xuất khác",
+      "alternatives": "{count} phương án khác",
+      "source": "Nguồn",
+      "openSourceRecord": "Mở bản ghi nguồn"
+    },
     "loading": "Đang tải…",
     "loadError": "Không tải được dữ liệu này.",
     "pendingLocation": "Địa danh này chưa được định vị trên bản đồ.",
@@ -110,13 +134,21 @@
     "candidates": "Ứng viên",
     "candidatesCount": "{count, plural, =0 {Chưa có ứng viên} other {# ứng viên}}",
     "primary": "Chính",
-    "statusLabel": "Trạng thái",
-    "confidenceLabel": "Độ tin cậy",
     "modernIdentification": "Nhận diện hiện đại",
     "tabs": {
       "overview": "Tổng quan",
       "references": "Tham chiếu",
       "location": "Vị trí"
+    },
+    "overview": {
+      "empty": "Chưa ghi nhận tham chiếu Kinh Thánh cho địa danh này.",
+      "footprint": "Phân bố Kinh Thánh",
+      "biblicalContext": "Bối cảnh Kinh Thánh",
+      "onTheMap": "Trên bản đồ",
+      "topBooks": "Sách được tham chiếu nhiều",
+      "browseReferences": "Xem tất cả tham chiếu",
+      "journeys": "Các hành trình đi qua địa danh này",
+      "journeyStop": "Điểm dừng {current} / {total}"
     },
     "category": {
       "city": "Thành phố",
@@ -135,10 +167,6 @@
       "medium": "Trung bình",
       "low": "Thấp",
       "uncertain": "Chưa chắc chắn"
-    },
-    "status": {
-      "identified": "Đã nhận diện",
-      "proposed": "Nhận diện đề xuất"
     },
     "referenceLabel": "tham chiếu"
   },
