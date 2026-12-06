@@ -15,7 +15,7 @@ export const INITIAL_VIEW = {
   // Zooming out stops at a continental frame: any wider and the bundled style
   // runs out of data and shows empty gray ocean.
   minZoom: 2,
-  maxZoom: 12,
+  maxZoom: 22,
   // Broad Eastern-hemisphere footprint: the Levant and the Pauline route west
   // to Rome (12.4964E, 41.9028N) stay inside, while the frame also reaches
   // London (-0.1276E, 51.5072N), West Africa (Liberia/Mali ~-10E, 6..17N),
@@ -82,7 +82,13 @@ const PLACES_CLUSTER_RADIUS_BY_ZOOM: ReadonlyArray<{
   { belowZoom: 9, radius: 34 },
   { belowZoom: 10, radius: 30 },
   { belowZoom: 11, radius: 28 },
-  { belowZoom: INITIAL_VIEW.maxZoom, radius: PLACES_CLUSTER_RADIUS },
+  { belowZoom: 12, radius: 26 },
+  { belowZoom: 13, radius: 20 },
+  { belowZoom: 14, radius: 14 },
+  { belowZoom: 15, radius: 10 },
+  { belowZoom: 16, radius: 6 },
+  { belowZoom: 17, radius: 3 },
+  { belowZoom: INITIAL_VIEW.maxZoom, radius: 1 },
 ];
 
 export function placesClusterRadiusAtZoom(zoom: number): number {

@@ -45,6 +45,7 @@ describe('atlas world view', () => {
     expect(INITIAL_VIEW.minZoom).toBeGreaterThanOrEqual(1);
     expect(INITIAL_VIEW.minZoom).toBeLessThanOrEqual(3);
     expect(INITIAL_VIEW.minZoom).toBeLessThan(INITIAL_VIEW.zoom);
+    expect(INITIAL_VIEW.maxZoom).toBe(22);
     expect(INITIAL_VIEW.maxZoom).toBeGreaterThan(INITIAL_VIEW.zoom);
   });
 });
@@ -66,7 +67,14 @@ describe('atlas place clusters', () => {
     expect(placesClusterRadiusAtZoom(9)).toBe(30);
     expect(placesClusterRadiusAtZoom(10)).toBe(28);
     expect(placesClusterRadiusAtZoom(11)).toBe(26);
-    expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom - 1)).toBe(26);
+    expect(placesClusterRadiusAtZoom(12)).toBe(20);
+    expect(placesClusterRadiusAtZoom(13)).toBe(14);
+    expect(placesClusterRadiusAtZoom(14)).toBe(10);
+    expect(placesClusterRadiusAtZoom(15)).toBe(6);
+    expect(placesClusterRadiusAtZoom(16)).toBe(3);
+    expect(placesClusterRadiusAtZoom(17)).toBe(1);
+    expect(placesClusterRadiusAtZoom(21)).toBe(1);
+    expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom - 1)).toBe(1);
     expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom)).toBe(0);
     expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom + 1)).toBe(0);
   });

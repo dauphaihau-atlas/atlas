@@ -493,6 +493,7 @@ test('panel location tab resolves the modern identification for Jericho', async 
 });
 
 test('choosing a shared map point place returns to the chooser on back', async ({ page }) => {
+  test.setTimeout(45_000);
   await page.goto('/?place=tarshish-1');
 
   const panel = page.getByRole('complementary');
@@ -503,16 +504,16 @@ test('choosing a shared map point place returns to the chooser on back', async (
 
   const zoomIn = page.getByRole('button', { name: 'Zoom in' });
 
-  for (let step = 0; step < 12; step += 1) {
-    if (await page.getByText('1 km', { exact: true }).isVisible()) {
+  for (let step = 0; step < 20; step += 1) {
+    if (await zoomIn.getAttribute('aria-disabled') === 'true') {
       break;
     }
 
-    await zoomIn.click();
-    await page.waitForTimeout(700);
+    await zoomIn.click({ force: true });
+    await page.waitForTimeout(400);
   }
 
-  await expect(page.getByText('1 km', { exact: true })).toBeVisible();
+  await expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
 
   const map = page.getByTestId('atlas-map');
   const box = await map.boundingBox();
