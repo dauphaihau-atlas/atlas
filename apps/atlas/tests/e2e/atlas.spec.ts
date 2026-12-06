@@ -563,9 +563,12 @@ test('panel location tab exposes identification and scoring accordions', async (
 
   await panel.getByRole('tab', { name: 'Location' }).click();
 
-  const locationTab = panel.getByRole('tabpanel', { name: 'Location' });
-  const widthBefore = await locationTab.evaluate((element) => element.clientWidth);
-  await expect(locationTab).toHaveCSS('scrollbar-gutter', 'stable');
+  const scrollArea = panel.getByTestId('place-panel-scroll');
+  const stickyTabs = panel.getByTestId('place-panel-tabs');
+  const widthBefore = await scrollArea.evaluate((element) => element.clientWidth);
+  await expect(scrollArea).toHaveCSS('scrollbar-gutter', 'stable');
+  await expect(scrollArea.getByTestId('stat-references')).toBeVisible();
+  await expect(stickyTabs).toHaveCSS('position', 'sticky');
 
   const chosenTrigger = panel.getByRole('button', {
     name: 'How this location was chosen',
@@ -592,7 +595,7 @@ test('panel location tab exposes identification and scoring accordions', async (
   await expect(scoring.getByText('Bayburt', { exact: true })).toBeVisible();
   await expect(scoring.getByText('22', { exact: true })).toBeVisible();
 
-  expect(await locationTab.evaluate((element) => element.clientWidth)).toBe(widthBefore);
+  expect(await scrollArea.evaluate((element) => element.clientWidth)).toBe(widthBefore);
 });
 
 test('panel location tab separates the primary identification from other proposals', async ({ page }) => {

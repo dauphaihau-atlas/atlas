@@ -158,7 +158,12 @@ export function PlacePanel({
                     </button>
                   )}
               </div>
+            </div>
 
+            <div
+              data-testid="place-panel-scroll"
+              className="app-scrollbar min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
+            >
               {referencesQuery.isError
                 ? null
                 : (
@@ -210,61 +215,63 @@ export function PlacePanel({
                   </div>
                 )}
 
-              <div className="mx-4 border-b border-border mt-1">
-                <TabsList variant="line" className="w-full justify-start">
-                  <TabsTrigger value="overview">{translate('tabs.overview')}</TabsTrigger>
-                  <TabsTrigger value="references">{translate('tabs.references')}</TabsTrigger>
-                  <TabsTrigger value="location">{translate('tabs.location')}</TabsTrigger>
-                </TabsList>
-              </div>
-            </div>
-
-            {journeyGuide
-              ? (
-                <div className="shrink-0 px-4 pt-4 pb-1">
-                  <JourneyGuideCard guide={journeyGuide} />
+              <div data-testid="place-panel-tabs" className="sticky top-0 z-10 bg-surface">
+                <div className="mx-4 border-b border-border pt-1">
+                  <TabsList variant="line" className="w-full justify-start">
+                    <TabsTrigger value="overview">{translate('tabs.overview')}</TabsTrigger>
+                    <TabsTrigger value="references">{translate('tabs.references')}</TabsTrigger>
+                    <TabsTrigger value="location">{translate('tabs.location')}</TabsTrigger>
+                  </TabsList>
                 </div>
-              )
-              : null}
+              </div>
 
-            <TabsContent
-              value="overview"
-              className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable]"
-            >
-              <OverviewTab
-                place={place}
-                locale={locale}
-                references={references}
-                books={booksQuery.data ?? []}
-                journeys={journeys}
-                isLoading={referencesQuery.isLoading || booksQuery.isLoading}
-                isError={referencesQuery.isError || booksQuery.isError}
-                onShowReferences={() => setTab('references')}
-                onShowLocation={() => setTab('location')}
-                onSelectJourney={onSelectJourney}
-                activeJourneyId={activeJourneyId}
-              />
-            </TabsContent>
+              {journeyGuide
+                ? (
+                  <div className="px-4 pt-4 pb-1">
+                    <JourneyGuideCard guide={journeyGuide} />
+                  </div>
+                )
+                : null}
 
-            <TabsContent
-              value="references"
-              className="app-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-4 [scrollbar-gutter:stable]"
-            >
-              <ReferencesList
-                references={references}
-                books={booksQuery.data ?? []}
-                locale={locale}
-                isLoading={referencesQuery.isLoading || booksQuery.isLoading}
-                isError={referencesQuery.isError || booksQuery.isError}
-              />
-            </TabsContent>
+              <TabsContent
+                value="overview"
+                className="p-4"
+              >
+                <OverviewTab
+                  place={place}
+                  locale={locale}
+                  references={references}
+                  books={booksQuery.data ?? []}
+                  journeys={journeys}
+                  isLoading={referencesQuery.isLoading || booksQuery.isLoading}
+                  isError={referencesQuery.isError || booksQuery.isError}
+                  onShowReferences={() => setTab('references')}
+                  onShowLocation={() => setTab('location')}
+                  onSelectJourney={onSelectJourney}
+                  activeJourneyId={activeJourneyId}
+                />
+              </TabsContent>
 
-            <TabsContent
-              value="location"
-              className="app-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto p-4 [scrollbar-gutter:stable]"
-            >
-              <LocationTab place={place} locale={locale} />
-            </TabsContent>
+              <TabsContent
+                value="references"
+                className="space-y-3 p-4"
+              >
+                <ReferencesList
+                  references={references}
+                  books={booksQuery.data ?? []}
+                  locale={locale}
+                  isLoading={referencesQuery.isLoading || booksQuery.isLoading}
+                  isError={referencesQuery.isError || booksQuery.isError}
+                />
+              </TabsContent>
+
+              <TabsContent
+                value="location"
+                className="space-y-5 p-4"
+              >
+                <LocationTab place={place} locale={locale} />
+              </TabsContent>
+            </div>
           </Tabs>
         )
         : (
