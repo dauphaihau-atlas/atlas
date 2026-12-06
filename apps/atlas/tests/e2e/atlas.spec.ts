@@ -151,15 +151,62 @@ test('English place panel shows the editorial header and stats on /', async ({ p
   await expect(referencesStat).toContainText('Verse References');
   await expect(booksStat).toContainText('Bible Books');
 
+  await expect(panel.getByText('Biblical context', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByText(/David ruled from Jerusalem\./),
+  ).toBeVisible();
+  await expect(panel.getByRole('link', { name: /2 Sm 5:5/ })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /Mt 20:17-18/ })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /Acts 2:5/ })).toBeVisible();
+  await expect(panel.getByText('On the map', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Scripture footprint', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Most referenced books', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Jeremiah', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Journeys through this place', { exact: true })).toBeVisible();
+  await expect(panel.getByText('The Ark Comes to Jerusalem', { exact: true })).toBeVisible();
+
   await expect(panel.getByText('35.2342, 31.7767')).toHaveCount(0);
   await expect(panel.getByText('Coordinates', { exact: true })).toHaveCount(0);
 
-  await panel.getByRole('tab', { name: 'Location' }).click();
+  await panel.getByRole('button', { name: /1 candidate/ }).click();
 
   await expect(panel.getByText('35.2342, 31.7767')).toBeVisible();
   await expect(panel.getByText('Coordinates', { exact: true })).toBeVisible();
   await expect(panel.getByText('Status', { exact: true }).first()).toBeVisible();
   await expect(panel.getByText('Confidence', { exact: true }).first()).toBeVisible();
+});
+
+test('places without biblical context do not show the generated reference span', async ({ page }) => {
+  await page.goto('/?place=shechem');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByText('On the map', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Biblical context', { exact: true })).toHaveCount(0);
+  await expect(panel.getByText(/references across/)).toHaveCount(0);
+});
+
+test('popular places render their authored biblical context', async ({ page }) => {
+  await page.goto('/?place=bethlehem-1');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByText('Biblical context', { exact: true })).toBeVisible();
+  await expect(panel.getByText(/hometown of David/)).toBeVisible();
+  await expect(panel.getByRole('link', { name: /Mt 2:1/ })).toBeVisible();
+});
+
+test('the overview hides the journey list while a journey is active', async ({ page }) => {
+  await page.goto('/?journey=final-journey&place=jerusalem');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByTestId('journey-guide')).toContainText(
+    'The Final Journey to Jerusalem',
+  );
+  await expect(
+    panel.getByText('Journeys through this place', { exact: true }),
+  ).toHaveCount(0);
 });
 
 test('local Vietnamese-first font stack is applied to body, headings, scripture and coordinates', async ({ page }) => {
@@ -248,8 +295,11 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
   await expect(panel.getByText('Thành phố', { exact: true })).toBeVisible();
   await expect(panel.getByText('Cựu & Tân Ước', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Tham chiếu Kinh Thánh')).toBeVisible();
-  await expect(panel.getByText('Sách Kinh Thánh')).toBeVisible();
+  await expect(panel.getByText('Bối cảnh Kinh Thánh', { exact: true })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /2 Sm 5:5/ })).toBeVisible();
+  await expect(panel.getByText('Phân bố Kinh Thánh', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Tham chiếu Kinh Thánh', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Sách Kinh Thánh', { exact: true })).toBeVisible();
 
   await expect(panel.getByText('35.2342, 31.7767')).toHaveCount(0);
   await panel.getByRole('tab', { name: 'Vị trí' }).click();

@@ -118,6 +118,16 @@
       "references": "Tham chiếu",
       "location": "Vị trí"
     },
+    "overview": {
+      "empty": "Chưa ghi nhận tham chiếu Kinh Thánh cho địa danh này.",
+      "footprint": "Phân bố Kinh Thánh",
+      "biblicalContext": "Bối cảnh Kinh Thánh",
+      "onTheMap": "Trên bản đồ",
+      "topBooks": "Sách được tham chiếu nhiều",
+      "browseReferences": "Xem tất cả tham chiếu",
+      "journeys": "Các hành trình đi qua địa danh này",
+      "journeyStop": "Điểm dừng {current} / {total}"
+    },
     "category": {
       "city": "Thành phố",
       "region": "Vùng đất",

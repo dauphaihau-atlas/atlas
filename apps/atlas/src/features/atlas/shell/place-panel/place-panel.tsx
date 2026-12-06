@@ -2,7 +2,7 @@
 
 import { ArrowLeft, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { cn } from '@shared/lib/utils';
 
@@ -20,6 +20,7 @@ import {
 
 import { JourneyGuideCard } from './journey-guide-card';
 import { LocationTab } from './location-tab';
+import { OverviewTab } from './overview-tab';
 import { PlaceList } from './place-list';
 import { ReferencesList } from './references-list';
 import type { PlacePanelProps } from './types';
@@ -37,8 +38,12 @@ export function PlacePanel({
   focusListToken,
   journeyName,
   onClearJourney,
+  journeys,
+  onSelectJourney,
+  activeJourneyId,
 }: PlacePanelProps) {
   const translate = useTranslations('Panel');
+  const [tab, setTab] = useState('overview');
   const isOpen = Boolean(place);
   const referencesQuery = useReferences(isOpen);
   const booksQuery = useBooks(locale, isOpen);
@@ -97,7 +102,7 @@ export function PlacePanel({
     <div className={cn('flex h-full min-h-0 flex-col bg-surface', className)}>
       {place
         ? (
-          <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col gap-0">
+          <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
             <div className="shrink-0">
               {backLabel
                 ? (
@@ -224,16 +229,21 @@ export function PlacePanel({
 
             <TabsContent
               value="overview"
-              className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4"
+              className="min-h-0 flex-1 overflow-y-auto p-4"
             >
-              {place.kind !== 'mapped'
-                ? (
-                  <p className="text-sm text-muted-foreground">
-                    {translate('pendingLocation')}
-                  </p>
-                )
-                : null}
-
+              <OverviewTab
+                place={place}
+                locale={locale}
+                references={references}
+                books={booksQuery.data ?? []}
+                journeys={journeys}
+                isLoading={referencesQuery.isLoading || booksQuery.isLoading}
+                isError={referencesQuery.isError || booksQuery.isError}
+                onShowReferences={() => setTab('references')}
+                onShowLocation={() => setTab('location')}
+                onSelectJourney={onSelectJourney}
+                activeJourneyId={activeJourneyId}
+              />
             </TabsContent>
 
             <TabsContent

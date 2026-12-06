@@ -118,6 +118,16 @@
       "references": "References",
       "location": "Location"
     },
+    "overview": {
+      "empty": "No verse references recorded for this place yet.",
+      "footprint": "Scripture footprint",
+      "biblicalContext": "Biblical context",
+      "onTheMap": "On the map",
+      "topBooks": "Most referenced books",
+      "browseReferences": "Browse all references",
+      "journeys": "Journeys through this place",
+      "journeyStop": "Stop {current} of {total}"
+    },
     "category": {
       "city": "City",
       "region": "Region",

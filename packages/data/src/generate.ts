@@ -74,6 +74,8 @@ function canonicalSharedSource(source: PlacesSource): string {
       tier: place.tier,
       externalIds: place.externalIds,
       alternativeNames: place.alternativeNames ?? [],
+      biblicalContext: place.biblicalContext,
+      keyReferenceIds: place.keyReferenceIds ?? [],
       source: place.source,
       geometry: place.geometry
         ? {
@@ -193,6 +195,8 @@ function buildFeatureCollection(
           slug: place.slug,
           name: place.name[locale] ?? place.name.en,
           alternativeNames: place.alternativeNames ?? [],
+          biblicalContext: place.biblicalContext?.[locale] ?? place.biblicalContext?.en,
+          keyReferenceIds: place.keyReferenceIds,
           category: place.category,
           tier: place.tier,
           source: place.source,

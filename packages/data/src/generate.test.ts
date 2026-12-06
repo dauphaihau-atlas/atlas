@@ -288,6 +288,16 @@ describe('place artifacts', () => {
     });
   });
 
+  test('serializes authored biblical context and key references on the feature', () => {
+    const out = buildPlaceArtifacts(FIXTURE_SOURCE);
+    const en = collection(out, 'en').features.find((entry) => entry.id === 'alpha')!;
+    const vi = collection(out, 'vi').features.find((entry) => entry.id === 'alpha')!;
+
+    expect(en.properties.biblicalContext).toBe('Biblical context for Alpha.');
+    expect(vi.properties.biblicalContext).toBe('Bối cảnh Kinh Thánh của An-pha.');
+    expect(en.properties.keyReferenceIds).toEqual(['ref-alpha']);
+  });
+
   test('feature properties carry the primary identification and its count', () => {
     const out = buildPlaceArtifacts(FIXTURE_SOURCE);
     const feature = collection(out, 'en').features.find(

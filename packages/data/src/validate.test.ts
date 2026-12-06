@@ -535,6 +535,35 @@ describe('validateSource', () => {
     ).toThrow(/unknown journey "nowhere"/);
   });
 
+  test('rejects key references that are unknown or do not mention the place', () => {
+    const reference = {
+      id: 'ref-test',
+      bookId: 'genesis',
+      chapter: 1,
+      verseStart: 1,
+      placeSlugs: ['test-place'],
+    };
+
+    expect(() =>
+      validateSource({
+        ...validSource,
+        places: [{ ...validPlace, keyReferenceIds: ['ref-nowhere'] }],
+        references: [reference],
+      }),
+    ).toThrow(/unknown reference "ref-nowhere"/);
+
+    expect(() =>
+      validateSource({
+        ...validSource,
+        places: [
+          { ...validPlace, keyReferenceIds: ['ref-test'] },
+          place('other-place'),
+        ],
+        references: [{ ...reference, placeSlugs: ['other-place'] }],
+      }),
+    ).toThrow(/does not mention this place/);
+  });
+
   test('rejects journeys with unknown, unmapped or duplicate stops and unknown references', () => {
     const journey = {
       id: 'journey-test',

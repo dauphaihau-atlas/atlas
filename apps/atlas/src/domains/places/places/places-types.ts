@@ -28,6 +28,8 @@ export type PlaceFeatureProperties = {
   identifications: PlaceFeatureCandidate[];
   identificationCount: number;
   alternativeNames?: string[];
+  biblicalContext?: string;
+  keyReferenceIds?: string[];
   source?: {
     dataset: 'openbible' | 'editorial';
     datasetRecordId?: string;
@@ -172,6 +174,8 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     identifications,
     identificationCount,
     alternativeNames,
+    biblicalContext,
+    keyReferenceIds,
     source,
   } = properties as {
     slug?: unknown;
@@ -182,6 +186,8 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     identifications?: unknown;
     identificationCount?: unknown;
     alternativeNames?: unknown;
+    biblicalContext?: unknown;
+    keyReferenceIds?: unknown;
     source?: unknown;
   };
 
@@ -203,6 +209,14 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
       && (
         !Array.isArray(alternativeNames)
         || !alternativeNames.every((alternativeName) => typeof alternativeName === 'string')
+      )
+    )
+    || (biblicalContext !== undefined && typeof biblicalContext !== 'string')
+    || (
+      keyReferenceIds !== undefined
+      && (
+        !Array.isArray(keyReferenceIds)
+        || !keyReferenceIds.every((referenceId) => typeof referenceId === 'string')
       )
     )
     || (source !== undefined && !isPlaceSource(source))

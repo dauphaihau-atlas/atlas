@@ -200,6 +200,7 @@ export function validateSource(input: unknown): ValidatedPlacesSource {
   });
 
   const referenceIds = new Set<string>();
+  const referencesById = new Map<string, Reference>();
   references.forEach((reference, index) => {
     const prefix = `references.${index} (${reference.id})`;
 
@@ -207,6 +208,7 @@ export function validateSource(input: unknown): ValidatedPlacesSource {
       errors.push(`references.${index}.id: duplicate reference id "${reference.id}"`);
     }
     referenceIds.add(reference.id);
+    referencesById.set(reference.id, reference);
 
     if (!bookIds.has(reference.bookId)) {
       errors.push(`${prefix}.bookId: unknown book "${reference.bookId}"`);
@@ -222,6 +224,25 @@ export function validateSource(input: unknown): ValidatedPlacesSource {
       if (!journeyIds.has(journeyId)) {
         errors.push(
           `${prefix}.journeyIds.${journeyIndex}: unknown journey "${journeyId}"`,
+        );
+      }
+    });
+  });
+
+  places.forEach((place) => {
+    place.keyReferenceIds?.forEach((referenceId, index) => {
+      const reference = referencesById.get(referenceId);
+
+      if (!reference) {
+        errors.push(
+          `places (${place.slug}).keyReferenceIds.${index}: unknown reference "${referenceId}"`,
+        );
+        return;
+      }
+
+      if (!reference.placeSlugs.includes(place.slug)) {
+        errors.push(
+          `places (${place.slug}).keyReferenceIds.${index}: reference "${referenceId}" does not mention this place`,
         );
       }
     });

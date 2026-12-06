@@ -105,10 +105,20 @@ export const placeGeometrySchema = z.object({
 export type PlaceGeometry = z.infer<typeof placeGeometrySchema>;
 
 /** Editorial place record, either authored or adapted from an imported dataset. */
+/** Authored Biblical context, localized for each supported place locale. */
+export const placeContextSchema = z.object({
+  vi: nonEmptyName,
+  en: nonEmptyName,
+});
+
+export type PlaceContext = z.infer<typeof placeContextSchema>;
+
 export const placeRecordSchema = z.object({
   slug: idSchema,
   name: placeNameSchema,
   alternativeNames: z.array(nonEmptyName).optional(),
+  biblicalContext: placeContextSchema.optional(),
+  keyReferenceIds: z.array(idSchema).optional(),
   category: z.enum(PLACE_CATEGORIES),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   geometry: placeGeometrySchema.optional(),
@@ -232,6 +242,8 @@ export interface PlaceFeatureProperties {
   slug: string;
   name: string;
   alternativeNames: string[];
+  biblicalContext?: string;
+  keyReferenceIds?: string[];
   category: PlaceCategory;
   tier: PlaceTier;
   identification: PlaceFeatureIdentification;

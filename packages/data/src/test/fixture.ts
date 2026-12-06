@@ -29,6 +29,11 @@ export const FIXTURE_PLACES: PlaceRecord[] = [
     slug: 'alpha',
     name: { vi: 'An-pha', en: 'Alpha' },
     alternativeNames: ['Alpha alias', 'An-pha cổ'],
+    biblicalContext: {
+      vi: 'Bối cảnh Kinh Thánh của An-pha.',
+      en: 'Biblical context for Alpha.',
+    },
+    keyReferenceIds: ['ref-alpha'],
     category: 'city',
     tier: 1,
     identifications: [
