@@ -51,9 +51,8 @@ export const SELECTED_CLUSTER_COUNT_LAYER_ID = 'selected-cluster-count';
 export const SELECTED_CLUSTER_LABEL_LAYER_ID = 'selected-cluster-label';
 
 /**
- * The 500 km view lands on floor zoom 3; a larger radius merged the Antioch
- * group into the southern-Levant cluster. 26 px keeps the local Antioch group
- * intact while leaving the Levant group neutral.
+ * Fallback proximity radius and the value used by the last clustered zoom
+ * band; lower zooms widen it via {@link placesClusterRadiusAtZoom}.
  */
 export const PLACES_CLUSTER_RADIUS = 26;
 
@@ -67,10 +66,33 @@ export const PLACES_CLUSTER_POINT_RADIUS = 0;
  */
 export const PLACES_CLUSTER_MAX_ZOOM = INITIAL_VIEW.maxZoom;
 
+/**
+ * Cluster radius per zoom band. A wider radius at continental zoom merges
+ * nearby places into fewer groups; it shrinks toward exact-coordinate groups
+ * at the last zoom, where {@link PLACES_CLUSTER_POINT_RADIUS} takes over.
+ */
+const PLACES_CLUSTER_RADIUS_BY_ZOOM: ReadonlyArray<{
+  readonly belowZoom: number;
+  readonly radius: number;
+}> = [
+  { belowZoom: 5, radius: 80 },
+  { belowZoom: 6, radius: 64 },
+  { belowZoom: 7, radius: 52 },
+  { belowZoom: 8, radius: 42 },
+  { belowZoom: 9, radius: 34 },
+  { belowZoom: 10, radius: 30 },
+  { belowZoom: 11, radius: 28 },
+  { belowZoom: INITIAL_VIEW.maxZoom, radius: PLACES_CLUSTER_RADIUS },
+];
+
 export function placesClusterRadiusAtZoom(zoom: number): number {
-  return zoom >= INITIAL_VIEW.maxZoom
-    ? PLACES_CLUSTER_POINT_RADIUS
-    : PLACES_CLUSTER_RADIUS;
+  for (const { belowZoom, radius } of PLACES_CLUSTER_RADIUS_BY_ZOOM) {
+    if (zoom < belowZoom) {
+      return radius;
+    }
+  }
+
+  return PLACES_CLUSTER_POINT_RADIUS;
 }
 
 export const PLACES_LAYER_ID = 'places-markers';

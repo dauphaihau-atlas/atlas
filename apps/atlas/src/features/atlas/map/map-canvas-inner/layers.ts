@@ -86,6 +86,7 @@ type MapData = {
   lines: PlaceLineFeatureCollection | undefined;
   journey: JourneyFeature | undefined;
   activePointSlugs?: readonly string[] | null;
+  clusterRadius?: number;
 };
 
 const EMPTY_SELECTED: PlaceMapCollection = { type: 'FeatureCollection', features: [] };
@@ -141,7 +142,7 @@ export function toSelectedPlaceData(
 export function addMapSourcesAndLayers(
   map: MapLibreMap,
   {
-    places, lines, journey, selectedSlug, activePointSlugs,
+    places, lines, journey, selectedSlug, activePointSlugs, clusterRadius,
   }: MapData & { selectedSlug?: string | null },
 ) {
   map.addSource(PLACES_SOURCE_ID, {
@@ -152,7 +153,7 @@ export function addMapSourcesAndLayers(
       selectedCount: ['+', ['get', 'selected']],
       activeCount: ['+', ['get', 'active']],
     },
-    clusterRadius: PLACES_CLUSTER_RADIUS,
+    clusterRadius: clusterRadius ?? PLACES_CLUSTER_RADIUS,
     clusterMaxZoom: PLACES_CLUSTER_MAX_ZOOM,
   });
   map.addSource(SELECTED_SOURCE_ID, {

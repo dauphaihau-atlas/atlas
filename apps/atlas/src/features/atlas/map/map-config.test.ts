@@ -50,10 +50,22 @@ describe('atlas world view', () => {
 });
 
 describe('atlas place clusters', () => {
-  test('co-located places stay clustered at the maximum zoom', () => {
+  test('cluster radius widens at low zoom and collapses at the maximum zoom', () => {
     expect(PLACES_CLUSTER_RADIUS).toBe(26);
     expect(PLACES_CLUSTER_POINT_RADIUS).toBe(0);
     expect(PLACES_CLUSTER_MAX_ZOOM).toBe(INITIAL_VIEW.maxZoom);
+
+    // Below zoom 5 the widest radius is clamped, including the minimum zoom.
+    expect(placesClusterRadiusAtZoom(INITIAL_VIEW.minZoom)).toBe(80);
+    expect(placesClusterRadiusAtZoom(2)).toBe(80);
+    expect(placesClusterRadiusAtZoom(4.99)).toBe(80);
+    expect(placesClusterRadiusAtZoom(5)).toBe(64);
+    expect(placesClusterRadiusAtZoom(6)).toBe(52);
+    expect(placesClusterRadiusAtZoom(7)).toBe(42);
+    expect(placesClusterRadiusAtZoom(8)).toBe(34);
+    expect(placesClusterRadiusAtZoom(9)).toBe(30);
+    expect(placesClusterRadiusAtZoom(10)).toBe(28);
+    expect(placesClusterRadiusAtZoom(11)).toBe(26);
     expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom - 1)).toBe(26);
     expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom)).toBe(0);
     expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom + 1)).toBe(0);

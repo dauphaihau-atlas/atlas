@@ -160,6 +160,19 @@ describe('map layers', () => {
     ]);
   });
 
+  test('uses the provided cluster radius over the fallback', () => {
+    const map = createMapStub();
+
+    addMapSourcesAndLayers(map as unknown as MapLibreMap, {
+      places: places(place('jerusalem', 'high')),
+      lines: undefined,
+      journey: undefined,
+      clusterRadius: 80,
+    });
+
+    expect(map.sources.get(PLACES_SOURCE_ID)?.clusterRadius).toBe(80);
+  });
+
   test('hid clusters during a journey and restores them when it clears', () => {
     const map = createMapStub();
 

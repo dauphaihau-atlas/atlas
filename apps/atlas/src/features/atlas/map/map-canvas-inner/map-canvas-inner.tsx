@@ -29,7 +29,6 @@ import {
   PLACES_CLUSTER_COUNT_LAYER_ID,
   PLACES_CLUSTER_LAYER_ID,
   PLACES_CLUSTER_MAX_ZOOM,
-  PLACES_CLUSTER_RADIUS,
   PLACES_LAYER_ID,
   PLACES_SOURCE_ID,
   SELECTED_LAYER_ID,
@@ -98,6 +97,7 @@ export default function MapCanvasInner({
   const selectedJourneyIdRef = useRef(selectedJourneyId);
   const selectedSlugRef = useRef(selectedSlug);
   const activePointSlugsRef = useRef(activePointSlugs);
+  const clusterIndexVersionRef = useRef(0);
   const lastFlownSlugRef = useRef<string | null>(null);
   const lastFittedJourneyRef = useRef<string | null>(null);
   const [ping, setPing] = useState<[number, number] | null>(null);
@@ -152,9 +152,12 @@ export default function MapCanvasInner({
     placesRef.current = places;
     activePointSlugsRef.current = activePointSlugs;
 
-    mapRef.current
-      ?.getSource<GeoJSONSource>(PLACES_SOURCE_ID)
-      ?.setData(toMapPlaces(places, selectedSlug, activePointSlugs));
+    const source = mapRef.current?.getSource<GeoJSONSource>(PLACES_SOURCE_ID);
+
+    if (source) {
+      clusterIndexVersionRef.current += 1;
+      source.setData(toMapPlaces(places, selectedSlug, activePointSlugs));
+    }
   }, [activePointSlugs, places, selectedSlug]);
 
   useEffect(() => {
@@ -180,7 +183,7 @@ export default function MapCanvasInner({
     map.addControl(new NavigationControl(), 'top-right');
     map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
 
-    let appliedClusterRadius = PLACES_CLUSTER_RADIUS;
+    let appliedClusterRadius = placesClusterRadiusAtZoom(map.getZoom());
     const syncClusterRadius = () => {
       const source = map.getSource<GeoJSONSource>(PLACES_SOURCE_ID);
 
@@ -195,6 +198,7 @@ export default function MapCanvasInner({
       }
 
       appliedClusterRadius = nextRadius;
+      clusterIndexVersionRef.current += 1;
       void source.setClusterOptions({
         cluster: true,
         clusterRadius: nextRadius,
@@ -202,7 +206,7 @@ export default function MapCanvasInner({
       });
     };
 
-    map.on('zoom', syncClusterRadius);
+    map.on('zoomend', syncClusterRadius);
 
     const handleClick = (event: MapLayerMouseEvent) => {
       const clicked = event.features?.[0];
@@ -249,23 +253,40 @@ export default function MapCanvasInner({
         return;
       }
 
-      void (async () => {
-        if (Number.isFinite(pointCount) && pointCount > 0) {
-          const leaves = await source.getClusterLeaves(
-            clusterId,
-            pointCount,
-            0,
-          );
-          const slugs = samePointSlugs(leaves, { requireAll: true });
+      const clusterVersion = clusterIndexVersionRef.current;
 
-          if (slugs.length > 1) {
-            onSelectPointGroupRef.current(slugs);
+      void (async () => {
+        try {
+          if (Number.isFinite(pointCount) && pointCount > 0) {
+            const leaves = await source.getClusterLeaves(
+              clusterId,
+              pointCount,
+              0,
+            );
+
+            if (clusterVersion !== clusterIndexVersionRef.current) {
+              return;
+            }
+
+            const slugs = samePointSlugs(leaves, { requireAll: true });
+
+            if (slugs.length > 1) {
+              onSelectPointGroupRef.current(slugs);
+              return;
+            }
+          }
+
+          const zoom = await source.getClusterExpansionZoom(clusterId);
+
+          if (clusterVersion !== clusterIndexVersionRef.current) {
             return;
           }
-        }
 
-        const zoom = await source.getClusterExpansionZoom(clusterId);
-        map.easeTo({ center: [lng, lat], zoom });
+          map.easeTo({ center: [lng, lat], zoom });
+        }
+        catch {
+          // Radius/data edits rebuild the cluster index and invalidate old ids.
+        }
       })();
     };
     const handleMouseEnter = () => {
@@ -296,6 +317,8 @@ export default function MapCanvasInner({
 
     map.on('load', () => {
       const journey = selectJourney(journeysRef.current, selectedJourneyIdRef.current);
+      const clusterRadius = placesClusterRadiusAtZoom(map.getZoom());
+      appliedClusterRadius = clusterRadius;
 
       addMapSourcesAndLayers(map, {
         places: placesRef.current,
@@ -303,11 +326,11 @@ export default function MapCanvasInner({
         journey,
         selectedSlug: selectedSlugRef.current,
         activePointSlugs: activePointSlugsRef.current,
+        clusterRadius,
       });
       applyPlaceScope(map, journeyStopSlugs(journey), {
         journeyActive: Boolean(journey),
       });
-      syncClusterRadius();
     });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -319,7 +342,7 @@ export default function MapCanvasInner({
     resizeObserver.observe(container);
 
     return () => {
-      map.off('zoom', syncClusterRadius);
+      map.off('zoomend', syncClusterRadius);
       resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
@@ -577,53 +600,70 @@ export default function MapCanvasInner({
           return true;
         });
 
-      void (async () => {
-        for (const cluster of clusters) {
-          const clusterId = cluster.properties?.['cluster_id'] as number;
-          const pointCount = Number(cluster.properties?.['point_count'] ?? 1);
-          const leaves = await source.getClusterLeaves(
-            clusterId,
-            Math.max(pointCount, 1),
-            0,
-          );
+      const clusterVersion = clusterIndexVersionRef.current;
 
-          if (cancelled || current !== runId) {
+      void (async () => {
+        try {
+          for (const cluster of clusters) {
+            const clusterId = cluster.properties?.['cluster_id'] as number;
+            const pointCount = Number(cluster.properties?.['point_count'] ?? 1);
+            const leaves = await source.getClusterLeaves(
+              clusterId,
+              Math.max(pointCount, 1),
+              0,
+            );
+
+            if (
+              cancelled
+              || current !== runId
+              || clusterVersion !== clusterIndexVersionRef.current
+            ) {
+              return;
+            }
+
+            if (!leaves.some((leaf) => leaf.properties?.['slug'] === selectedSlug)) {
+              continue;
+            }
+
+            const label = translateRef.current('selectedClusterLabel', {
+              name: selectedName,
+            });
+            const key = `${clusterId}:${label}`;
+            const clusterCoordinates = cluster.geometry?.coordinates;
+            const clusterNames = leaves
+              .map((leaf) => leaf.properties?.['name'])
+              .filter((name): name is string => typeof name === 'string');
+
+            setBaseCityLabelExclusions(map, clusterNames);
+
+            if (
+              Array.isArray(clusterCoordinates)
+              && typeof clusterCoordinates[0] === 'number'
+              && typeof clusterCoordinates[1] === 'number'
+            ) {
+              updatePing([clusterCoordinates[0], clusterCoordinates[1]]);
+            }
+
+            if (key !== overlayKey) {
+              overlayKey = key;
+              setSelectedClusterData(map, cluster, label);
+            }
+
             return;
           }
 
-          if (!leaves.some((leaf) => leaf.properties?.['slug'] === selectedSlug)) {
-            continue;
+          if (!cancelled && current === runId) {
+            clear();
           }
-
-          const label = translateRef.current('selectedClusterLabel', {
-            name: selectedName,
-          });
-          const key = `${clusterId}:${label}`;
-          const clusterCoordinates = cluster.geometry?.coordinates;
-          const clusterNames = leaves
-            .map((leaf) => leaf.properties?.['name'])
-            .filter((name): name is string => typeof name === 'string');
-
-          setBaseCityLabelExclusions(map, clusterNames);
-
-          if (
-            Array.isArray(clusterCoordinates)
-            && typeof clusterCoordinates[0] === 'number'
-            && typeof clusterCoordinates[1] === 'number'
-          ) {
-            updatePing([clusterCoordinates[0], clusterCoordinates[1]]);
-          }
-
-          if (key !== overlayKey) {
-            overlayKey = key;
-            setSelectedClusterData(map, cluster, label);
-          }
-
-          return;
         }
-
-        if (!cancelled && current === runId) {
-          clear();
+        catch {
+          if (
+            !cancelled
+            && current === runId
+            && clusterVersion === clusterIndexVersionRef.current
+          ) {
+            clear();
+          }
         }
       })();
     };
