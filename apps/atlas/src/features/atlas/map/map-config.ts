@@ -9,12 +9,15 @@ import type {
 // Bundled editorial style; the app never loads an external style URL.
 export const MAP_STYLE_URL = '/styles/atlas.json';
 
+/** Widest frame the bundled style can paint without empty gray ocean. */
+const WIDEST_ZOOM = 2;
+
 export const INITIAL_VIEW = {
   center: [35.2137, 31.7683] as [number, number],
-  zoom: 5,
-  // Zooming out stops at a continental frame: any wider and the bundled style
-  // runs out of data and shows empty gray ocean.
-  minZoom: 2,
+  // The atlas opens at its widest frame; maxBounds keeps the camera inside the
+  // painted region even when the viewport could show more.
+  zoom: WIDEST_ZOOM,
+  minZoom: WIDEST_ZOOM,
   maxZoom: 22,
   // Broad Eastern-hemisphere footprint: the Levant and the Pauline route west
   // to Rome (12.4964E, 41.9028N) stay inside, while the frame also reaches

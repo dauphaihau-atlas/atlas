@@ -78,7 +78,7 @@ test('atlas zooms out to the continental world view', async ({ page }) => {
 
   await expect(zoomOut).toBeVisible();
 
-  // Zoom out past the default frame until the camera clamps at its minimum.
+  // The map opens at its widest frame; zooming out must stay clamped there.
   for (let step = 0; step < 6; step += 1) {
     await zoomOut.click();
     await page.waitForTimeout(700);

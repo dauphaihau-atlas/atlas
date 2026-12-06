@@ -41,10 +41,10 @@ describe('atlas world view', () => {
     expectInsideBounds([36.1606, 36.2022]); // Antioch
   });
 
-  test('minZoom blocks an empty world and stays below the initial zoom', () => {
+  test('defaults to the widest zoom and blocks an empty world', () => {
     expect(INITIAL_VIEW.minZoom).toBeGreaterThanOrEqual(1);
     expect(INITIAL_VIEW.minZoom).toBeLessThanOrEqual(3);
-    expect(INITIAL_VIEW.minZoom).toBeLessThan(INITIAL_VIEW.zoom);
+    expect(INITIAL_VIEW.zoom).toBe(INITIAL_VIEW.minZoom);
     expect(INITIAL_VIEW.maxZoom).toBe(22);
     expect(INITIAL_VIEW.maxZoom).toBeGreaterThan(INITIAL_VIEW.zoom);
   });
