@@ -92,6 +92,15 @@
     "next": "Tiếp",
     "journeyStopsProgress": "{current} trong {total} điểm dừng hành trình",
     "coordinates": "Tọa độ",
+    "location": {
+      "single": "Nguồn dữ liệu chỉ định vị địa danh này tại một điểm.",
+      "confidence": "Độ tin cậy vị trí",
+      "multiple": "Ứng viên có điểm cao nhất trong {count} ứng viên.",
+      "otherProposals": "Các đề xuất khác",
+      "alternatives": "{count} phương án khác",
+      "source": "Nguồn",
+      "openSourceRecord": "Mở bản ghi nguồn"
+    },
     "loading": "Đang tải…",
     "loadError": "Không tải được dữ liệu này.",
     "pendingLocation": "Địa danh này chưa được định vị trên bản đồ.",
@@ -110,8 +119,6 @@
     "candidates": "Ứng viên",
     "candidatesCount": "{count, plural, =0 {Chưa có ứng viên} other {# ứng viên}}",
     "primary": "Chính",
-    "statusLabel": "Trạng thái",
-    "confidenceLabel": "Độ tin cậy",
     "modernIdentification": "Nhận diện hiện đại",
     "tabs": {
       "overview": "Tổng quan",
@@ -145,10 +152,6 @@
       "medium": "Trung bình",
       "low": "Thấp",
       "uncertain": "Chưa chắc chắn"
-    },
-    "status": {
-      "identified": "Đã nhận diện",
-      "proposed": "Nhận diện đề xuất"
     },
     "referenceLabel": "tham chiếu"
   },

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import type { JourneyFeature } from '@/domains/places';
 
-import { OverviewLabel } from './overview-label';
+import { SectionEyebrow } from './section-eyebrow';
 
 export function JourneyList({
   journeys,
@@ -20,7 +20,7 @@ export function JourneyList({
 
   return (
     <section className="space-y-2">
-      <OverviewLabel>{translate('overview.journeys')}</OverviewLabel>
+      <SectionEyebrow>{translate('overview.journeys')}</SectionEyebrow>
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {journeys.map((journey) => {
           const stopIndex = journey.properties.stops.findIndex(

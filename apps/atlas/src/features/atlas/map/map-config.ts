@@ -131,6 +131,7 @@ export const MAP_COLORS = {
   labelHalo: '#F4F1E9',
   waterway: '#7C9FA6',
   journey: '#A56F4D',
+  // Mirrors the --confidence-* tokens in packages/shared/styles/globals.css.
   confidenceHigh: '#3F7F74',
   confidenceMedium: '#C98A4B',
   confidenceLow: '#A25A3F',

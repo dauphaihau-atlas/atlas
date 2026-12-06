@@ -172,8 +172,11 @@ test('English place panel shows the editorial header and stats on /', async ({ p
 
   await expect(panel.getByText('35.2342, 31.7767')).toBeVisible();
   await expect(panel.getByText('Coordinates', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Status', { exact: true }).first()).toBeVisible();
-  await expect(panel.getByText('Confidence', { exact: true }).first()).toBeVisible();
+  await expect(panel.getByText('Location Confidence', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByTestId('location-confidence').getByText('High', { exact: true }),
+  ).toBeVisible();
+  await expect(panel.getByRole('link', { name: 'Open source record' })).toBeVisible();
 });
 
 test('places without biblical context do not show the generated reference span', async ({ page }) => {
@@ -307,8 +310,10 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(panel.getByText('Tọa độ', { exact: true })).toBeVisible();
   await expect(panel.getByTestId('modern-identification')).toContainText('Nhận diện hiện đại');
   await expect(panel.getByTestId('modern-identification')).toContainText('Jerusalem');
-  await expect(panel.getByText('Độ tin cậy', { exact: true })).toBeVisible();
-  await expect(panel.getByTestId('candidate-confidence')).toHaveText('Cao');
+  await expect(panel.getByText('Độ tin cậy vị trí', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByTestId('location-confidence').getByText('Cao', { exact: true }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Đóng' }).click();
 
@@ -492,29 +497,26 @@ test('panel location tab lists candidates for Libnah', async ({ page }) => {
 
   await panel.getByRole('tab', { name: 'Location' }).click();
 
-  await expect(panel.getByText('7 candidates')).toBeVisible();
+  await expect(panel.getByText('6 alternatives', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Other proposals', { exact: true })).toBeVisible();
 
   const candidates = panel.getByTestId('candidate');
-  await expect(candidates).toHaveCount(7);
-  await expect(panel.getByText('Primary', { exact: true })).toHaveCount(0);
+  await expect(candidates).toHaveCount(6);
 
-  await expect(panel.getByTestId('modern-identification')).toContainText('Modern Identification');
-  await expect(panel.getByTestId('modern-identification')).toContainText('Tell Bornat');
+  const modern = panel.getByTestId('modern-identification');
+  await expect(modern).toContainText('Modern Identification');
+  await expect(modern).toContainText('Tell Bornat');
+  await expect(modern).toContainText('Medium');
 
   const first = candidates.first();
   const second = candidates.nth(1);
 
-  await expect(first.getByText('Modern Identification', { exact: true })).toHaveCount(0);
-  await expect(first.getByText('Status', { exact: true })).toBeVisible();
-  await expect(first.getByText('Confidence', { exact: true })).toBeVisible();
-  await expect(first.getByText('Proposed identification', { exact: true })).toBeVisible();
-  await expect(first.getByTestId('candidate-confidence')).toHaveText('Medium');
-  await expect(first.getByTestId('candidate-confidence')).not.toContainText(/confidence/i);
+  await expect(first).toContainText('Tel Zayit');
+  await expect(first.getByText('Low', { exact: true })).toBeVisible();
+  await expect(first.getByTestId('candidate-confidence')).toContainText('Low');
 
-  await expect(second.getByText('Status', { exact: true })).toBeVisible();
-  await expect(second.getByText('Confidence', { exact: true })).toBeVisible();
-  await expect(second.getByTestId('candidate-confidence')).toHaveText('Low');
-  await expect(second.getByTestId('candidate-confidence')).not.toContainText(/confidence/i);
+  await expect(second).toContainText('Tell es Safi');
+  await expect(second.getByTestId('candidate-confidence')).toContainText('Uncertain');
 });
 
 test('panel location tab resolves the modern identification for Jericho', async ({ page }) => {
@@ -529,17 +531,35 @@ test('panel location tab resolves the modern identification for Jericho', async 
 
   await expect(modernIdentification.getByText('Modern Identification', { exact: true })).toBeVisible();
   await expect(modernIdentification).toContainText('Tell es Sultan');
-  await expect(candidate).toHaveCount(1);
-  await expect(candidate.getByText('Modern Identification', { exact: true })).toHaveCount(0);
-  await expect(candidate.getByText('Status', { exact: true })).toBeVisible();
-  await expect(candidate.getByText('Confidence', { exact: true })).toBeVisible();
-  await expect(candidate.getByTestId('candidate-confidence')).toHaveText('High');
+  await expect(modernIdentification).toContainText('High');
+  await expect(candidate).toHaveCount(0);
+  await expect(panel.getByText('Other proposals', { exact: true })).toHaveCount(0);
 
   const sectionOrder = await panel
-    .locator('[data-testid="modern-identification"], [data-testid="location-coordinates"]')
+    .locator('[data-testid="location-confidence"], [data-testid="location-coordinates"]')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
 
-  expect(sectionOrder).toEqual(['modern-identification', 'location-coordinates']);
+  expect(sectionOrder).toEqual(['location-confidence', 'location-coordinates']);
+});
+
+test('panel location tab separates the primary identification from other proposals', async ({ page }) => {
+  await page.goto('/?place=ur-1');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByRole('tab', { name: 'Location' }).click();
+
+  const primary = panel.getByTestId('modern-identification');
+  const proposals = panel.getByTestId('other-proposals');
+
+  await expect(primary).toContainText('Tell el Muqayyar');
+  await expect(primary).toContainText('Highest-scored of 4 candidates.');
+  await expect(proposals).toBeVisible();
+  await expect(proposals.getByText('3 alternatives', { exact: true })).toBeVisible();
+  await expect(proposals.getByTestId('candidate')).toHaveCount(3);
+  await expect(proposals).toContainText('Urfa');
+  await expect(proposals).toContainText('Bayburt');
+  await expect(proposals).toContainText('Urartu');
 });
 
 test('choosing a shared map point place returns to the chooser on back', async ({ page }) => {

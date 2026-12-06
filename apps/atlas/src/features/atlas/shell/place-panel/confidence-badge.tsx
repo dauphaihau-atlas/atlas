@@ -7,13 +7,19 @@ import { cn } from '@shared/lib/utils';
 import type { PlaceConfidence } from '@/domains/places';
 
 const confidenceClassName: Record<PlaceConfidence, string> = {
-  high: 'border-[#D7B77B]/60 bg-[#D7B77B]/15 text-foreground',
-  medium: 'border-border bg-muted text-foreground',
-  low: 'border-border bg-transparent text-muted-foreground',
-  uncertain: 'border-dashed border-border bg-transparent text-muted-foreground',
+  high: 'border-confidence-high/40 bg-confidence-high/10 text-foreground',
+  medium: 'border-confidence-medium/40 bg-confidence-medium/10 text-foreground',
+  low: 'border-confidence-low/40 bg-confidence-low/10 text-foreground',
+  uncertain: 'border-dashed border-confidence-uncertain/40 bg-confidence-uncertain/10 text-foreground',
 };
 
-export function ConfidenceBadge({ confidence }: { confidence: PlaceConfidence }) {
+export function ConfidenceBadge({
+  confidence,
+  compact = false,
+}: {
+  confidence: PlaceConfidence;
+  compact?: boolean;
+}) {
   const translate = useTranslations('Panel');
 
   return (
@@ -23,7 +29,7 @@ export function ConfidenceBadge({ confidence }: { confidence: PlaceConfidence })
         confidenceClassName[confidence],
       )}
     >
-      {translate(`confidence.${confidence}`)}
+      {translate(`${compact ? 'confidenceLevel' : 'confidence'}.${confidence}`)}
     </span>
   );
 }

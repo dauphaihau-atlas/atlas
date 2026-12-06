@@ -17,7 +17,7 @@ import { ConfidenceBadge } from './confidence-badge';
 import { formatAbbreviatedReference } from './format-reference';
 import { groupReferencesByBook } from './group-references';
 import { JourneyList } from './journey-list';
-import { OverviewLabel, overviewLabelClassName } from './overview-label';
+import { SectionEyebrow, sectionEyebrowClassName } from './section-eyebrow';
 import { ScriptureFootprint } from './scripture-footprint';
 import { buildVerseUrl } from './verse-url';
 
@@ -163,7 +163,7 @@ export function OverviewTab({
       {biblicalContext
         ? (
           <section className="space-y-3">
-            <OverviewLabel>{translate('overview.biblicalContext')}</OverviewLabel>
+            <SectionEyebrow>{translate('overview.biblicalContext')}</SectionEyebrow>
             <p className="font-reading text-[15px] leading-7 text-foreground">
               {biblicalContext}
             </p>
@@ -216,7 +216,7 @@ export function OverviewTab({
             onClick={onShowLocation}
             className="group block w-full rounded-xl border border-border bg-card p-4 text-left transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <span className={overviewLabelClassName}>
+            <span className={sectionEyebrowClassName}>
               {translate('overview.onTheMap')}
             </span>
             <span className="mt-1 block font-serif text-2xl leading-tight font-medium break-words text-foreground">

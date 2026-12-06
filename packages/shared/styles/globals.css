@@ -14,6 +14,10 @@
     --color-chart-3: var(--chart-3);
     --color-chart-2: var(--chart-2);
     --color-chart-1: var(--chart-1);
+    --color-confidence-uncertain: var(--confidence-uncertain);
+    --color-confidence-low: var(--confidence-low);
+    --color-confidence-medium: var(--confidence-medium);
+    --color-confidence-high: var(--confidence-high);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -81,6 +85,10 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    --confidence-high: oklch(0.5507 0.0685 181.08);
+    --confidence-medium: oklch(0.6841 0.1107 64.06);
+    --confidence-low: oklch(0.5456 0.1028 41.02);
+    --confidence-uncertain: oklch(0.6450 0.0073 159.97);
     --radius: 0.625rem;
     --sidebar: #f9f9f9;
     --sidebar-foreground: #20231f;
@@ -124,6 +132,10 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    --confidence-high: oklch(0.5507 0.0685 181.08);
+    --confidence-medium: oklch(0.6841 0.1107 64.06);
+    --confidence-low: oklch(0.5456 0.1028 41.02);
+    --confidence-uncertain: oklch(0.6450 0.0073 159.97);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);

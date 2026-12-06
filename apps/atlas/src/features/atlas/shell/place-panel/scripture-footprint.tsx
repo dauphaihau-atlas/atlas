@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { ReferenceBookGroup } from './group-references';
-import { OverviewLabel } from './overview-label';
+import { SectionEyebrow } from './section-eyebrow';
 
 type TestamentCounts = {
   old: number;
@@ -25,7 +25,7 @@ export function ScriptureFootprint({
 
   return (
     <section className="space-y-2">
-      <OverviewLabel>{translate('overview.footprint')}</OverviewLabel>
+      <SectionEyebrow>{translate('overview.footprint')}</SectionEyebrow>
       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
         <div className="space-y-2">
           <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
