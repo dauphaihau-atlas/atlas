@@ -29,6 +29,8 @@ import {
   LINES_PAINT,
   LINES_SOURCE_ID,
   PLACES_CIRCLE_PAINT,
+  PLACES_CLUSTER_ACTIVE_RING_LAYER_ID,
+  PLACES_CLUSTER_ACTIVE_RING_PAINT,
   PLACES_CLUSTER_COUNT_LAYER_ID,
   PLACES_CLUSTER_COUNT_LAYOUT,
   PLACES_CLUSTER_COUNT_PAINT,
@@ -67,6 +69,7 @@ export const PLACES_POINT_FILTER = ['!', ['has', 'point_count']] as FilterSpecif
 export type PlaceMapFeatureProperties = PlaceFeatureProperties & {
   confidence: PlaceConfidence;
   selected: 0 | 1;
+  active: 0 | 1;
 };
 
 export type PlaceMapFeature = Omit<PlaceFeature, 'properties'> & {
@@ -82,6 +85,7 @@ type MapData = {
   places: PlaceFeatureCollection | undefined;
   lines: PlaceLineFeatureCollection | undefined;
   journey: JourneyFeature | undefined;
+  activePointSlugs?: readonly string[] | null;
 };
 
 const EMPTY_SELECTED: PlaceMapCollection = { type: 'FeatureCollection', features: [] };
@@ -89,6 +93,7 @@ const EMPTY_SELECTED: PlaceMapCollection = { type: 'FeatureCollection', features
 function toMapFeature(
   feature: PlaceFeature,
   selectedSlug: string | null | undefined,
+  activeSlugs?: ReadonlySet<string>,
 ): PlaceMapFeature {
   return {
     ...feature,
@@ -96,6 +101,7 @@ function toMapFeature(
       ...feature.properties,
       confidence: feature.properties.identification.confidence,
       selected: feature.properties.slug === selectedSlug ? 1 : 0,
+      active: activeSlugs?.has(feature.properties.slug) ? 1 : 0,
     },
   };
 }
@@ -104,11 +110,16 @@ function toMapFeature(
 export function toMapPlaces(
   places: PlaceFeatureCollection | undefined,
   selectedSlug?: string | null,
+  activePointSlugs?: readonly string[] | null,
 ): PlaceMapCollection {
+  const activeSlugs = activePointSlugs?.length
+    ? new Set(activePointSlugs)
+    : undefined;
+
   return {
     type: 'FeatureCollection',
     features: (places?.features ?? []).map((feature) =>
-      toMapFeature(feature, selectedSlug)),
+      toMapFeature(feature, selectedSlug, activeSlugs)),
   };
 }
 
@@ -130,15 +141,16 @@ export function toSelectedPlaceData(
 export function addMapSourcesAndLayers(
   map: MapLibreMap,
   {
-    places, lines, journey, selectedSlug, 
+    places, lines, journey, selectedSlug, activePointSlugs,
   }: MapData & { selectedSlug?: string | null },
 ) {
   map.addSource(PLACES_SOURCE_ID, {
     type: 'geojson',
-    data: toMapPlaces(places, selectedSlug),
+    data: toMapPlaces(places, selectedSlug, activePointSlugs),
     cluster: true,
     clusterProperties: {
       selectedCount: ['+', ['get', 'selected']],
+      activeCount: ['+', ['get', 'active']],
     },
     clusterRadius: PLACES_CLUSTER_RADIUS,
     clusterMaxZoom: PLACES_CLUSTER_MAX_ZOOM,
@@ -176,6 +188,18 @@ export function addMapSourcesAndLayers(
     type: 'line',
     source: JOURNEY_SOURCE_ID,
     paint: JOURNEY_LINE_PAINT,
+  });
+  map.addLayer({
+    id: PLACES_CLUSTER_ACTIVE_RING_LAYER_ID,
+    type: 'circle',
+    source: PLACES_SOURCE_ID,
+    filter: [
+      'all',
+      ['has', 'point_count'],
+      ['>', ['get', 'activeCount'], 0],
+      ['==', ['get', 'selectedCount'], 0],
+    ] as FilterSpecification,
+    paint: PLACES_CLUSTER_ACTIVE_RING_PAINT,
   });
   map.addLayer({
     id: PLACES_CLUSTER_LAYER_ID,

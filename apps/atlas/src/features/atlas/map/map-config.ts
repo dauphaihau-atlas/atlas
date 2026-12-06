@@ -37,6 +37,8 @@ export const PLACES_SOURCE_ID = 'places';
 /** Groups places that sit within {@link PLACES_CLUSTER_RADIUS} pixels. */
 export const PLACES_CLUSTER_LAYER_ID = 'places-clusters';
 
+export const PLACES_CLUSTER_ACTIVE_RING_LAYER_ID = 'places-cluster-active-ring';
+
 export const PLACES_CLUSTER_COUNT_LAYER_ID = 'places-cluster-count';
 
 /** Overlay that marks the group containing the selected place. */
@@ -55,11 +57,21 @@ export const SELECTED_CLUSTER_LABEL_LAYER_ID = 'selected-cluster-label';
  */
 export const PLACES_CLUSTER_RADIUS = 26;
 
+/** Shrinks the cluster radius to exact-coordinate groups at the last zoom. */
+export const PLACES_CLUSTER_POINT_RADIUS = 0;
+
 /**
- * The map stops at {@link INITIAL_VIEW.maxZoom}, so clusters persist at every
- * reachable zoom.
+ * Clusters are generated through the map's last zoom. The radius shrinks at
+ * that zoom, so only places sharing an exact coordinate remain grouped while
+ * nearby places render individually.
  */
-export const PLACES_CLUSTER_MAX_ZOOM = 18;
+export const PLACES_CLUSTER_MAX_ZOOM = INITIAL_VIEW.maxZoom;
+
+export function placesClusterRadiusAtZoom(zoom: number): number {
+  return zoom >= INITIAL_VIEW.maxZoom
+    ? PLACES_CLUSTER_POINT_RADIUS
+    : PLACES_CLUSTER_RADIUS;
+}
 
 export const PLACES_LAYER_ID = 'places-markers';
 
@@ -134,6 +146,22 @@ export const PLACES_CLUSTER_CIRCLE_RADIUS: ExpressionSpecification = [
   10, 18,
   50, 22,
 ];
+
+export const PLACES_CLUSTER_ACTIVE_RING_RADIUS: ExpressionSpecification = [
+  'step',
+  ['get', 'point_count'],
+  19,
+  10, 23,
+  50, 27,
+];
+
+export const PLACES_CLUSTER_ACTIVE_RING_PAINT: CircleLayerSpecification['paint'] = {
+  'circle-color': 'transparent',
+  'circle-radius': PLACES_CLUSTER_ACTIVE_RING_RADIUS,
+  'circle-stroke-width': 2,
+  'circle-stroke-color': MAP_COLORS.activeGroup,
+  'circle-stroke-opacity': 0.45,
+};
 
 export const PLACES_CLUSTER_PAINT: CircleLayerSpecification['paint'] = {
   'circle-color': [

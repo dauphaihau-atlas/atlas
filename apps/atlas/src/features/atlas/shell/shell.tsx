@@ -34,7 +34,7 @@ import { useCompactViewport } from '@/features/atlas/shell/filters/use-compact-v
 import { routing } from '@/i18n/routing';
 
 import { Header } from './header/header';
-import { PlacePanel } from './place-panel';
+import { PlacePanel, SamePointPanel } from './place-panel';
 
 function ShellFallback() {
   const translate = useTranslations('Atlas');
@@ -55,6 +55,7 @@ type ParamChanges = {
 
 function ShellContent() {
   const translate = useTranslations('Atlas');
+  const translatePanel = useTranslations('Panel');
   const localeValue = useLocale();
   const locale = (
     routing.locales.some((value) => value === localeValue)
@@ -74,6 +75,7 @@ function ShellContent() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileListOpen, setMobileListOpen] = useState(false);
   const [focusListToken, setFocusListToken] = useState(0);
+  const [samePointSlugs, setSamePointSlugs] = useState<string[] | null>(null);
   const isCompactViewport = useCompactViewport();
 
   const selectedSlug = params.get('place');
@@ -101,6 +103,15 @@ function ShellContent() {
     () => selectAtlasPlaces(placesQuery.data?.features, filters, { facets, journeySlugs }),
     [placesQuery.data, filters, facets, journeySlugs],
   );
+  const samePointPlaces = useMemo(() => {
+    if (!samePointSlugs) {
+      return [];
+    }
+
+    const slugs = new Set(samePointSlugs);
+
+    return filteredPlaces.filter((place) => slugs.has(place.properties.slug));
+  }, [filteredPlaces, samePointSlugs]);
   const filteredCollection = useMemo<PlaceFeatureCollection | undefined>(
     () => (placesQuery.data
       ? { type: 'FeatureCollection', features: filteredPlaces }
@@ -118,6 +129,13 @@ function ShellContent() {
     placesQuery.data,
     pendingQuery.data,
   );
+  const selectedPlaceFromSamePoint = Boolean(
+    selectedSlug
+    && samePointPlaces.some((place) => place.properties.slug === selectedSlug),
+  );
+  const samePointBackLabel = selectedPlaceFromSamePoint
+    ? translatePanel('samePoint.backToGroup', { count: samePointPlaces.length })
+    : undefined;
 
   function updateParams(changes: ParamChanges) {
     const nextParams = new URLSearchParams(params.toString());
@@ -140,6 +158,7 @@ function ShellContent() {
   }
 
   function applyFilters(next: AtlasFilters) {
+    setSamePointSlugs(null);
     const nextParams = new URLSearchParams(params.toString());
     const filterParams = serializeFilters(next);
 
@@ -173,21 +192,31 @@ function ShellContent() {
   }
 
   const selectPlace = (slug: string) => {
+    setSamePointSlugs(null);
+    setMobileListOpen(false);
+    updateParams({ place: slug });
+  };
+
+  const selectPlaceFromSamePoint = (slug: string) => {
     setMobileListOpen(false);
     updateParams({ place: slug });
   };
 
   const selectSearchResult = (result: PlaceSearchResult) => {
+    setSamePointSlugs(null);
     setMobileListOpen(false);
     updateParams({ place: result.slug });
   };
 
   const clearSelection = () => {
+    setSamePointSlugs(null);
     setMobileListOpen(false);
     updateParams({ place: null });
   };
 
   const showPlaceList = () => {
+    setSamePointSlugs(null);
+
     if (selectedSlug) {
       updateParams({ place: null });
     }
@@ -196,12 +225,41 @@ function ShellContent() {
     setFocusListToken((token) => token + 1);
   };
 
+  const openSamePoint = (slugs: string[]) => {
+    if (slugs.length < 2) {
+      return;
+    }
+
+    setSamePointSlugs(slugs);
+    setMobileListOpen(false);
+
+    if (selectedSlug) {
+      updateParams({ place: null });
+    }
+  };
+
+  const backToSamePoint = () => {
+    setMobileListOpen(false);
+    updateParams({ place: null });
+  };
+
+  const closeSamePointChooser = () => {
+    setSamePointSlugs(null);
+    setMobileListOpen(false);
+
+    if (selectedSlug) {
+      updateParams({ place: null });
+    }
+  };
+
   const closeMobilePanel = () => {
+    setSamePointSlugs(null);
     setMobileListOpen(false);
     updateParams({ place: null });
   };
 
   const selectJourney = (journeyId: string) => {
+    setSamePointSlugs(null);
     const journey = journeysQuery.data?.features.find(
       (feature) => feature.properties.id === journeyId,
     );
@@ -273,7 +331,9 @@ function ShellContent() {
                 journeys={journeysQuery.data}
                 selectedSlug={selectedSlug}
                 selectedJourneyId={selectedJourneyId}
+                activePointSlugs={samePointSlugs}
                 onSelectPlace={selectPlace}
+                onSelectPointGroup={openSamePoint}
                 className="absolute inset-0"
               />
             </div>
@@ -337,37 +397,94 @@ function ShellContent() {
           </section>
 
           <aside className="hidden w-[380px] shrink-0 border-l border-border lg:block">
-            <PlacePanel
-              place={selectedPlace}
-              places={filteredPlaces}
-              locale={locale}
-              journeyGuide={selectedJourneyGuide}
-              journeyName={selectedJourney?.properties.name}
-              onClearJourney={clearJourney}
-              onSelectPlace={selectPlace}
-              onClose={clearSelection}
-              focusListToken={focusListToken}
-              className="h-full"
-            />
+            {selectedPlaceFromSamePoint
+              ? (
+                <PlacePanel
+                  place={selectedPlace}
+                  places={filteredPlaces}
+                  locale={locale}
+                  journeyGuide={selectedJourneyGuide}
+                  journeyName={selectedJourney?.properties.name}
+                  onClearJourney={clearJourney}
+                  onSelectPlace={selectPlace}
+                  onClose={backToSamePoint}
+                  backLabel={samePointBackLabel}
+                  focusListToken={focusListToken}
+                  className="h-full"
+                />
+              )
+              : samePointPlaces.length > 1
+                ? (
+                  <SamePointPanel
+                    places={samePointPlaces}
+                    locale={locale}
+                    onSelectPlace={selectPlaceFromSamePoint}
+                    onClose={closeSamePointChooser}
+                    className="h-full"
+                  />
+                )
+                : (
+                  <PlacePanel
+                    place={selectedPlace}
+                    places={filteredPlaces}
+                    locale={locale}
+                    journeyGuide={selectedJourneyGuide}
+                    journeyName={selectedJourney?.properties.name}
+                    onClearJourney={clearJourney}
+                    onSelectPlace={selectPlace}
+                    onClose={clearSelection}
+                    focusListToken={focusListToken}
+                    className="h-full"
+                  />
+                )}
           </aside>
         </div>
 
-        {selectedSlug || mobileListOpen
+        {selectedSlug || mobileListOpen || samePointPlaces.length > 1
           ? (
             <div className="fixed inset-x-0 bottom-0 z-40 max-h-[65svh] overflow-hidden border-t border-border bg-surface shadow-lg lg:hidden">
-              <PlacePanel
-                place={selectedPlace}
-                places={filteredPlaces}
-                locale={locale}
-                journeyGuide={selectedJourneyGuide}
-                journeyName={selectedJourney?.properties.name}
-                onClearJourney={clearJourney}
-                onSelectPlace={selectPlace}
-                onClose={closeMobilePanel}
-                showListClose
-                focusListToken={focusListToken}
-                className="max-h-[65svh]"
-              />
+              {selectedPlaceFromSamePoint
+                ? (
+                  <PlacePanel
+                    place={selectedPlace}
+                    places={filteredPlaces}
+                    locale={locale}
+                    journeyGuide={selectedJourneyGuide}
+                    journeyName={selectedJourney?.properties.name}
+                    onClearJourney={clearJourney}
+                    onSelectPlace={selectPlace}
+                    onClose={backToSamePoint}
+                    backLabel={samePointBackLabel}
+                    showListClose
+                    focusListToken={focusListToken}
+                    className="max-h-[65svh]"
+                  />
+                )
+                : samePointPlaces.length > 1
+                  ? (
+                    <SamePointPanel
+                      places={samePointPlaces}
+                      locale={locale}
+                      onSelectPlace={selectPlaceFromSamePoint}
+                      onClose={closeSamePointChooser}
+                      className="max-h-[65svh]"
+                    />
+                  )
+                  : (
+                    <PlacePanel
+                      place={selectedPlace}
+                      places={filteredPlaces}
+                      locale={locale}
+                      journeyGuide={selectedJourneyGuide}
+                      journeyName={selectedJourney?.properties.name}
+                      onClearJourney={clearJourney}
+                      onSelectPlace={selectPlace}
+                      onClose={closeMobilePanel}
+                      showListClose
+                      focusListToken={focusListToken}
+                      className="max-h-[65svh]"
+                    />
+                  )}
             </div>
           )
           : null}

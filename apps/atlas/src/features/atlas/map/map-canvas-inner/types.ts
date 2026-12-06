@@ -11,7 +11,9 @@ export type MapCanvasProps = {
   journeys: JourneyFeatureCollection | undefined;
   selectedSlug: string | null;
   selectedJourneyId: string | null;
+  activePointSlugs: readonly string[] | null;
   onSelectPlace: (slug: string) => void;
+  onSelectPointGroup: (slugs: string[]) => void;
   className?: string;
 };
 

@@ -19,6 +19,7 @@ export type PlacePanelProps = {
   journeyGuide?: JourneyGuide;
   onSelectPlace: (slug: string) => void;
   onClose: () => void;
+  backLabel?: string;
   showListClose?: boolean;
   className?: string;
   focusListToken?: number;

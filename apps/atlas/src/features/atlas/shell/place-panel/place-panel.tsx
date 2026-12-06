@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -31,6 +31,7 @@ export function PlacePanel({
   journeyGuide,
   onSelectPlace,
   onClose,
+  backLabel,
   showListClose = false,
   className,
   focusListToken,
@@ -98,7 +99,21 @@ export function PlacePanel({
         ? (
           <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col gap-0">
             <div className="shrink-0">
-              <div className="flex items-start justify-between gap-3 px-4 pt-4">
+              {backLabel
+                ? (
+                  <div className="px-4 pt-4">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="inline-flex items-center gap-1.5 rounded-md text-[13px] leading-5 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      <ArrowLeft aria-hidden className="size-4" />
+                      {backLabel}
+                    </button>
+                  </div>
+                )
+                : null}
+              <div className={cn('flex items-start justify-between gap-3 px-4', backLabel ? 'pt-2' : 'pt-4')}>
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <p className="text-[13px] leading-5 font-medium text-muted-foreground">
                     {journeyGuide
@@ -125,14 +140,18 @@ export function PlacePanel({
                     {name}
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label={translate('close')}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <X aria-hidden className="size-4" />
-                </button>
+                {backLabel
+                  ? null
+                  : (
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      aria-label={translate('close')}
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <X aria-hidden className="size-4" />
+                    </button>
+                  )}
               </div>
 
               {referencesQuery.isError

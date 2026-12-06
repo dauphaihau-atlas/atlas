@@ -76,6 +76,13 @@
     "sortMostReferences": "Nhiều tham chiếu nhất",
     "sortNameAsc": "Tên, A–Z",
     "placeListEmpty": "Không có địa danh nào khớp bộ lọc.",
+    "samePoint": {
+      "eyebrow": "Cùng một điểm trên bản đồ",
+      "title": "Chọn một địa danh",
+      "description": "{count, plural, other {# địa danh dùng chung tọa độ này.}}",
+      "footer": "{count, plural, other {# địa danh tại điểm này}}",
+      "backToGroup": "Quay lại {count} địa danh"
+    },
     "close": "Đóng",
     "closeJourney": "Đóng hành trình",
     "journeyEyebrow": "Hành trình",

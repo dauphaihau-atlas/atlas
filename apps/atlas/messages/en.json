@@ -76,6 +76,13 @@
     "sortMostReferences": "Most references",
     "sortNameAsc": "Name, A–Z",
     "placeListEmpty": "No places match these filters.",
+    "samePoint": {
+      "eyebrow": "Same map point",
+      "title": "Choose a place",
+      "description": "{count, plural, one {# place shares this mapped coordinate.} other {# places share this mapped coordinate.}}",
+      "footer": "{count, plural, one {# place at this map point} other {# places at this map point}}",
+      "backToGroup": "Back to {count} places"
+    },
     "close": "Close",
     "closeJourney": "Close journey",
     "journeyEyebrow": "Journey",

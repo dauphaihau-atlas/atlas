@@ -11,6 +11,7 @@ import type {
 
 import {
   JOURNEY_STOPS_SOURCE_ID,
+  PLACES_CLUSTER_ACTIVE_RING_LAYER_ID,
   PLACES_CLUSTER_COUNT_LAYER_ID,
   PLACES_CLUSTER_LAYER_ID,
   PLACES_CLUSTER_MAX_ZOOM,
@@ -98,6 +99,14 @@ describe('place source data', () => {
     expect(original.features[0]?.properties).not.toHaveProperty('confidence');
   });
 
+  test('marks chooser places as active without mutating the collection', () => {
+    const original = places(place('jerusalem', 'high'), place('rome', 'medium'));
+    const source = toMapPlaces(original, null, ['rome']);
+
+    expect(source.features.map((feature) => feature.properties.active)).toEqual([0, 1]);
+    expect(original.features[0]?.properties).not.toHaveProperty('active');
+  });
+
   test('selected data holds only the selected place', () => {
     const collection = places(place('jerusalem', 'high'), place('rome', 'medium'));
 
@@ -122,7 +131,17 @@ describe('map layers', () => {
       cluster: true,
       clusterRadius: PLACES_CLUSTER_RADIUS,
       clusterMaxZoom: PLACES_CLUSTER_MAX_ZOOM,
+      clusterProperties: {
+        selectedCount: ['+', ['get', 'selected']],
+        activeCount: ['+', ['get', 'active']],
+      },
     });
+    expect(map.layers.get(PLACES_CLUSTER_ACTIVE_RING_LAYER_ID)?.filter).toEqual([
+      'all',
+      ['has', 'point_count'],
+      ['>', ['get', 'activeCount'], 0],
+      ['==', ['get', 'selectedCount'], 0],
+    ]);
     expect(map.layers.get(PLACES_CLUSTER_LAYER_ID)?.filter).toEqual(['has', 'point_count']);
     expect(map.layers.get(PLACES_CLUSTER_COUNT_LAYER_ID)?.type).toBe('symbol');
     expect(map.layers.get(PLACES_LAYER_ID)?.filter).toEqual(PLACES_POINT_FILTER);

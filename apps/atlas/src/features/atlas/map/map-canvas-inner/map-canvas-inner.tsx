@@ -29,10 +29,12 @@ import {
   PLACES_CLUSTER_COUNT_LAYER_ID,
   PLACES_CLUSTER_LAYER_ID,
   PLACES_CLUSTER_MAX_ZOOM,
+  PLACES_CLUSTER_RADIUS,
   PLACES_LAYER_ID,
   PLACES_SOURCE_ID,
   SELECTED_LAYER_ID,
   SELECTED_SOURCE_ID,
+  placesClusterRadiusAtZoom,
 } from '../map-config';
 import { EMPTY_LINES, EMPTY_ROUTE } from './constants';
 import {
@@ -52,6 +54,7 @@ import {
   toSelectedPlaceData,
 } from './layers';
 import type { MapCanvasProps } from './types';
+import { samePointSlugs } from './same-point';
 
 setWorkerUrl(MAP_WORKER_URL);
 
@@ -80,7 +83,9 @@ export default function MapCanvasInner({
   journeys,
   selectedSlug,
   selectedJourneyId,
+  activePointSlugs,
   onSelectPlace,
+  onSelectPointGroup,
   className,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -89,8 +94,10 @@ export default function MapCanvasInner({
   const linesRef = useRef(lines);
   const journeysRef = useRef(journeys);
   const onSelectPlaceRef = useRef(onSelectPlace);
+  const onSelectPointGroupRef = useRef(onSelectPointGroup);
   const selectedJourneyIdRef = useRef(selectedJourneyId);
   const selectedSlugRef = useRef(selectedSlug);
+  const activePointSlugsRef = useRef(activePointSlugs);
   const lastFlownSlugRef = useRef<string | null>(null);
   const lastFittedJourneyRef = useRef<string | null>(null);
   const [ping, setPing] = useState<[number, number] | null>(null);
@@ -134,16 +141,21 @@ export default function MapCanvasInner({
   }, [onSelectPlace]);
 
   useEffect(() => {
+    onSelectPointGroupRef.current = onSelectPointGroup;
+  }, [onSelectPointGroup]);
+
+  useEffect(() => {
     selectedSlugRef.current = selectedSlug;
   }, [selectedSlug]);
 
   useEffect(() => {
     placesRef.current = places;
+    activePointSlugsRef.current = activePointSlugs;
 
     mapRef.current
       ?.getSource<GeoJSONSource>(PLACES_SOURCE_ID)
-      ?.setData(toMapPlaces(places, selectedSlug));
-  }, [places, selectedSlug]);
+      ?.setData(toMapPlaces(places, selectedSlug, activePointSlugs));
+  }, [activePointSlugs, places, selectedSlug]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -168,8 +180,46 @@ export default function MapCanvasInner({
     map.addControl(new NavigationControl(), 'top-right');
     map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
 
+    let appliedClusterRadius = PLACES_CLUSTER_RADIUS;
+    const syncClusterRadius = () => {
+      const source = map.getSource<GeoJSONSource>(PLACES_SOURCE_ID);
+
+      if (!source) {
+        return;
+      }
+
+      const nextRadius = placesClusterRadiusAtZoom(map.getZoom());
+
+      if (nextRadius === appliedClusterRadius) {
+        return;
+      }
+
+      appliedClusterRadius = nextRadius;
+      void source.setClusterOptions({
+        cluster: true,
+        clusterRadius: nextRadius,
+        clusterMaxZoom: PLACES_CLUSTER_MAX_ZOOM,
+      });
+    };
+
+    map.on('zoom', syncClusterRadius);
+
     const handleClick = (event: MapLayerMouseEvent) => {
-      const slug = event.features?.[0]?.properties?.['slug'] as unknown;
+      const clicked = event.features?.[0];
+      const slug = clicked?.properties?.['slug'] as unknown;
+
+      if (clicked?.layer?.id === PLACES_LAYER_ID) {
+        const candidates = [
+          ...(event.features ?? []),
+          ...map.queryRenderedFeatures(event.point, { layers: [PLACES_LAYER_ID] }),
+        ];
+        const groupSlugs = samePointSlugs(candidates);
+
+        if (groupSlugs.length > 1) {
+          onSelectPointGroupRef.current(groupSlugs);
+          return;
+        }
+      }
 
       if (typeof slug === 'string') {
         onSelectPlaceRef.current(slug);
@@ -178,6 +228,7 @@ export default function MapCanvasInner({
     const handleClusterClick = (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0];
       const clusterId = feature?.properties?.['cluster_id'] as unknown;
+      const pointCount = Number(feature?.properties?.['point_count']);
       const coordinates = (
         feature?.geometry as { coordinates?: unknown } | undefined
       )?.coordinates;
@@ -198,9 +249,24 @@ export default function MapCanvasInner({
         return;
       }
 
-      void source.getClusterExpansionZoom(clusterId).then((zoom) => {
+      void (async () => {
+        if (Number.isFinite(pointCount) && pointCount > 0) {
+          const leaves = await source.getClusterLeaves(
+            clusterId,
+            pointCount,
+            0,
+          );
+          const slugs = samePointSlugs(leaves, { requireAll: true });
+
+          if (slugs.length > 1) {
+            onSelectPointGroupRef.current(slugs);
+            return;
+          }
+        }
+
+        const zoom = await source.getClusterExpansionZoom(clusterId);
         map.easeTo({ center: [lng, lat], zoom });
-      });
+      })();
     };
     const handleMouseEnter = () => {
       map.getCanvas().style.cursor = 'pointer';
@@ -236,10 +302,12 @@ export default function MapCanvasInner({
         lines: linesRef.current,
         journey,
         selectedSlug: selectedSlugRef.current,
+        activePointSlugs: activePointSlugsRef.current,
       });
       applyPlaceScope(map, journeyStopSlugs(journey), {
         journeyActive: Boolean(journey),
       });
+      syncClusterRadius();
     });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -251,6 +319,7 @@ export default function MapCanvasInner({
     resizeObserver.observe(container);
 
     return () => {
+      map.off('zoom', syncClusterRadius);
       resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
@@ -564,7 +633,7 @@ export default function MapCanvasInner({
         return;
       }
 
-      if (map.getZoom() >= PLACES_CLUSTER_MAX_ZOOM) {
+      if (map.getZoom() > PLACES_CLUSTER_MAX_ZOOM) {
         setSelectedClusterData(map, null, '');
         updatePing(selectedCoordinates);
         return;

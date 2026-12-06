@@ -492,6 +492,72 @@ test('panel location tab resolves the modern identification for Jericho', async 
   expect(sectionOrder).toEqual(['modern-identification', 'location-coordinates']);
 });
 
+test('choosing a shared map point place returns to the chooser on back', async ({ page }) => {
+  await page.goto('/?place=tarshish-1');
+
+  const panel = page.getByRole('complementary');
+
+  await expect(panel.getByRole('heading', { name: 'Tarshish' })).toBeVisible();
+  await expect(page.getByText('30 km', { exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+
+  for (let step = 0; step < 12; step += 1) {
+    if (await page.getByText('1 km', { exact: true }).isVisible()) {
+      break;
+    }
+
+    await zoomIn.click();
+    await page.waitForTimeout(700);
+  }
+
+  await expect(page.getByText('1 km', { exact: true })).toBeVisible();
+
+  const map = page.getByTestId('atlas-map');
+  const box = await map.boundingBox();
+  const ping = await page.getByTestId('selected-ping').boundingBox();
+
+  expect(box).not.toBeNull();
+  expect(ping).not.toBeNull();
+
+  if (!box || !ping) {
+    return;
+  }
+
+  await map.click({
+    position: {
+      x: (ping.x - box.x) + (ping.width / 2),
+      y: (ping.y - box.y) + (ping.height / 2),
+    },
+  });
+
+  const chooser = panel.getByTestId('same-point-panel');
+
+  await expect(chooser).toBeVisible();
+
+  const rows = chooser.getByTestId('same-point-row');
+
+  await expect(rows).toHaveCount(3);
+  await expect(rows.filter({ hasText: 'Tarshish' })).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Tartessos' })).toHaveCount(1);
+
+  await rows.filter({ hasText: 'Tartessos' }).click();
+
+  await expect(page).toHaveURL(/place=tartessos/);
+  await expect(panel.getByRole('heading', { name: 'Tartessos' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Close' })).toHaveCount(0);
+
+  await panel.getByRole('button', { name: 'Back to 3 places' }).click();
+
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(chooser).toBeVisible();
+
+  await chooser.getByRole('button', { name: 'Close' }).click();
+
+  await expect(panel.getByRole('heading', { name: 'Place list' })).toBeVisible();
+});
+
 test('journey menu lists each journey with its route summary', async ({ page }) => {
   await page.goto('/');
 

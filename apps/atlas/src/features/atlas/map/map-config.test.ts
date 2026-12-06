@@ -4,8 +4,10 @@ import {
   INITIAL_VIEW,
   MAP_COLORS,
   PLACES_CLUSTER_MAX_ZOOM,
+  PLACES_CLUSTER_POINT_RADIUS,
   PLACES_CLUSTER_RADIUS,
   PLACE_CONFIDENCE_COLOR_EXPRESSION,
+  placesClusterRadiusAtZoom,
 } from './map-config';
 
 const [[minLng, minLat], [maxLng, maxLat]] = INITIAL_VIEW.maxBounds;
@@ -48,10 +50,13 @@ describe('atlas world view', () => {
 });
 
 describe('atlas place clusters', () => {
-  test('groups persist through every reachable zoom', () => {
+  test('co-located places stay clustered at the maximum zoom', () => {
     expect(PLACES_CLUSTER_RADIUS).toBe(26);
-    expect(PLACES_CLUSTER_MAX_ZOOM).toBe(18);
-    expect(PLACES_CLUSTER_MAX_ZOOM).toBeGreaterThan(INITIAL_VIEW.maxZoom);
+    expect(PLACES_CLUSTER_POINT_RADIUS).toBe(0);
+    expect(PLACES_CLUSTER_MAX_ZOOM).toBe(INITIAL_VIEW.maxZoom);
+    expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom - 1)).toBe(26);
+    expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom)).toBe(0);
+    expect(placesClusterRadiusAtZoom(INITIAL_VIEW.maxZoom + 1)).toBe(0);
   });
 
   test('confidence expression colors each level and falls back to uncertain', () => {
