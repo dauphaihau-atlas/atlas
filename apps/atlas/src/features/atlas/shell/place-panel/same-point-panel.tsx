@@ -123,7 +123,7 @@ export function SamePointPanel({
                         <span className="mt-1 block text-xs leading-5 text-muted-foreground">
                           {translate(`category.${category}`)}
                           <span aria-hidden className="mx-1.5">·</span>
-                          {translate(`confidenceLevel.${identification.confidence}`)}
+                          {translate(`confidence.${identification.confidence}`)}
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-0.5">

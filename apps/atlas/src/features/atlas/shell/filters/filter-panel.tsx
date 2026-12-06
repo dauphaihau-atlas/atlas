@@ -325,7 +325,7 @@ export function FilterPanel({
               onClick={() => setConfidence(undefined)}
               className={optionClassName(!draft.confidence)}
             >
-              <span>{translate('anyConfidence')}</span>
+              <span>{translate('all')}</span>
             </button>
             {CONFIDENCES.map((confidence) => (
               <button
@@ -353,7 +353,7 @@ export function FilterPanel({
               onClick={clearCategories}
               className={optionClassName(draft.categories.length === 0)}
             >
-              <span>{translate('allTypes')}</span>
+              <span>{translate('all')}</span>
             </button>
             {CATEGORIES.map((category) => {
               const pressed = draft.categories.includes(category);

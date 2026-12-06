@@ -40,7 +40,6 @@
     "noBooks": "Không tìm thấy sách",
     "countsNote": "Số lượng tính theo khung nhìn, tìm kiếm và các bộ lọc khác.",
     "confidence": "Độ tin cậy",
-    "anyConfidence": "Mọi độ tin cậy",
     "confidenceLevels": {
       "high": "Cao",
       "medium": "Trung bình",
@@ -48,7 +47,6 @@
       "uncertain": "Chưa rõ"
     },
     "placeTypes": "Loại địa danh",
-    "allTypes": "Tất cả loại",
     "types": {
       "city": "Khu định cư",
       "region": "Vùng đất",

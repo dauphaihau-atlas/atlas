@@ -40,7 +40,6 @@
     "noBooks": "No books found",
     "countsNote": "Counts include the current view, search, and other filters.",
     "confidence": "Confidence",
-    "anyConfidence": "Any confidence",
     "confidenceLevels": {
       "high": "High",
       "medium": "Medium",
@@ -48,7 +47,6 @@
       "uncertain": "Unknown"
     },
     "placeTypes": "Place types",
-    "allTypes": "All types",
     "types": {
       "city": "Settlement",
       "region": "Region",

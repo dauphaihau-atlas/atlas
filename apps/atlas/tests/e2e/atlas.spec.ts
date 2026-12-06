@@ -920,12 +920,10 @@ test('filter panel exposes facet fields and closes with its close button', async
   const buttons = dialog.getByRole('button');
 
   for (const label of [
-    'All types',
     'Settlement',
     'Region',
     'Other feature',
     'Waterway',
-    'Any confidence',
     'High',
     'Medium',
     'Low',
@@ -937,6 +935,15 @@ test('filter panel exposes facet fields and closes with its close button', async
 
     await expect(chip).toBeVisible();
     await expect(chip).toHaveText(label);
+  }
+
+  for (const group of ['Testament', 'Confidence', 'Place types']) {
+    const chip = dialog
+      .getByRole('group', { name: group })
+      .getByRole('button', { name: 'All', exact: true });
+
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveText('All');
   }
 
   await expect(dialog.getByRole('button', { name: /^Show 1,335 places/ })).toBeVisible();
@@ -1121,7 +1128,11 @@ test('filter panel reset only clears the draft until Show is pressed', async ({ 
   await dialog.getByRole('button', { name: 'Reset filters' }).click();
 
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /^All types/ })).toHaveAttribute(
+  await expect(
+    dialog
+      .getByRole('group', { name: 'Place types' })
+      .getByRole('button', { name: 'All', exact: true }),
+  ).toHaveAttribute(
     'aria-pressed',
     'true',
   );
