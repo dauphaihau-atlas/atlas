@@ -31,7 +31,7 @@ export type PlaceLocale = (typeof PLACE_LOCALES)[number];
 /** Locale served when a request asks for one the catalog does not have. */
 export const DEFAULT_PLACE_LOCALE: PlaceLocale = 'en';
 
-/** Localized display names for a place; Vietnamese falls back to English. */
+/** Localized display names for a place; Vietnamese falls back to English when absent. */
 export interface PlaceLocalizedNames {
   readonly vi?: string;
   readonly en: string;

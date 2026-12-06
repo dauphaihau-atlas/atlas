@@ -26,9 +26,11 @@ sources the import pipeline and the editorial files draw on.
   references and maps them to the NABRE and KPV display editions. OpenBible
   supplies no deuterocanonical references, and no editorial reference set
   remains, so those references are absent.
-- The imported places carry English names only; the Vietnamese locale falls
-  back to English. Authored Biblical context and key passage ids are localized
-  independently of the imported name.
+- The imported places carry English names only. Vietnamese display names come
+  from the editorial overlay in `src/sources/place-names.vi.ts`, keyed by
+  imported slug and modern-site id; unlisted records fall back to English.
+  Stale overlay keys fail generation. Authored Biblical context and key passage
+  ids are localized independently of the imported name.
 - Journeys and eras are editorial (`src/sources/journeys.ts`,
   `src/sources/eras.ts`) and reference OpenBible place slugs; journeys are
   stops-only with empty `referenceIds`. There is no traditions dataset or artifact.

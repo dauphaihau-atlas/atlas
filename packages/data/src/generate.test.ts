@@ -275,6 +275,19 @@ describe('place artifacts', () => {
     );
   });
 
+  test('keeps the English name as a Vietnamese search alias', () => {
+    const feature = collection(buildPlaceArtifacts(FIXTURE_SOURCE), 'vi').features.find(
+      (entry) => entry.id === 'alpha',
+    )!;
+
+    expect(feature.properties.name).toBe('An-pha');
+    expect(feature.properties.alternativeNames).toEqual([
+      'Alpha',
+      'Alpha alias',
+      'An-pha cổ',
+    ]);
+  });
+
   test('serializes alternative names on the feature', () => {
     const feature = collection(buildPlaceArtifacts(FIXTURE_SOURCE), 'en').features.find(
       (entry) => entry.id === 'alpha',

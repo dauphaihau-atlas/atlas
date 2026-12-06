@@ -169,6 +169,32 @@ export function computeVersion(source: PlacesSource): string {
     .slice(0, 8);
 }
 
+/**
+ * Vietnamese display names keep the English name as a search alias, because
+ * the localized dataset is the only one the client sees and search/filter
+ * match against `name` and `alternativeNames`.
+ */
+function localizedPlaceNames(
+  place: PlaceRecord,
+  locale: PlaceLocale,
+): { name: string; alternativeNames: string[] } {
+  const name = place.name[locale] ?? place.name.en;
+  const alternativeNames = place.alternativeNames ?? [];
+  if (
+    locale !== 'vi'
+    || place.name.vi === undefined
+    || place.name.vi === place.name.en
+  ) {
+    return { name, alternativeNames: [...alternativeNames] };
+  }
+
+  const merged = [place.name.en, ...alternativeNames];
+  return {
+    name,
+    alternativeNames: merged.filter((value, index) => merged.indexOf(value) === index),
+  };
+}
+
 function buildFeatureCollection(
   source: PlacesSource,
   locale: PlaceLocale,
@@ -186,6 +212,8 @@ function buildFeatureCollection(
         );
       }
 
+      const { name, alternativeNames } = localizedPlaceNames(place, locale);
+
       return {
         type: 'Feature' as const,
         id: place.slug,
@@ -195,8 +223,8 @@ function buildFeatureCollection(
         },
         properties: {
           slug: place.slug,
-          name: place.name[locale] ?? place.name.en,
-          alternativeNames: place.alternativeNames ?? [],
+          name,
+          alternativeNames,
           biblicalContext: place.biblicalContext?.[locale] ?? place.biblicalContext?.en,
           keyReferenceIds: place.keyReferenceIds,
           category: place.category,

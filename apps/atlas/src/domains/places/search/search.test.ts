@@ -79,6 +79,13 @@ describe('searchPlaces', () => {
       .toEqual(['jordan']);
   });
 
+  test('matches the English name through the Vietnamese search alias', () => {
+    const jerusalem = place('jerusalem', 'Giê-ru-sa-lem', 'city', ['Jerusalem']);
+
+    expect(searchPlaces('JERUSALEM', [jerusalem], []).map((result) => result.slug))
+      .toEqual(['jerusalem']);
+  });
+
   test('includes pending places and marks their kind', () => {
     const [result] = searchPlaces('e-den', places, pending);
 
