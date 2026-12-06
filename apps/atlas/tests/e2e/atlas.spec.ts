@@ -509,14 +509,28 @@ test('panel location tab lists candidates for Libnah', async ({ page }) => {
   await expect(modern).toContainText('Medium');
 
   const first = candidates.first();
-  const second = candidates.nth(1);
+  const last = candidates.last();
 
-  await expect(first).toContainText('Tel Zayit');
   await expect(first.getByText('Low', { exact: true })).toBeVisible();
   await expect(first.getByTestId('candidate-confidence')).toContainText('Low');
 
-  await expect(second).toContainText('Tell es Safi');
-  await expect(second.getByTestId('candidate-confidence')).toContainText('Uncertain');
+  await expect(last).toContainText('Tell es Safi');
+  await expect(last.getByTestId('candidate-confidence')).toContainText('Uncertain');
+});
+
+test('panel location tab orders other proposals by confidence', async ({ page }) => {
+  await page.goto('/?place=mount-sinai');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByRole('tab', { name: 'Location' }).click();
+  await panel.getByTestId('other-proposals').waitFor();
+
+  const badges = await panel.getByTestId('candidate-confidence').allInnerTexts();
+  const confidenceOrder = ['High', 'Medium', 'Low', 'Uncertain'];
+  const ranks = badges.map((badge) => confidenceOrder.indexOf(badge.trim()));
+
+  expect(ranks).toEqual([...ranks].sort((left, right) => left - right));
 });
 
 test('panel location tab resolves the modern identification for Jericho', async ({ page }) => {
@@ -540,6 +554,45 @@ test('panel location tab resolves the modern identification for Jericho', async 
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
 
   expect(sectionOrder).toEqual(['location-confidence', 'location-coordinates']);
+});
+
+test('panel location tab exposes identification and scoring accordions', async ({ page }) => {
+  await page.goto('/?place=ur-1');
+
+  const panel = page.getByRole('complementary');
+
+  await panel.getByRole('tab', { name: 'Location' }).click();
+
+  const locationTab = panel.getByRole('tabpanel', { name: 'Location' });
+  const widthBefore = await locationTab.evaluate((element) => element.clientWidth);
+  await expect(locationTab).toHaveCSS('scrollbar-gutter', 'stable');
+
+  const chosenTrigger = panel.getByRole('button', {
+    name: 'How this location was chosen',
+  });
+  const chosen = panel.getByTestId('location-chosen');
+
+  await expect(chosenTrigger).toHaveAttribute('aria-expanded', 'false');
+  await chosenTrigger.click();
+  await expect(chosenTrigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(chosen.getByText('Identification chain', { exact: true })).toBeVisible();
+  await expect(chosen.getByText('Identification score 703', { exact: true })).toBeVisible();
+  await expect(chosen.getByText('About 5 m', { exact: true })).toBeVisible();
+  await expect(chosen.getByRole('link', { name: 'OpenBible' })).toBeVisible();
+
+  const scoringTrigger = panel.getByRole('button', {
+    name: 'Confidence & source scoring',
+  });
+  const scoring = panel.getByTestId('location-scoring');
+
+  await scoringTrigger.click();
+  await expect(scoringTrigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(scoring.getByText('Urfa', { exact: true })).toBeVisible();
+  await expect(scoring.getByText('53', { exact: true })).toBeVisible();
+  await expect(scoring.getByText('Bayburt', { exact: true })).toBeVisible();
+  await expect(scoring.getByText('22', { exact: true })).toBeVisible();
+
+  expect(await locationTab.evaluate((element) => element.clientWidth)).toBe(widthBefore);
 });
 
 test('panel location tab separates the primary identification from other proposals', async ({ page }) => {

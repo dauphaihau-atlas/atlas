@@ -8,11 +8,32 @@ export type PlaceConfidence = 'high' | 'medium' | 'low' | 'uncertain';
 
 export type PlaceTier = 1 | 2 | 3;
 
+export type PlaceSource = {
+  dataset: 'openbible' | 'editorial';
+  datasetRecordId?: string;
+  license: string;
+  url?: string;
+};
+
+export type PlaceExternalIds = {
+  openbible?: string;
+  wikidata?: string;
+  pleiades?: string;
+};
+
+export type PlaceIdentificationScore = {
+  timeTotal?: number;
+  voteTotal?: number;
+  voteAverage?: number;
+  bestPathScore?: number;
+};
+
 export type PlaceIdentification = {
   id: string;
   modernSiteId: string;
   status: PlaceIdentificationStatus;
   confidence: PlaceConfidence;
+  score?: PlaceIdentificationScore;
 };
 
 export type PlaceFeatureCandidate = PlaceIdentification & {
@@ -30,12 +51,8 @@ export type PlaceFeatureProperties = {
   alternativeNames?: string[];
   biblicalContext?: string;
   keyReferenceIds?: string[];
-  source?: {
-    dataset: 'openbible' | 'editorial';
-    datasetRecordId?: string;
-    license: string;
-    url?: string;
-  };
+  externalIds?: PlaceExternalIds;
+  source?: PlaceSource;
 };
 
 export type PlaceFeature = {

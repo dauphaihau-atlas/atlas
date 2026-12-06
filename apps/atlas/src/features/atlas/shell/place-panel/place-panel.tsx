@@ -229,7 +229,7 @@ export function PlacePanel({
 
             <TabsContent
               value="overview"
-              className="min-h-0 flex-1 overflow-y-auto p-4"
+              className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable]"
             >
               <OverviewTab
                 place={place}
@@ -248,7 +248,7 @@ export function PlacePanel({
 
             <TabsContent
               value="references"
-              className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
+              className="app-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-4 [scrollbar-gutter:stable]"
             >
               <ReferencesList
                 references={references}
@@ -261,7 +261,7 @@ export function PlacePanel({
 
             <TabsContent
               value="location"
-              className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4"
+              className="app-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto p-4 [scrollbar-gutter:stable]"
             >
               <LocationTab place={place} locale={locale} />
             </TabsContent>

@@ -5,14 +5,45 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import {
+  CONFIDENCE_ORDER,
   useModernSites,
+  type ModernSite,
   type PlaceLocale,
   type SelectedPlace,
 } from '@/domains/places';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { formatCoordinates } from './format-coordinates';
+import { LocationAccordions } from './location-accordions';
 import { SectionEyebrow } from './section-eyebrow';
+
+const confidenceRank = new Map(
+  CONFIDENCE_ORDER.map((confidence, index) => [confidence, index]),
+);
+
+const sourceNames: Readonly<Record<string, string>> = {
+  'openstreetmap.org': 'OpenStreetMap',
+  'wikipedia.org': 'Wikipedia',
+  'wikidata.org': 'Wikidata',
+};
+
+function coordinateSourceName(site: ModernSite | undefined) {
+  const url = site?.source?.url;
+
+  if (!url) {
+    return site?.coordSource === 'manual' ? 'Manual' : undefined;
+  }
+
+  try {
+    const host = new URL(url).hostname.replace(/^www\./u, '');
+    const match = Object.entries(sourceNames).find(([domain]) => host.endsWith(domain));
+
+    return match?.[1] ?? 'OpenBible';
+  }
+  catch {
+    return undefined;
+  }
+}
 
 export function LocationTab({
   place,
@@ -23,8 +54,8 @@ export function LocationTab({
 }) {
   const translate = useTranslations('Panel');
   const modernSites = useModernSites(locale);
-  const modernSiteNames = useMemo(
-    () => new Map((modernSites.data ?? []).map((site) => [site.id, site.name])),
+  const modernSitesById = useMemo(
+    () => new Map((modernSites.data ?? []).map((site) => [site.id, site])),
     [modernSites.data],
   );
 
@@ -38,11 +69,33 @@ export function LocationTab({
 
   const properties = place.feature.properties;
   const identification = properties.identification;
-  const otherProposals = properties.identifications.filter(
-    (candidate) => !candidate.primary,
-  );
+  const primarySite = modernSitesById.get(identification.modernSiteId);
+  const otherProposals = properties.identifications
+    .filter((candidate) => !candidate.primary)
+    .sort((left, right) => {
+      const rank = (confidenceRank.get(left.confidence) ?? CONFIDENCE_ORDER.length) -
+        (confidenceRank.get(right.confidence) ?? CONFIDENCE_ORDER.length);
+
+      if (rank !== 0) {
+        return rank;
+      }
+
+      return (modernSitesById.get(left.modernSiteId)?.name ?? left.modernSiteId)
+        .localeCompare(modernSitesById.get(right.modernSiteId)?.name ?? right.modernSiteId);
+    });
+  const scoredProposals = otherProposals
+    .filter((candidate) => candidate.score?.timeTotal !== undefined)
+    .sort((left, right) => (
+      (right.score?.timeTotal ?? 0) - (left.score?.timeTotal ?? 0)
+      || (modernSitesById.get(left.modernSiteId)?.name ?? left.modernSiteId)
+        .localeCompare(modernSitesById.get(right.modernSiteId)?.name ?? right.modernSiteId)
+    ));
   const modernSiteFallback = modernSites.isLoading ? translate('loading') : '—';
-  const modernSiteName = modernSiteNames.get(identification.modernSiteId);
+  const modernSiteName = primarySite?.name;
+  const primaryScore = identification.score?.timeTotal ?? identification.score?.bestPathScore;
+  const coordinateSource = coordinateSourceName(primarySite);
+  const coordinateSourceUrl = primarySite?.source?.url;
+  const precisionMeters = primarySite?.precisionMeters;
   const source = properties.source;
   const sourceLicense = source?.license.replace(/-/gu, ' ');
   const sourceLabel = source?.dataset === 'openbible' ? 'OpenBible' : 'Elora';
@@ -108,7 +161,7 @@ export function LocationTab({
                   className="flex items-center justify-between gap-3 px-4 py-2.5"
                 >
                   <p className="min-w-0 truncate text-[13px] leading-5 font-medium text-foreground">
-                    {modernSiteNames.get(candidate.modernSiteId) ?? '—'}
+                    {modernSitesById.get(candidate.modernSiteId)?.name ?? '—'}
                   </p>
                   <span
                     data-testid="candidate-confidence"
@@ -123,24 +176,53 @@ export function LocationTab({
         )
         : null}
 
+      <LocationAccordions
+        confidence={identification.confidence}
+        modernSiteName={modernSiteName ?? modernSiteFallback}
+        primaryScore={primaryScore}
+        precisionMeters={precisionMeters}
+        coordinateSource={coordinateSource}
+        coordinateSourceUrl={coordinateSourceUrl}
+        scoredCandidates={scoredProposals.map((candidate) => ({
+          id: candidate.id,
+          name: modernSitesById.get(candidate.modernSiteId)?.name ?? '—',
+          score: candidate.score?.timeTotal,
+        }))}
+      />
+
       {source
         ? (
           <section className="space-y-2" data-testid="location-source">
             <SectionEyebrow>{translate('location.source')}</SectionEyebrow>
             <div className="space-y-1.5">
-              {source.url
-                ? (
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-md text-[13px] leading-5 font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    {translate('location.openSourceRecord')}
-                    <ArrowUpRight aria-hidden className="size-3.5" />
-                  </a>
-                )
-                : null}
+              <div className="flex flex-wrap items-center gap-3">
+                {source.url
+                  ? (
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md text-[13px] leading-5 font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      {translate('location.openSourceRecord')}
+                      <ArrowUpRight aria-hidden className="size-3.5" />
+                    </a>
+                  )
+                  : null}
+                {properties.externalIds?.wikidata
+                  ? (
+                    <a
+                      href={`https://www.wikidata.org/wiki/${properties.externalIds.wikidata}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md text-[13px] leading-5 font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      Wikidata {properties.externalIds.wikidata}
+                      <ArrowUpRight aria-hidden className="size-3.5" />
+                    </a>
+                  )
+                  : null}
+              </div>
               <p className="text-[11px] leading-4 text-muted-foreground">
                 {sourceLabel} · {sourceLicense}
                 {source.datasetRecordId ? ` · ${source.datasetRecordId}` : ''}

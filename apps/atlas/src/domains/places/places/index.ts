@@ -7,9 +7,12 @@ export type {
   PlaceFeature,
   PlaceFeatureCandidate,
   PlaceFeatureCollection,
+  PlaceExternalIds,
   PlaceFeatureProperties,
   PlaceIdentification,
+  PlaceIdentificationScore,
   PlaceIdentificationStatus,
   PlaceLocale,
+  PlaceSource,
   PlaceTier,
 } from './places-types';

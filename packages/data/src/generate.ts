@@ -36,6 +36,8 @@ import {
 } from './validate';
 
 const SCHEMA_VERSION = 8 as const;
+/** Bump when the artifact shape changes without a source-data change. */
+const ARTIFACT_REVISION = 2 as const;
 const OPENBIBLE_LICENSE = 'CC-BY-4.0';
 const OSM_LICENSE = 'ODbL-1.0';
 const EDITORIAL_LICENSE = 'proprietary';
@@ -161,7 +163,7 @@ function canonicalSharedSource(source: PlacesSource): string {
 /** First 8 hex chars of the SHA-256 of the canonical shared source. */
 export function computeVersion(source: PlacesSource): string {
   return createHash('sha256')
-    .update(`v${SCHEMA_VERSION}:`)
+    .update(`v${SCHEMA_VERSION}:${ARTIFACT_REVISION}:`)
     .update(canonicalSharedSource(source))
     .digest('hex')
     .slice(0, 8);
@@ -199,12 +201,14 @@ function buildFeatureCollection(
           keyReferenceIds: place.keyReferenceIds,
           category: place.category,
           tier: place.tier,
+          externalIds: place.externalIds,
           source: place.source,
           identification: {
             id: identification.id,
             modernSiteId: identification.modernSiteId,
             status: identification.status,
             confidence: identification.confidence,
+            score: identification.score,
           },
           identifications: [...place.identifications]
             .sort((left, right) => (
@@ -217,6 +221,7 @@ function buildFeatureCollection(
               status: candidate.status,
               confidence: candidate.confidence,
               primary: candidate.primary === true,
+              score: candidate.score,
             })),
           identificationCount: place.identifications.length,
         },
@@ -275,6 +280,9 @@ function buildModernSitesArtifact(
     .map((site: ModernSite) => ({
       id: site.id,
       name: site.name[locale] ?? site.name.en,
+      precisionMeters: site.precisionMeters,
+      coordSource: site.coordSource,
+      source: site.source,
     }));
 }
 

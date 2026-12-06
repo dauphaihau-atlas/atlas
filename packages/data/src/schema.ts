@@ -232,10 +232,17 @@ export interface PlaceFeatureIdentification {
   modernSiteId: string;
   status: IdentificationStatus;
   confidence: IdentificationConfidence;
+  score?: IdentificationScore;
 }
 
 export interface PlaceFeatureCandidate extends PlaceFeatureIdentification {
   primary: boolean;
+}
+
+export interface PlaceExternalIds {
+  openbible?: string;
+  wikidata?: string;
+  pleiades?: string;
 }
 
 export interface PlaceFeatureProperties {
@@ -244,6 +251,7 @@ export interface PlaceFeatureProperties {
   alternativeNames: string[];
   biblicalContext?: string;
   keyReferenceIds?: string[];
+  externalIds?: PlaceExternalIds;
   category: PlaceCategory;
   tier: PlaceTier;
   identification: PlaceFeatureIdentification;
@@ -311,6 +319,9 @@ export interface PlaceLineFeatureCollection {
 export interface LocalizedModernSite {
   id: string;
   name: string;
+  precisionMeters?: number;
+  coordSource?: ModernSiteCoordSource;
+  source?: PlaceSource;
 }
 
 /** A localized canonical book. */
