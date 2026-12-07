@@ -8,6 +8,7 @@ import {
   CONFIDENCE_ORDER,
   useModernSites,
   type ModernSite,
+  type PlaceDetail,
   type PlaceLocale,
   type SelectedPlace,
 } from '@/domains/places';
@@ -47,10 +48,16 @@ function coordinateSourceName(site: ModernSite | undefined) {
 
 export function LocationTab({
   place,
+  detail,
   locale,
+  isLoading,
+  isError,
 }: {
   place: SelectedPlace;
+  detail: PlaceDetail | undefined;
   locale: PlaceLocale;
+  isLoading: boolean;
+  isError: boolean;
 }) {
   const translate = useTranslations('Panel');
   const modernSites = useModernSites(locale);
@@ -67,10 +74,23 @@ export function LocationTab({
     );
   }
 
-  const properties = place.feature.properties;
-  const identification = properties.identification;
+  if (isError) {
+    return (
+      <p role="alert" className="text-sm text-muted-foreground">
+        {translate('loadError')}
+      </p>
+    );
+  }
+
+  if (!detail) {
+    return isLoading
+      ? <p className="text-sm text-muted-foreground">{translate('loading')}</p>
+      : null;
+  }
+
+  const identification = place.feature.properties.identification;
   const primarySite = modernSitesById.get(identification.modernSiteId);
-  const otherProposals = properties.identifications
+  const otherProposals = detail.identifications
     .filter((candidate) => !candidate.primary)
     .sort((left, right) => {
       const rank = (confidenceRank.get(left.confidence) ?? CONFIDENCE_ORDER.length) -
@@ -96,13 +116,13 @@ export function LocationTab({
   const coordinateSource = coordinateSourceName(primarySite);
   const coordinateSourceUrl = primarySite?.source?.url;
   const precisionMeters = primarySite?.precisionMeters;
-  const source = properties.source;
+  const source = detail.source;
   const sourceLicense = source?.license.replace(/-/gu, ' ');
   const sourceLabel = source?.dataset === 'openbible' ? 'OpenBible' : 'Elora';
-  const explanation = properties.identificationCount === 1
+  const explanation = detail.identificationCount === 1
     ? translate('location.single')
     : translate('location.multiple', {
-      count: properties.identificationCount,
+      count: detail.identificationCount,
     });
 
   return (
@@ -209,15 +229,15 @@ export function LocationTab({
                     </a>
                   )
                   : null}
-                {properties.externalIds?.wikidata
+                {detail.externalIds?.wikidata
                   ? (
                     <a
-                      href={`https://www.wikidata.org/wiki/${properties.externalIds.wikidata}`}
+                      href={`https://www.wikidata.org/wiki/${detail.externalIds.wikidata}`}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-md text-[13px] leading-5 font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
-                      Wikidata {properties.externalIds.wikidata}
+                      Wikidata {detail.externalIds.wikidata}
                       <ArrowUpRight aria-hidden className="size-3.5" />
                     </a>
                   )

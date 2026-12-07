@@ -10,7 +10,6 @@ import { Drawer, DrawerContent } from '@shared/components/ui/drawer';
 
 import {
   activeFilterCount,
-  buildPlaceFacets,
   EMPTY_FILTERS,
   FILTER_PARAM_KEYS,
   findSelectedPlace,
@@ -18,11 +17,11 @@ import {
   selectAtlasPlaces,
   serializeFilters,
   useBooks,
+  useFacets,
   useJourneys,
   useLines,
   usePendingPlaces,
   usePlaces,
-  useReferences,
   type AtlasFilters,
   type PlaceFeatureCollection,
   type PlaceLocale,
@@ -68,7 +67,7 @@ function ShellContent() {
   const journeysQuery = useJourneys(locale);
   const linesQuery = useLines(locale);
   const booksQuery = useBooks(locale);
-  const referencesQuery = useReferences();
+  const facetsQuery = useFacets();
   const params = useSearchParams();
   const paramsString = params.toString();
   const pathname = usePathname();
@@ -97,10 +96,7 @@ function ShellContent() {
       : undefined),
     [selectedJourney],
   );
-  const facets = useMemo(
-    () => buildPlaceFacets(referencesQuery.data, booksQuery.data),
-    [booksQuery.data, referencesQuery.data],
-  );
+  const facets = facetsQuery.data;
   const filteredPlaces = useMemo(
     () => selectAtlasPlaces(placesQuery.data?.features, filters, { facets, journeySlugs }),
     [placesQuery.data, filters, facets, journeySlugs],

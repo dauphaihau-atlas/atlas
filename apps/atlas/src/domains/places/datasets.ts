@@ -6,12 +6,14 @@ import type { PlaceLocale } from './places/places-types';
 
 export type DatasetKey =
   | 'places'
+  | 'placeDetails'
   | 'modernSites'
   | 'pending'
   | 'lines'
   | 'books'
   | 'journeys'
-  | 'references';
+  | 'references'
+  | 'facets';
 
 type DatasetManifestEntry = {
   locales?: Partial<Record<PlaceLocale, string>>;
@@ -46,6 +48,7 @@ let manifestCache: DataManifest | undefined;
 let manifestRequest: Promise<DataManifest> | undefined;
 
 const datasetCache = new Map<string, unknown>();
+const datasetRequests = new Map<string, Promise<unknown>>();
 
 function datasetCacheKey(dataset: DatasetKey, locale: PlaceLocale | undefined) {
   return `${dataset}:${locale ?? 'shared'}`;
@@ -125,7 +128,6 @@ async function loadDataset<T>(
   dataset: DatasetKey,
   locale: PlaceLocale | undefined,
   guard: DatasetGuard<T>,
-  signal: AbortSignal,
 ): Promise<T> {
   const key = datasetCacheKey(dataset, locale);
   const cached = readCachedDataset<T>(key);
@@ -134,39 +136,53 @@ async function loadDataset<T>(
     return cached;
   }
 
-  const manifest = await getManifest();
-  const path = readDatasetPath(manifest, dataset, locale);
+  const inFlight = datasetRequests.get(key) as Promise<T> | undefined;
 
-  if (!path) {
-    throw new Error(
-      `The data manifest has no ${dataset} dataset for "${locale ?? 'shared'}".`,
+  if (inFlight) {
+    return inFlight;
+  }
+
+  const request = (async () => {
+    const manifest = await getManifest();
+    const path = readDatasetPath(manifest, dataset, locale);
+
+    if (!path) {
+      throw new Error(
+        `The data manifest has no ${dataset} dataset for "${locale ?? 'shared'}".`,
+      );
+    }
+
+    const separator = path.includes('?') ? '&' : '?';
+    const response = await fetch(
+      `${path}${separator}v=${encodeURIComponent(manifest.version)}`,
+      { cache: 'force-cache' },
     );
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to load the ${dataset} dataset (${response.status}).`,
+      );
+    }
+
+    const payload: unknown = await response.json();
+
+    if (!guard(payload)) {
+      throw new Error(`The ${dataset} dataset has an unexpected shape.`);
+    }
+
+    datasetCache.set(key, payload);
+
+    return payload as T;
+  })();
+
+  datasetRequests.set(key, request);
+
+  try {
+    return await request;
   }
-
-  const separator = path.includes('?') ? '&' : '?';
-  const response = await fetch(
-    `${path}${separator}v=${encodeURIComponent(manifest.version)}`,
-    {
-      cache: 'force-cache',
-      signal,
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load the ${dataset} dataset (${response.status}).`,
-    );
+  finally {
+    datasetRequests.delete(key);
   }
-
-  const payload: unknown = await response.json();
-
-  if (!guard(payload)) {
-    throw new Error(`The ${dataset} dataset has an unexpected shape.`);
-  }
-
-  datasetCache.set(key, payload);
-
-  return payload;
 }
 
 function createSnapshot<T>(
@@ -220,7 +236,7 @@ function useDataset<T>(
       isError: false,
     });
 
-    loadDataset(dataset, locale, guard, controller.signal)
+    loadDataset(dataset, locale, guard)
       .then((data) => {
         if (!controller.signal.aborted) {
           setSnapshot(createSnapshot(key, true, data));

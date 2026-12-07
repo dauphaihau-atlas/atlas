@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
-import type { Book } from '../books/books-types';
 import type { PlaceCategory, PlaceConfidence, PlaceFeature } from '../places/places-types';
-import type { Reference } from '../references/references-types';
-import { buildPlaceFacets } from './facets';
+import { isPlaceFacetsRecord, toPlaceFacets } from './facets';
 import {
   activeFilterCount,
   hasActiveFilters,
@@ -34,16 +32,6 @@ function place(
         status: 'identified',
         confidence,
       },
-      identifications: [
-        {
-          id: `identification-${slug}`,
-          modernSiteId: `site-${slug}`,
-          status: 'identified',
-          confidence,
-          primary: true,
-        },
-      ],
-      identificationCount: 1,
     },
   };
 }
@@ -56,40 +44,12 @@ const places: PlaceFeature[] = [
   place('eden', 'Ê-đen', 'region', 'uncertain'),
 ];
 
-const books: Book[] = [
-  {
-    id: 'gen', name: 'Genesis', abbreviation: 'Gen', order: 1, testament: 'old', deuterocanonical: false,
-  },
-  {
-    id: 'isa', name: 'Isaiah', abbreviation: 'Isa', order: 23, testament: 'old', deuterocanonical: false,
-  },
-  {
-    id: 'mat', name: 'Matthew', abbreviation: 'Matt', order: 40, testament: 'new', deuterocanonical: false,
-  },
-  {
-    id: 'acts', name: 'Acts', abbreviation: 'Acts', order: 44, testament: 'new', deuterocanonical: false,
-  },
-];
-
-const references: Reference[] = [
-  {
-    id: 'r1', bookId: 'gen', chapter: 1, verseStart: 1, placeSlugs: ['jerusalem', 'jericho'],
-  },
-  {
-    id: 'r2', bookId: 'isa', chapter: 2, verseStart: 1, placeSlugs: ['jerusalem'],
-  },
-  {
-    id: 'r3', bookId: 'unknown', chapter: 1, verseStart: 1, placeSlugs: ['nazareth'],
-  },
-  {
-    id: 'r4', bookId: 'mat', chapter: 1, verseStart: 1, placeSlugs: ['nazareth'],
-  },
-  {
-    id: 'r5', bookId: 'acts', chapter: 1, verseStart: 1, placeSlugs: ['caesarea'],
-  },
-];
-
-const facets = buildPlaceFacets(references, books);
+const facets = toPlaceFacets({
+  jerusalem: { bookIds: ['gen', 'isa'], testaments: ['old'], referenceCount: 2 },
+  jericho: { bookIds: ['gen'], testaments: ['old'], referenceCount: 1 },
+  nazareth: { bookIds: ['mat'], testaments: ['new'], referenceCount: 1 },
+  caesarea: { bookIds: ['acts'], testaments: ['new'], referenceCount: 1 },
+});
 
 describe('parseFilters', () => {
   test('returns empty categories when no params are present', () => {
@@ -161,22 +121,40 @@ describe('filter activity', () => {
   });
 });
 
-describe('buildPlaceFacets', () => {
-  test('returns undefined until both datasets are loaded', () => {
-    expect(buildPlaceFacets(undefined, books)).toBeUndefined();
-    expect(buildPlaceFacets(references, undefined)).toBeUndefined();
+describe('toPlaceFacets', () => {
+  test('returns undefined without an artifact', () => {
+    expect(toPlaceFacets(undefined)).toBeUndefined();
   });
 
-  test('collects book ids and testaments per place', () => {
+  test('converts book ids, testaments and reference counts to sets', () => {
     expect(facets?.get('jerusalem')?.bookIds).toEqual(new Set(['gen', 'isa']));
     expect(facets?.get('jerusalem')?.testaments).toEqual(new Set(['old']));
+    expect(facets?.get('jerusalem')?.referenceCount).toBe(2);
     expect(facets?.get('nazareth')?.bookIds).toEqual(new Set(['mat']));
     expect(facets?.get('nazareth')?.testaments).toEqual(new Set(['new']));
   });
 
-  test('ignores unknown books and places without references', () => {
+  test('leaves places without references out of the map', () => {
     expect(facets?.has('eden')).toBe(false);
-    expect(facets?.get('nazareth')?.bookIds.has('unknown')).toBe(false);
+  });
+});
+
+describe('isPlaceFacetsRecord', () => {
+  test('accepts the generated artifact shape', () => {
+    expect(isPlaceFacetsRecord({
+      jerusalem: { bookIds: ['gen'], testaments: ['old'], referenceCount: 1 },
+    })).toBe(true);
+  });
+
+  test('rejects malformed facets', () => {
+    expect(isPlaceFacetsRecord(null)).toBe(false);
+    expect(isPlaceFacetsRecord([])).toBe(false);
+    expect(isPlaceFacetsRecord({
+      jerusalem: { bookIds: ['gen'], testaments: ['ancient'], referenceCount: 1 },
+    })).toBe(false);
+    expect(isPlaceFacetsRecord({
+      jerusalem: { bookIds: ['gen'], testaments: ['old'], referenceCount: -1 },
+    })).toBe(false);
   });
 });
 

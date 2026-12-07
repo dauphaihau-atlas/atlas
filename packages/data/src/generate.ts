@@ -16,6 +16,9 @@ import {
   type LocalizedModernSite,
   type ModernSite,
   type PendingPlaceRecord,
+  type PlaceDetailRecord,
+  type PlaceDetailsRecord,
+  type PlaceFacetsRecord,
   type PlaceFeatureCollection,
   type PlaceLineFeatureCollection,
   type PlaceLocale,
@@ -35,9 +38,9 @@ import {
   type ValidatedPlacesSource,
 } from './validate';
 
-const SCHEMA_VERSION = 8 as const;
+const SCHEMA_VERSION = 9 as const;
 /** Bump when the artifact shape changes without a source-data change. */
-const ARTIFACT_REVISION = 2 as const;
+const ARTIFACT_REVISION = 3 as const;
 const OPENBIBLE_LICENSE = 'CC-BY-4.0';
 const OSM_LICENSE = 'ODbL-1.0';
 const EDITORIAL_LICENSE = 'proprietary';
@@ -225,12 +228,8 @@ function buildFeatureCollection(
           slug: place.slug,
           name,
           alternativeNames,
-          biblicalContext: place.biblicalContext?.[locale] ?? place.biblicalContext?.en,
-          keyReferenceIds: place.keyReferenceIds,
           category: place.category,
           tier: place.tier,
-          externalIds: place.externalIds,
-          source: place.source,
           identification: {
             id: identification.id,
             modernSiteId: identification.modernSiteId,
@@ -238,25 +237,95 @@ function buildFeatureCollection(
             confidence: identification.confidence,
             score: identification.score,
           },
-          identifications: [...place.identifications]
-            .sort((left, right) => (
-              Number(right.primary === true) - Number(left.primary === true)
-              || byString(left.id, right.id)
-            ))
-            .map((candidate) => ({
-              id: candidate.id,
-              modernSiteId: candidate.modernSiteId,
-              status: candidate.status,
-              confidence: candidate.confidence,
-              primary: candidate.primary === true,
-              score: candidate.score,
-            })),
-          identificationCount: place.identifications.length,
         },
       };
     });
 
   return { type: 'FeatureCollection', features };
+}
+
+function buildPlaceDetailsArtifact(
+  source: PlacesSource,
+  locale: PlaceLocale,
+): PlaceDetailsRecord {
+  const details: PlaceDetailsRecord = {};
+
+  for (const place of [...source.places].sort((left, right) => byString(left.slug, right.slug))) {
+    if (primaryIdentification(place) === undefined) {
+      continue;
+    }
+
+    const detail: PlaceDetailRecord = {
+      identifications: [...place.identifications]
+        .sort((left, right) => (
+          Number(right.primary === true) - Number(left.primary === true)
+          || byString(left.id, right.id)
+        ))
+        .map((candidate) => ({
+          id: candidate.id,
+          modernSiteId: candidate.modernSiteId,
+          status: candidate.status,
+          confidence: candidate.confidence,
+          primary: candidate.primary === true,
+          score: candidate.score,
+        })),
+      identificationCount: place.identifications.length,
+      biblicalContext: place.biblicalContext?.[locale] ?? place.biblicalContext?.en,
+      keyReferenceIds: place.keyReferenceIds,
+      externalIds: place.externalIds,
+      source: place.source,
+    };
+
+    details[place.slug] = detail;
+  }
+
+  return details;
+}
+
+function buildFacetsArtifact(source: PlacesSource): PlaceFacetsRecord {
+  const testamentByBookId = new Map(
+    source.books.map((book) => [book.id, book.testament] as const),
+  );
+  const facets = new Map<string, {
+    bookIds: Set<string>;
+    testaments: Set<Book['testament']>;
+    referenceCount: number;
+  }>();
+
+  for (const reference of source.references) {
+    const testament = testamentByBookId.get(reference.bookId);
+
+    if (!testament) {
+      continue;
+    }
+
+    for (const slug of new Set(reference.placeSlugs)) {
+      let facet = facets.get(slug);
+
+      if (!facet) {
+        facet = { bookIds: new Set(), testaments: new Set(), referenceCount: 0 };
+        facets.set(slug, facet);
+      }
+
+      facet.bookIds.add(reference.bookId);
+      facet.testaments.add(testament);
+      facet.referenceCount += 1;
+    }
+  }
+
+  const artifact: PlaceFacetsRecord = {};
+
+  for (const slug of [...facets.keys()].sort(byString)) {
+    const facet = facets.get(slug)!;
+
+    artifact[slug] = {
+      bookIds: [...facet.bookIds].sort(byString),
+      testaments: (['old', 'new'] as const).filter((testament) => facet.testaments.has(testament)),
+      referenceCount: facet.referenceCount,
+    };
+  }
+
+  return artifact;
 }
 
 function buildPendingArtifact(
@@ -338,7 +407,6 @@ function buildReferencesArtifact(source: PlacesSource): Reference[] {
       verseEnd: reference.verseEnd,
       placeSlugs: reference.placeSlugs,
       journeyIds: reference.journeyIds,
-      sourceRef: reference.sourceRef,
     }));
 }
 
@@ -412,6 +480,7 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
   const files: Record<string, string> = {};
   for (const locale of PLACE_LOCALES) {
     files[`places/${locale}.json`] = toJson(buildFeatureCollection(source, locale));
+    files[`place-details/${locale}.json`] = toJson(buildPlaceDetailsArtifact(source, locale));
     files[`modern-sites/${locale}.json`] = toJson(buildModernSitesArtifact(source, locale));
     files[`pending/${locale}.json`] = toJson(buildPendingArtifact(source, locale));
     files[`lines/${locale}.json`] = toJson(buildLineArtifact(source, locale));
@@ -419,6 +488,7 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
     files[`journeys/${locale}.json`] = toJson(buildJourneysArtifact(source, locale));
   }
   files['references.json'] = toJson(buildReferencesArtifact(source));
+  files['facets.json'] = toJson(buildFacetsArtifact(source));
 
   const localizedDataset = (name: string) => {
     const locales = {} as Record<PlaceLocale, string>;
@@ -463,6 +533,11 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
         attribution: OPENBIBLE_ATTRIBUTION,
         locales: localizedDataset('places'),
       },
+      placeDetails: {
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
+        locales: localizedDataset('place-details'),
+      },
       modernSites: {
         license: OPENBIBLE_LICENSE,
         attribution: OPENBIBLE_ATTRIBUTION,
@@ -492,6 +567,11 @@ export function buildPlaceArtifacts(source: PlacesSource): PlaceArtifacts {
         license: OPENBIBLE_LICENSE,
         attribution: OPENBIBLE_ATTRIBUTION,
         path: '/data/references.json',
+      },
+      facets: {
+        license: OPENBIBLE_LICENSE,
+        attribution: OPENBIBLE_ATTRIBUTION,
+        path: '/data/facets.json',
       },
     },
     counts: {

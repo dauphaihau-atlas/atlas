@@ -245,20 +245,38 @@ export interface PlaceExternalIds {
   pleiades?: string;
 }
 
+/** Startup map/list/search fields; heavy detail lives in `place-details`. */
 export interface PlaceFeatureProperties {
   slug: string;
   name: string;
   alternativeNames: string[];
-  biblicalContext?: string;
-  keyReferenceIds?: string[];
-  externalIds?: PlaceExternalIds;
   category: PlaceCategory;
   tier: PlaceTier;
   identification: PlaceFeatureIdentification;
+}
+
+/** Lazily loaded per-place detail fields. */
+export interface PlaceDetailProperties {
   identifications: PlaceFeatureCandidate[];
   identificationCount: number;
+  biblicalContext?: string;
+  keyReferenceIds?: string[];
+  externalIds?: PlaceExternalIds;
   source?: PlaceSource;
 }
+
+export type PlaceDetailRecord = PlaceDetailProperties;
+
+export type PlaceDetailsRecord = Record<string, PlaceDetailRecord>;
+
+/** Precomputed filter facets and reference count per place slug. */
+export interface PlaceFacetRecord {
+  bookIds: string[];
+  testaments: Book['testament'][];
+  referenceCount: number;
+}
+
+export type PlaceFacetsRecord = Record<string, PlaceFacetRecord>;
 
 /** GeoJSON Point geometry, `[longitude, latitude]`. */
 export interface PlacePointGeometry {
@@ -405,7 +423,7 @@ export interface PlacesManifestCounts {
 
 /** `manifest.json` shape consumed by the static site. */
 export interface PlacesManifest {
-  schemaVersion: 8;
+  schemaVersion: 9;
   version: string;
   defaultLocale: PlaceLocale;
   locales: PlaceLocale[];
@@ -416,12 +434,14 @@ export interface PlacesManifest {
   sources: ManifestSource[];
   datasets: {
     places: ManifestDataset;
+    placeDetails: ManifestDataset;
     modernSites: ManifestDataset;
     pending: ManifestDataset;
     lines: ManifestDataset;
     books: ManifestDataset;
     journeys: ManifestDataset;
     references: ManifestSharedDataset;
+    facets: ManifestSharedDataset;
   };
   counts: PlacesManifestCounts;
 }

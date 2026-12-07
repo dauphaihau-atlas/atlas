@@ -8,19 +8,23 @@ export {
   FILTER_PARAM_KEYS,
   TESTAMENT_ORDER,
   activeFilterCount,
-  buildPlaceFacets,
   countFilterOptions,
   hasActiveFilters,
+  isPlaceFacetsRecord,
   parseFilters,
   selectAtlasPlaces,
   serializeFilters,
+  toPlaceFacets,
+  useFacets,
 } from './filters';
 export type {
   AtlasFilters,
   FilterContext,
   FilterCounts,
   PlaceFacet,
+  PlaceFacetRecord,
   PlaceFacets,
+  PlaceFacetsRecord,
 } from './filters';
 export { useJourneys } from './journeys';
 export type {
@@ -43,11 +47,13 @@ export { isModernSiteList } from './modern-sites';
 export { usePendingPlaces } from './pending';
 export type { PendingPlace } from './pending';
 export { isPendingPlaceList } from './pending';
-export { usePlaces } from './places';
-export type { PlacesState } from './places';
+export { usePlaceDetails, usePlaces } from './places';
+export type { PlaceDetailsState, PlacesState } from './places';
 export type {
   PlaceCategory,
   PlaceConfidence,
+  PlaceDetail,
+  PlaceDetails,
   PlaceFeature,
   PlaceFeatureCandidate,
   PlaceFeatureCollection,
@@ -60,7 +66,7 @@ export type {
   PlaceSource,
   PlaceTier,
 } from './places';
-export { isPlaceFeatureCollection } from './places';
+export { isPlaceDetailMap, isPlaceFeatureCollection } from './places';
 export { useReferences } from './references';
 export type { Reference } from './references';
 export { isReferenceList } from './references';

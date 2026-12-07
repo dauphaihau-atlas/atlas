@@ -12,7 +12,16 @@ export {
   parseFilters,
   serializeFilters,
 } from './filter-url';
-export { buildPlaceFacets } from './facets';
-export type { PlaceFacet, PlaceFacets } from './facets';
+export { useFacets } from './facets-data';
+export {
+  isPlaceFacetsRecord,
+  toPlaceFacets,
+} from './facets';
+export type {
+  PlaceFacet,
+  PlaceFacetRecord,
+  PlaceFacets,
+  PlaceFacetsRecord,
+} from './facets';
 export { countFilterOptions, selectAtlasPlaces } from './select-places';
 export type { FilterContext, FilterCounts } from './select-places';

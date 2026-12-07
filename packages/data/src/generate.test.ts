@@ -15,6 +15,8 @@ import type {
   LocalizedBook,
   LocalizedModernSite,
   PendingPlaceRecord,
+  PlaceDetailsRecord,
+  PlaceFacetsRecord,
   PlaceFeatureCollection,
   PlaceLineFeatureCollection,
   PlaceLocale,
@@ -64,6 +66,14 @@ function sourceWithPlace(overrides: Partial<PlaceRecord>): PlacesSource {
 
 function collection(out: PlaceArtifacts, locale: PlaceLocale) {
   return JSON.parse(out.files[`places/${locale}.json`]) as PlaceFeatureCollection;
+}
+
+function details(out: PlaceArtifacts, locale: PlaceLocale) {
+  return JSON.parse(out.files[`place-details/${locale}.json`]) as PlaceDetailsRecord;
+}
+
+function facets(out: PlaceArtifacts) {
+  return JSON.parse(out.files['facets.json']) as PlaceFacetsRecord;
 }
 
 function pending(out: PlaceArtifacts, locale: PlaceLocale) {
@@ -294,34 +304,36 @@ describe('place artifacts', () => {
     )!;
 
     expect(feature.properties.alternativeNames).toEqual(['Alpha alias', 'An-pha cổ']);
-    expect(feature.properties.externalIds).toEqual({
-      openbible: 'a-alpha',
-      wikidata: 'Q1',
-    });
     expect(feature.properties.identification.score).toEqual({
       timeTotal: 703,
       voteTotal: 846,
       voteAverage: 24,
       bestPathScore: 673,
     });
-    expect(feature.properties.source).toEqual({
+
+    const detail = details(buildPlaceArtifacts(FIXTURE_SOURCE), 'en')['alpha']!;
+    expect(detail.externalIds).toEqual({
+      openbible: 'a-alpha',
+      wikidata: 'Q1',
+    });
+    expect(detail.source).toEqual({
       dataset: 'openbible',
       datasetRecordId: 'a-alpha',
       license: 'CC-BY-4.0',
     });
   });
 
-  test('serializes authored biblical context and key references on the feature', () => {
+  test('serializes authored biblical context and key references in place details', () => {
     const out = buildPlaceArtifacts(FIXTURE_SOURCE);
-    const en = collection(out, 'en').features.find((entry) => entry.id === 'alpha')!;
-    const vi = collection(out, 'vi').features.find((entry) => entry.id === 'alpha')!;
+    const en = details(out, 'en')['alpha']!;
+    const vi = details(out, 'vi')['alpha']!;
 
-    expect(en.properties.biblicalContext).toBe('Biblical context for Alpha.');
-    expect(vi.properties.biblicalContext).toBe('Bối cảnh Kinh Thánh của An-pha.');
-    expect(en.properties.keyReferenceIds).toEqual(['ref-alpha']);
+    expect(en.biblicalContext).toBe('Biblical context for Alpha.');
+    expect(vi.biblicalContext).toBe('Bối cảnh Kinh Thánh của An-pha.');
+    expect(en.keyReferenceIds).toEqual(['ref-alpha']);
   });
 
-  test('feature properties carry the primary identification and its count', () => {
+  test('feature properties carry the primary identification and details carry the count', () => {
     const out = buildPlaceArtifacts(FIXTURE_SOURCE);
     const feature = collection(out, 'en').features.find(
       (entry) => entry.properties.slug === 'beta',
@@ -335,8 +347,18 @@ describe('place artifacts', () => {
       status: 'identified',
       confidence: 'medium',
     });
-    expect(feature.properties.identificationCount).toBe(2);
-    expect(feature.properties.identifications).toEqual([
+    expect(Object.keys(feature.properties).sort()).toEqual([
+      'alternativeNames',
+      'category',
+      'identification',
+      'name',
+      'slug',
+      'tier',
+    ]);
+
+    const detail = details(out, 'en')['beta']!;
+    expect(detail.identificationCount).toBe(2);
+    expect(detail.identifications).toEqual([
       {
         id: 'identification-beta-primary',
         modernSiteId: 'site-beta',
@@ -352,16 +374,6 @@ describe('place artifacts', () => {
         primary: false,
       },
     ]);
-    expect(Object.keys(feature.properties).sort()).toEqual([
-      'alternativeNames',
-      'category',
-      'identification',
-      'identificationCount',
-      'identifications',
-      'name',
-      'slug',
-      'tier',
-    ]);
   });
 
   test('the app-facing places file stays point-only and excludes waterways and pending places', () => {
@@ -372,7 +384,8 @@ describe('place artifacts', () => {
         expect([1, 2, 3]).toContain(feature.properties.tier);
         expect(['city', 'region', 'landmark']).toContain(feature.properties.category);
         expect(feature.geometry.type).toBe('Point');
-        expect(feature.properties.identificationCount).toBeGreaterThanOrEqual(1);
+        expect(feature.properties.identification.id).toBeTruthy();
+        expect(feature.properties).not.toHaveProperty('identifications');
       }
       const slugs = collection(out, locale).features.map((feature) => feature.id);
       expect(slugs).not.toContain('river');
@@ -453,7 +466,7 @@ describe('place artifacts', () => {
     expect(books(out, 'vi').find((book) => book.id === 'tobit')!.name).toBe('Tô-bi-a');
   });
 
-  test('references are sorted and preserve the dataset source reference', () => {
+  test('references are sorted and omit the internal dataset source reference', () => {
     const out = buildPlaceArtifacts(FIXTURE_SOURCE);
     const artifact = references(out);
 
@@ -461,12 +474,33 @@ describe('place artifacts', () => {
     expect(artifact.map((reference) => reference.id)).toEqual(
       [...artifact.map((reference) => reference.id)].sort(),
     );
-    expect(artifact.find((reference) => reference.id === 'ref-alpha')!.sourceRef).toEqual({
-      scheme: 'osis', book: 'Gen', chapter: 1, verse: 1, verseEnd: 3,
-    });
+    expect(artifact.find((reference) => reference.id === 'ref-alpha')!.sourceRef).toBeUndefined();
     expect(artifact.find((reference) => reference.id === 'ref-alpha')!.journeyIds).toEqual([
       'journey-alpha',
     ]);
+  });
+
+  test('place details and facets cover mapped places with reference counts', () => {
+    const out = buildPlaceArtifacts(FIXTURE_SOURCE);
+    const en = details(out, 'en');
+    const mappedSlugs = collection(out, 'en').features.map((feature) => feature.id);
+
+    expect(Object.keys(en).sort()).toEqual(mappedSlugs.sort());
+    expect(en['alpha']!.identificationCount).toBe(1);
+    expect(en['beta']!.identificationCount).toBe(2);
+
+    const facetRecords = facets(out);
+    expect(facetRecords['alpha']).toEqual({
+      bookIds: ['genesis'],
+      testaments: ['old'],
+      referenceCount: 1,
+    });
+    expect(facetRecords['beta']).toEqual({
+      bookIds: ['exodus'],
+      testaments: ['old'],
+      referenceCount: 1,
+    });
+    expect(facetRecords['gamma']).toBeUndefined();
   });
 
   test('journeys resolve mapped stops, era metadata and reference ids', () => {
@@ -514,7 +548,7 @@ describe('place artifacts', () => {
       buildPlaceArtifacts(FIXTURE_SOURCE).files['manifest.json'],
     ) as PlacesManifest;
 
-    expect(manifest.schemaVersion).toBe(8);
+    expect(manifest.schemaVersion).toBe(9);
     expect(manifest.version).toMatch(/^[0-9a-f]{8}$/);
     expect(manifest.defaultLocale).toBe('en');
     expect(manifest.locales).toEqual(['vi', 'en']);
@@ -530,6 +564,10 @@ describe('place artifacts', () => {
       license: 'CC-BY-4.0',
       locales: { vi: '/data/places/vi.json', en: '/data/places/en.json' },
     });
+    expect(manifest.datasets.placeDetails.locales).toEqual({
+      vi: '/data/place-details/vi.json',
+      en: '/data/place-details/en.json',
+    });
     expect(manifest.datasets.modernSites.locales).toEqual({
       vi: '/data/modern-sites/vi.json',
       en: '/data/modern-sites/en.json',
@@ -541,6 +579,10 @@ describe('place artifacts', () => {
     expect(manifest.datasets.references).toMatchObject({
       license: 'CC-BY-4.0',
       path: '/data/references.json',
+    });
+    expect(manifest.datasets.facets).toMatchObject({
+      license: 'CC-BY-4.0',
+      path: '/data/facets.json',
     });
     expect(manifest.counts).toEqual({
       places: FIXTURE_SOURCE.places.length,
@@ -585,6 +627,7 @@ describe('place artifacts', () => {
 
     const expectedLengths: Record<string, number> = {
       places: manifest.counts.mapped,
+      placeDetails: manifest.counts.mapped,
       modernSites: manifest.counts.modernSites,
       pending: manifest.counts.pending,
       lines: manifest.counts.lines,
@@ -592,15 +635,20 @@ describe('place artifacts', () => {
       journeys: manifest.counts.journeys,
     };
 
-    for (const key of ['places', 'modernSites', 'pending', 'lines', 'books', 'journeys'] as const) {
+    for (const key of ['places', 'placeDetails', 'modernSites', 'pending', 'lines', 'books', 'journeys'] as const) {
       const dataset = manifest.datasets[key];
-      expect(entries).toContain(key === 'modernSites' ? 'modern-sites' : key);
+      const directory = key === 'modernSites'
+        ? 'modern-sites'
+        : key === 'placeDetails' ? 'place-details' : key;
+      expect(entries).toContain(directory);
       for (const locale of manifest.locales) {
         const path = dataset.locales[locale as PlaceLocale];
         const payload = JSON.parse(
           await readFile(join(outDir, path.replace(/^\/data\//, '')), 'utf8'),
         );
-        const length = Array.isArray(payload) ? payload.length : payload.features.length;
+        const length = key === 'placeDetails'
+          ? Object.keys(payload).length
+          : Array.isArray(payload) ? payload.length : payload.features.length;
         expect(length).toBe(expectedLengths[key]!);
       }
     }
@@ -612,6 +660,14 @@ describe('place artifacts', () => {
       ),
     ) as unknown[];
     expect(refs).toHaveLength(manifest.counts.references);
+
+    const facetPayload = JSON.parse(
+      await readFile(
+        join(outDir, manifest.datasets.facets.path!.replace(/^\/data\//, '')),
+        'utf8',
+      ),
+    ) as PlaceFacetsRecord;
+    expect(Object.keys(facetPayload).length).toBeGreaterThan(0);
   });
 
   test('refuses to write when validation fails', async () => {

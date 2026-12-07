@@ -40,20 +40,27 @@ export type PlaceFeatureCandidate = PlaceIdentification & {
   primary: boolean;
 };
 
+/** Startup map/list/search fields; heavy detail is loaded per place. */
 export type PlaceFeatureProperties = {
   slug: string;
   name: string;
   category: PlaceCategory;
   tier: PlaceTier;
   identification: PlaceIdentification;
+  alternativeNames?: string[];
+};
+
+/** Lazily loaded detail fields for one place. */
+export type PlaceDetail = {
   identifications: PlaceFeatureCandidate[];
   identificationCount: number;
-  alternativeNames?: string[];
   biblicalContext?: string;
   keyReferenceIds?: string[];
   externalIds?: PlaceExternalIds;
   source?: PlaceSource;
 };
+
+export type PlaceDetails = Record<string, PlaceDetail>;
 
 export type PlaceFeature = {
   type: 'Feature';
@@ -188,62 +195,30 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     category,
     tier,
     identification,
-    identifications,
-    identificationCount,
     alternativeNames,
-    biblicalContext,
-    keyReferenceIds,
-    source,
   } = properties as {
     slug?: unknown;
     name?: unknown;
     category?: unknown;
     tier?: unknown;
     identification?: unknown;
-    identifications?: unknown;
-    identificationCount?: unknown;
     alternativeNames?: unknown;
-    biblicalContext?: unknown;
-    keyReferenceIds?: unknown;
-    source?: unknown;
   };
 
-  if (
-    typeof slug !== 'string'
-    || typeof name !== 'string'
-    || !PLACE_CATEGORIES.includes(category as PlaceCategory)
-    || !PLACE_TIERS.includes(tier as PlaceTier)
-    || !isPlaceIdentification(identification)
-    || !Array.isArray(identifications)
-    || identifications.length < 1
-    || !identifications.every(isPlaceFeatureCandidate)
-    || typeof identificationCount !== 'number'
-    || !Number.isInteger(identificationCount)
-    || identificationCount < 1
-    || identificationCount !== identifications.length
-    || (
-      alternativeNames !== undefined
-      && (
-        !Array.isArray(alternativeNames)
-        || !alternativeNames.every((alternativeName) => typeof alternativeName === 'string')
+  return (
+    typeof slug === 'string'
+    && typeof name === 'string'
+    && PLACE_CATEGORIES.includes(category as PlaceCategory)
+    && PLACE_TIERS.includes(tier as PlaceTier)
+    && isPlaceIdentification(identification)
+    && (
+      alternativeNames === undefined
+      || (
+        Array.isArray(alternativeNames)
+        && alternativeNames.every((alternativeName) => typeof alternativeName === 'string')
       )
     )
-    || (biblicalContext !== undefined && typeof biblicalContext !== 'string')
-    || (
-      keyReferenceIds !== undefined
-      && (
-        !Array.isArray(keyReferenceIds)
-        || !keyReferenceIds.every((referenceId) => typeof referenceId === 'string')
-      )
-    )
-    || (source !== undefined && !isPlaceSource(source))
-  ) {
-    return false;
-  }
-
-  const primaries = identifications.filter((candidate) => candidate.primary);
-
-  return primaries.length === 1 && primaries[0]!.id === identification.id;
+  );
 }
 
 export function isPlaceFeatureCollection(value: unknown): value is PlaceFeatureCollection {
@@ -258,4 +233,70 @@ export function isPlaceFeatureCollection(value: unknown): value is PlaceFeatureC
     && Array.isArray(collection.features)
     && collection.features.every(isPlaceFeature)
   );
+}
+
+function isPlaceDetail(value: unknown): value is PlaceDetail {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const {
+    identifications,
+    identificationCount,
+    biblicalContext,
+    keyReferenceIds,
+    externalIds,
+    source,
+  } = value as {
+    identifications?: unknown;
+    identificationCount?: unknown;
+    biblicalContext?: unknown;
+    keyReferenceIds?: unknown;
+    externalIds?: unknown;
+    source?: unknown;
+  };
+
+  return (
+    Array.isArray(identifications)
+    && identifications.length > 0
+    && identifications.every(isPlaceFeatureCandidate)
+    && typeof identificationCount === 'number'
+    && Number.isInteger(identificationCount)
+    && identificationCount === identifications.length
+    && (biblicalContext === undefined || typeof biblicalContext === 'string')
+    && (
+      keyReferenceIds === undefined
+      || (
+        Array.isArray(keyReferenceIds)
+        && keyReferenceIds.every((referenceId) => typeof referenceId === 'string')
+      )
+    )
+    && (externalIds === undefined || isPlaceExternalIds(externalIds))
+    && (source === undefined || isPlaceSource(source))
+  );
+}
+
+function isPlaceExternalIds(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const {
+    openbible, wikidata, pleiades,
+  } = value as {
+    openbible?: unknown;
+    wikidata?: unknown;
+    pleiades?: unknown;
+  };
+
+  return [openbible, wikidata, pleiades].every(
+    (externalId) => externalId === undefined || typeof externalId === 'string',
+  );
+}
+
+export function isPlaceDetailMap(value: unknown): value is PlaceDetails {
+  return typeof value === 'object'
+    && value !== null
+    && !Array.isArray(value)
+    && Object.values(value).every(isPlaceDetail);
 }

@@ -60,8 +60,6 @@ function place(slug: string, confidence: PlaceConfidence): PlaceFeature {
         status: 'identified',
         confidence,
       },
-      identifications: [],
-      identificationCount: 0,
     },
   };
 }

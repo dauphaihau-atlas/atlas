@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { cn } from '@shared/lib/utils';
 
 import {
-  useReferences,
+  useFacets,
   type PlaceFeature,
   type PlaceLocale,
 } from '@/domains/places';
@@ -33,26 +33,14 @@ export function SamePointPanel({
   className,
 }: SamePointPanelProps) {
   const translate = useTranslations('Panel');
-  const referencesQuery = useReferences();
-
-  const referenceCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-
-    for (const reference of referencesQuery.data ?? []) {
-      for (const slug of new Set(reference.placeSlugs)) {
-        counts.set(slug, (counts.get(slug) ?? 0) + 1);
-      }
-    }
-
-    return counts;
-  }, [referencesQuery.data]);
+  const facets = useFacets().data;
 
   const sortedPlaces = useMemo(() => {
     const collator = new Intl.Collator(locale, { sensitivity: 'base' });
 
     return [...places].sort((left, right) => {
-      const difference = (referenceCounts.get(right.properties.slug) ?? 0) -
-        (referenceCounts.get(left.properties.slug) ?? 0);
+      const difference = (facets?.get(right.properties.slug)?.referenceCount ?? 0) -
+        (facets?.get(left.properties.slug)?.referenceCount ?? 0);
 
       if (difference !== 0) {
         return difference;
@@ -60,7 +48,7 @@ export function SamePointPanel({
 
       return collator.compare(left.properties.name, right.properties.name);
     });
-  }, [locale, places, referenceCounts]);
+  }, [facets, locale, places]);
 
   const count = places.length;
 
@@ -105,7 +93,7 @@ export function SamePointPanel({
                 const {
                   slug, name, category, identification,
                 } = feature.properties;
-                const referenceCount = referenceCounts.get(slug) ?? 0;
+                const referenceCount = facets?.get(slug)?.referenceCount ?? 0;
 
                 return (
                   <li key={slug}>

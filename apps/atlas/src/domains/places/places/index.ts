@@ -1,9 +1,11 @@
-export { usePlaces } from './places-data';
-export type { PlacesState } from './places-data';
-export { isPlaceFeatureCollection } from './places-types';
+export { usePlaceDetails, usePlaces } from './places-data';
+export type { PlaceDetailsState, PlacesState } from './places-data';
+export { isPlaceDetailMap, isPlaceFeatureCollection } from './places-types';
 export type {
   PlaceCategory,
   PlaceConfidence,
+  PlaceDetail,
+  PlaceDetails,
   PlaceFeature,
   PlaceFeatureCandidate,
   PlaceFeatureCollection,

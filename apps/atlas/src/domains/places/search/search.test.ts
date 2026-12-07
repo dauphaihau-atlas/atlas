@@ -25,16 +25,6 @@ function place(
         status: 'identified',
         confidence: 'high',
       },
-      identifications: [
-        {
-          id: `identification-${slug}`,
-          modernSiteId: `site-${slug}`,
-          status: 'identified',
-          confidence: 'high',
-          primary: true,
-        },
-      ],
-      identificationCount: 1,
       ...(alternativeNames ? { alternativeNames } : {}),
     },
   };

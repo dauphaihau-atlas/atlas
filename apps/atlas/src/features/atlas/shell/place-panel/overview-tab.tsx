@@ -8,6 +8,7 @@ import {
   useModernSites,
   type Book,
   type JourneyFeatureCollection,
+  type PlaceDetail,
   type PlaceLocale,
   type Reference,
   type SelectedPlace,
@@ -23,6 +24,7 @@ import { buildVerseUrl } from './verse-url';
 
 type OverviewTabProps = {
   place: SelectedPlace;
+  detail: PlaceDetail | undefined;
   locale: PlaceLocale;
   references: Reference[];
   books: Book[];
@@ -40,6 +42,7 @@ const MAX_JOURNEYS = 4;
 
 export function OverviewTab({
   place,
+  detail,
   locale,
   references,
   books,
@@ -107,10 +110,8 @@ export function OverviewTab({
   );
   const isMapped = place.kind === 'mapped';
   const identification = isMapped ? place.feature.properties.identification : undefined;
-  const identificationCount = isMapped
-    ? place.feature.properties.identificationCount
-    : 0;
-  const biblicalContext = isMapped ? place.feature.properties.biblicalContext : undefined;
+  const identificationCount = isMapped ? detail?.identificationCount ?? 0 : 0;
+  const biblicalContext = isMapped ? detail?.biblicalContext : undefined;
   const fallbackSiteName = isMapped
     ? place.feature.properties.name
     : place.place.name;
@@ -124,10 +125,10 @@ export function OverviewTab({
 
     const referencesById = new Map(references.map((reference) => [reference.id, reference]));
 
-    return (place.feature.properties.keyReferenceIds ?? [])
+    return (detail?.keyReferenceIds ?? [])
       .map((referenceId) => referencesById.get(referenceId))
       .filter((reference): reference is Reference => reference !== undefined);
-  }, [place, references]);
+  }, [detail, place, references]);
 
   if (isError) {
     return (

@@ -8,6 +8,7 @@ import { cn } from '@shared/lib/utils';
 
 import {
   useBooks,
+  usePlaceDetails,
   useReferences,
   type BookTestament,
 } from '@/domains/places';
@@ -45,14 +46,17 @@ export function PlacePanel({
   const translate = useTranslations('Panel');
   const [tab, setTab] = useState('overview');
   const isOpen = Boolean(place);
+  const isMapped = place?.kind === 'mapped';
   const referencesQuery = useReferences(isOpen);
   const booksQuery = useBooks(locale, isOpen);
+  const detailQuery = usePlaceDetails(locale, isOpen && place?.kind === 'mapped');
 
   const slug = place
     ? place.kind === 'mapped'
       ? place.feature.properties.slug
       : place.place.slug
     : undefined;
+  const detail = isMapped && slug ? detailQuery.data?.[slug] : undefined;
   const references = useMemo(
     () => (referencesQuery.data ?? []).filter(
       (reference) => reference.placeSlugs.includes(slug ?? ''),
@@ -239,12 +243,13 @@ export function PlacePanel({
               >
                 <OverviewTab
                   place={place}
+                  detail={detail}
                   locale={locale}
                   references={references}
                   books={booksQuery.data ?? []}
                   journeys={journeys}
-                  isLoading={referencesQuery.isLoading || booksQuery.isLoading}
-                  isError={referencesQuery.isError || booksQuery.isError}
+                  isLoading={referencesQuery.isLoading || booksQuery.isLoading || detailQuery.isLoading}
+                  isError={referencesQuery.isError || booksQuery.isError || detailQuery.isError}
                   onShowReferences={() => setTab('references')}
                   onShowLocation={() => setTab('location')}
                   onSelectJourney={onSelectJourney}
@@ -269,7 +274,13 @@ export function PlacePanel({
                 value="location"
                 className="space-y-5 p-4"
               >
-                <LocationTab place={place} locale={locale} />
+                <LocationTab
+                  place={place}
+                  detail={detail}
+                  locale={locale}
+                  isLoading={detailQuery.isLoading}
+                  isError={detailQuery.isError}
+                />
               </TabsContent>
             </div>
           </Tabs>
