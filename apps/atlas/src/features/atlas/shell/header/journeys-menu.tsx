@@ -2,7 +2,8 @@
 
 import {
   Check,
-  ChevronDown,
+  Route,
+  Search,
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -10,16 +11,19 @@ import {
   useMemo, useState, useSyncExternalStore,
 } from 'react';
 
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@shared/components/ui/drawer';
+import { Input } from '@shared/components/ui/input';
 import { cn } from '@shared/lib/utils';
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu';
+import { useCompactViewport } from '@/features/atlas/shell/filters/use-compact-viewport';
 
 import type {
   JourneyFeature,
@@ -30,6 +34,7 @@ type JourneysMenuProps = {
   journeys: JourneyFeatureCollection | undefined;
   selectedJourneyId: string | null;
   onSelectJourney: (journeyId: string) => void;
+  onClearJourney: () => void;
 };
 
 type EraGroup = {
@@ -40,16 +45,30 @@ type EraGroup = {
 };
 
 const itemClassName =
-  'flex flex-col items-stretch gap-1 rounded-xl px-4 py-3 transition-colors hover:bg-muted focus:bg-accent focus:text-accent-foreground';
+  'flex w-full flex-col items-stretch gap-1 rounded-xl border border-transparent px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none';
 const selectedItemClassName =
-  'bg-secondary focus:bg-accent';
+  'border-primary bg-secondary hover:bg-secondary';
 const nameRowClassName =
   'flex items-start justify-between gap-2 font-sans text-lg leading-tight font-medium text-foreground';
 const detailClassName =
   'truncate text-xs leading-relaxed text-muted-foreground';
+const eraLabelClassName =
+  'sticky top-16 z-10 block bg-surface px-5 py-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase';
 const subscribeToNothing = () => () => {};
 const triggerClassName =
-  'inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm';
+  'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm xl:w-auto xl:px-3';
+const triggerInactiveClassName =
+  'border-border bg-card text-foreground hover:bg-muted';
+const triggerActiveClassName =
+  'border-primary bg-primary text-primary-foreground hover:bg-primary/80';
+
+function normalizeSearchText(value: string) {
+  return value
+    .toLocaleLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/đ/g, 'd');
+}
 
 function groupJourneys(features: JourneyFeature[]): EraGroup[] {
   const groupsById = new Map<string, EraGroup>();
@@ -112,93 +131,182 @@ export function JourneysMenu({
   journeys,
   selectedJourneyId,
   onSelectJourney,
+  onClearJourney,
 }: JourneysMenuProps) {
   const translate = useTranslations('Header');
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const isCompactViewport = useCompactViewport();
   const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false);
   const features = useMemo(() => journeys?.features ?? [], [journeys]);
   const isDisabled = features.length === 0;
   const groups = useMemo(() => groupJourneys(features), [features]);
+  const normalizedQuery = normalizeSearchText(query.trim());
+  const visibleGroups = useMemo(() => {
+    if (!normalizedQuery) {
+      return groups;
+    }
+
+    return groups
+      .map((group) => ({
+        ...group,
+        journeys: group.journeys.filter((journey) => {
+          const searchable = [
+            journey.properties.name,
+            group.eraName,
+            ...journey.properties.stops.map((stop) => stop.name),
+          ].join(' ');
+
+          return normalizeSearchText(searchable).includes(normalizedQuery);
+        }),
+      }))
+      .filter((group) => group.journeys.length > 0);
+  }, [groups, normalizedQuery]);
+  const hasVisibleJourneys = visibleGroups.length > 0;
+  const hasSelection = selectedJourneyId !== null;
 
   // Render a non-interactive trigger during SSR/first hydration. The async
   // journey data is absent on the server, and Base UI's disabled attribute
-  // does not hydrate consistently; the real menu mounts after hydration.
+  // does not hydrate consistently; the real drawer mounts after hydration.
   if (!mounted) {
     return (
-      <button type="button" disabled aria-label={translate('journeys')} className={triggerClassName}>
-        {translate('journeys')}
-        <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
+      <button
+        type="button"
+        disabled
+        aria-label={translate('journeys')}
+        className={cn(triggerClassName, triggerInactiveClassName)}
+      >
+        <Route aria-hidden className="size-4 shrink-0" />
+        <span className="hidden xl:inline">{translate('journeys')}</span>
       </button>
     );
   }
 
-  function closeMenu() {
-    setOpen(false);
+  function handleOpenChange(nextOpen: boolean) {
+    setOpen(nextOpen);
+
+    if (!nextOpen) {
+      setQuery('');
+    }
+  }
+
+  function selectJourney(journeyId: string) {
+    onSelectJourney(journeyId);
+    handleOpenChange(false);
+  }
+
+  function clearJourney() {
+    onClearJourney();
+    handleOpenChange(false);
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        type="button"
+    <Drawer
+      open={open}
+      onOpenChange={handleOpenChange}
+      swipeDirection={isCompactViewport ? 'down' : 'right'}
+      showSwipeHandle={isCompactViewport}
+    >
+      <DrawerTrigger
         disabled={isDisabled}
         aria-label={translate('journeys')}
-        className={triggerClassName}
+        className={cn(
+          triggerClassName,
+          hasSelection ? triggerActiveClassName : triggerInactiveClassName,
+        )}
       >
-        {translate('journeys')}
-        <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-[24rem] max-w-[calc(100vw-1.5rem)] overflow-hidden p-0"
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-6 py-4">
-          <h2 className="font-serif text-2xl leading-tight font-medium text-foreground">
+        <Route aria-hidden className="size-4 shrink-0" />
+        <span className="hidden xl:inline">{translate('journeys')}</span>
+      </DrawerTrigger>
+
+      <DrawerContent data-testid="journey-panel" className="bg-surface">
+        <DrawerHeader className="sticky top-0 z-20 flex h-16 shrink-0 flex-row items-center justify-between gap-3 border-b border-border bg-surface px-5 py-0 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerTitle className="font-serif text-2xl leading-tight font-medium tracking-tight text-foreground">
             {translate('chooseJourney')}
-          </h2>
-          <button
-            type="button"
+          </DrawerTitle>
+          <DrawerClose
             aria-label={translate('closeJourneys')}
-            onClick={closeMenu}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="-mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <X aria-hidden className="size-4" />
-          </button>
+            <X aria-hidden="true" className="size-4" />
+          </DrawerClose>
+        </DrawerHeader>
+
+        <div className="px-5 pt-4 pb-2">
+          <div className="relative">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              size="lg"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label={translate('searchJourneys')}
+              placeholder={translate('searchJourneys')}
+              autoComplete="off"
+              className="pl-9"
+            />
+          </div>
         </div>
 
-        <div className="max-h-[max(4rem,min(30rem,calc(var(--available-height)-7rem)))] overflow-y-auto p-2 pt-1">
-          {groups.map((group) => (
-            <DropdownMenuGroup key={group.eraId} className="pb-6 last:pb-0">
-              <DropdownMenuLabel className="sticky -top-1 z-10 -mx-2 block bg-popover px-6 py-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                {group.eraName}
-              </DropdownMenuLabel>
-              {group.journeys.map((journey) => {
-                const isSelected = selectedJourneyId === journey.properties.id;
+        <div className="pb-6">
+          {hasVisibleJourneys
+            ? visibleGroups.map((group) => (
+              <section key={group.eraId} className="pb-4 last:pb-0">
+                <h3 className={eraLabelClassName}>{group.eraName}</h3>
+                <div className="space-y-1 px-2">
+                  {group.journeys.map((journey) => {
+                    const isSelected = selectedJourneyId === journey.properties.id;
 
-                return (
-                  <DropdownMenuItem
-                    key={journey.properties.id}
-                    onClick={() => onSelectJourney(journey.properties.id)}
-                    className={cn(itemClassName, isSelected && selectedItemClassName)}
-                  >
-                    <span className={nameRowClassName}>
-                      <span>{journey.properties.name}</span>
-                      {isSelected
-                        ? <Check aria-hidden className="mt-1 size-4 shrink-0 text-foreground" />
-                        : null}
-                    </span>
-                    <span className={detailClassName}>
-                      {stopSummary(
-                        journey,
-                        (count) => translate('journeyStops', { count }),
-                      )}
-                    </span>
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuGroup>
-          ))}
+                    return (
+                      <button
+                        key={journey.properties.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => selectJourney(journey.properties.id)}
+                        className={cn(itemClassName, isSelected && selectedItemClassName)}
+                      >
+                        <span className={nameRowClassName}>
+                          <span>{journey.properties.name}</span>
+                          {isSelected
+                            ? <Check aria-hidden className="mt-1 size-4 shrink-0 text-foreground" />
+                            : null}
+                        </span>
+                        <span className={detailClassName}>
+                          {stopSummary(
+                            journey,
+                            (count) => translate('journeyStops', { count }),
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
+            : (
+              <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+                {translate('noJourneys')}
+              </p>
+            )}
         </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+
+        {hasSelection
+          ? (
+            <DrawerFooter className="sticky bottom-0 z-10 border-t border-border bg-surface px-5 py-4">
+              <button
+                type="button"
+                onClick={clearJourney}
+                className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                {translate('journeyClear')}
+              </button>
+            </DrawerFooter>
+          )
+          : null}
+      </DrawerContent>
+    </Drawer>
   );
 }

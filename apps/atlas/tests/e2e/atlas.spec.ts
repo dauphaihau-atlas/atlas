@@ -712,14 +712,14 @@ test('journey menu lists each journey with its route summary', async ({ page }) 
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-family', /Literata|literata/i);
 
-  await expect(page.getByRole('menuitem', { name: /All places/ })).toHaveCount(0);
-  await expect(page.getByRole('menuitem', { name: /The Exodus/ }))
+  await expect(page.getByRole('button', { name: /All places/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /The Exodus/ }))
     .toContainText('Rameses → Jericho · 3 stops');
-  await expect(page.getByRole('menuitem', { name: /Pauline Mission/ }))
-    .toContainText('Antioch → Rome · 5 stops');
+  await expect(page.getByRole('button', { name: /Paul's First Missionary Journey/ }))
+    .toContainText('Antioch → Derbe · 9 stops');
 
   const exodusName = page
-    .getByRole('menuitem', { name: /The Exodus/ })
+    .getByRole('button', { name: /The Exodus/ })
     .getByText('The Exodus', { exact: true });
 
   await expect(exodusName).toHaveCSS('font-family', /Be Vietnam Pro|beVietnamPro|be-vietnam-pro/i);
@@ -736,7 +736,7 @@ test('Vietnamese journey menu keeps Literata on the heading only', async ({ page
   await expect(heading).toHaveCSS('font-family', /Literata|literata/i);
 
   const journeyName = page
-    .getByRole('menuitem', { name: /Cuộc xuất hành/ })
+    .getByRole('button', { name: /Cuộc xuất hành/ })
     .getByText('Cuộc xuất hành', { exact: true });
 
   await expect(journeyName).toHaveCSS('font-family', /Be Vietnam Pro|beVietnamPro|be-vietnam-pro/i);
@@ -749,7 +749,7 @@ test('journey selection filters the map, counts stops and searches globally', as
   const journeysButton = page.getByRole('button', { name: 'Journeys', exact: true });
   await expect(journeysButton).toBeEnabled();
   await journeysButton.click();
-  await page.getByRole('menuitem', { name: /The Exodus/ }).click();
+  await page.getByRole('button', { name: /The Exodus/ }).click();
 
   await expect(page).toHaveURL(/journey=exodus/);
   await expect(page.getByTestId('atlas-map')).toBeVisible();
@@ -793,7 +793,7 @@ test('selecting a journey opens its first stop with stop context and guide', asy
   const journeysButton = page.getByRole('button', { name: 'Journeys', exact: true });
   await expect(journeysButton).toBeEnabled();
   await journeysButton.click();
-  await page.getByRole('menuitem', { name: /Pauline Mission/ }).click();
+  await page.getByRole('button', { name: /Pauline Mission/ }).click();
 
   await expect(page).toHaveURL(/journey=pauline-mission/);
   await expect(page).toHaveURL(/place=antioch-1/);
@@ -880,7 +880,7 @@ test('Vietnamese journey stop and guide copy is localized', async ({ page }) => 
   const journeysButton = page.getByRole('button', { name: 'Hành trình', exact: true });
   await expect(journeysButton).toBeEnabled();
   await journeysButton.click();
-  await page.getByRole('menuitem', { name: /Hành trình thánh Phao-lô/ }).click();
+  await page.getByRole('button', { name: /Hành trình thánh Phao-lô/ }).click();
 
   await expect(page).toHaveURL(/journey=pauline-mission/);
   await expect(page).toHaveURL(/place=antioch-1/);

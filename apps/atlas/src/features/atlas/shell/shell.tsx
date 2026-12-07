@@ -318,6 +318,7 @@ function ShellContent() {
           selectedJourneyId={selectedJourneyId}
           onSelectPlace={selectSearchResult}
           onSelectJourney={selectJourney}
+          onClearJourney={clearJourney}
           activeFilterCount={activeFilterCount(filters)}
         />
 

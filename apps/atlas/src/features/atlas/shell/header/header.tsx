@@ -31,6 +31,7 @@ type HeaderProps = {
   selectedJourneyId: string | null;
   onSelectPlace: (result: PlaceSearchResult) => void;
   onSelectJourney: (journeyId: string) => void;
+  onClearJourney: () => void;
   activeFilterCount: number;
 };
 
@@ -41,6 +42,7 @@ export function Header({
   selectedJourneyId,
   onSelectPlace,
   onSelectJourney,
+  onClearJourney,
   activeFilterCount,
 }: HeaderProps) {
   const translate = useTranslations('Header');
@@ -66,6 +68,7 @@ export function Header({
           journeys={journeys}
           selectedJourneyId={selectedJourneyId}
           onSelectJourney={onSelectJourney}
+          onClearJourney={onClearJourney}
         />
         <DrawerTrigger
           render={(

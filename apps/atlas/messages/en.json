@@ -14,6 +14,8 @@
     "chooseJourney": "Choose a journey",
     "closeJourneys": "Close journeys",
     "journeyStops": "{count, plural, =0 {No stops} one {# stop} other {# stops}}",
+    "searchJourneys": "Search journeys…",
+    "noJourneys": "No journeys found",
     "filters": "Filters",
     "dataSources": "Data sources",
     "searchPalettePlaceholder": "Search places and journeys…",
