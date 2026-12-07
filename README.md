@@ -30,7 +30,7 @@ path from `datasets.places.locales[locale]`, and fetches that GeoJSON file with
 the manifest version as a cache-busting query. Data is cached per locale in the
 browser; there is no API client in the web app.
 
-The manifest is schema version 8 and reports `counts` (`places`, `mapped`,
+The manifest is schema version 9 and reports `counts` (`places`, `mapped`,
 `pending`, `lines`, `identifications`, `modernSites`, `books`, `references`,
 `journeys`) plus
 `referenceNumbering: { source: "osis", display: { en: "nabre", vi: "kpv" } }`.
@@ -41,40 +41,47 @@ journey eras, and journeys are editorial; there is no traditions dataset or
 artifact. OpenBible supplies English place names only, so the Vietnamese locale
 falls back to the English name. The manifest carries per-dataset license and
 attribution plus the pinned `sources`.
-`datasets.places` is the app-facing catalog; the other entries feed the v8 app
+`datasets.places` is the app-facing catalog; the other entries feed the app
 surfaces and validators:
 
 | Dataset | Artifact | Shape |
 | --- | --- | --- |
-| `places` | `places/{vi,en}.json` | GeoJSON points, mapped places only |
+| `places` | `places/{vi,en}.json` | GeoJSON points, mapped places only, startup fields |
+| `placeDetails` | `place-details/{vi,en}.json` | per-slug identification candidates and editorial detail |
 | `pending` | `pending/{vi,en}.json` | `{slug, name, category, tier}` array |
 | `modernSites` | `modern-sites/{vi,en}.json` | localized `{id, name}` modern sites |
 | `lines` | `lines/{vi,en}.json` | GeoJSON `LineString` features |
 | `books` | `books/{vi,en}.json` | 73 localized canonical books by order, each with a localized `abbreviation` |
 | `references` | `references.json` | shared structured references |
 | `journeys` | `journeys/{vi,en}.json` | GeoJSON journey routes and ordered stops |
+| `facets` | `facets.json` | shared per-slug book ids, testaments and reference counts |
 
 Each localized place dataset contains only mapped point places: a `Feature`
-carries the point geometry and flat `slug`, `name`, `category` and `tier`, the
-primary `identification` (`id`, `modernSiteId`, `status`, `confidence`), the
-full `identifications` candidate array (each with `primary`), and
-`identificationCount`. Pending places (no geometry, no identifications) and
-waterway lines never appear there, so the app contract stays point-only.
+carries the point geometry and flat `slug`, `name`, `category`, `tier`,
+`alternativeNames` and the primary `identification` (`id`, `modernSiteId`,
+`status`, `confidence`, `score`). The full `identifications` candidate array,
+`identificationCount`, `biblicalContext`, `keyReferenceIds`, `externalIds` and
+`source` live in `place-details/{vi,en}.json`, keyed by slug, so startup does not
+download detail fields. Pending places (no geometry, no identifications) and
+waterway lines never appear in either dataset, so the app contract stays
+point-only. `facets.json` is precomputed from references and books so the filter
+panel and place list do not need the full reference set at startup.
 `references.json` shows the edition numbering declared in the manifest (NABRE
-for English, KPV for Vietnamese) and keeps the canonical OSIS source reference;
-book identity is the canonical Catholic list (Letter of Jeremiah inside Baruch,
+for English, KPV for Vietnamese); the canonical OSIS source reference stays in
+the source but is omitted from the client artifact.
+Book identity is the canonical Catholic list (Letter of Jeremiah inside Baruch,
 Susanna and Bel inside Daniel), and only Tobit, Judith, Wisdom, Sirach, Baruch,
 1 Maccabees and 2 Maccabees are flagged deuterocanonical. OpenBible contributes
 no deuterocanonical references and no editorial reference set remains, so those
 are absent from `references.json`.
 
-### Atlas v8 surfaces
+### Atlas v9 surfaces
 
-The atlas loads `places`, `pending`, `lines`, `journeys`, `references` and
-`books` on start (references once, shared across locales), then lazily fetches
-`modernSites` when a place panel opens. Every dataset is
-fetched through the manifest version, so a locale switch refetches the
-localized files and the browser keeps one copy per locale.
+The atlas loads `places`, `pending`, `lines`, `journeys`, `books` and the shared
+`facets` on start, then lazily fetches `placeDetails`, `references` and
+`modernSites` when a place panel opens. Every dataset is fetched through the
+manifest version, so a locale switch refetches the localized files and the
+browser keeps one copy per locale.
 
 - **Search** matches mapped and pending places by localized name and imported
   alternative names, normalized for case and diacritics (`gie-ru` finds
