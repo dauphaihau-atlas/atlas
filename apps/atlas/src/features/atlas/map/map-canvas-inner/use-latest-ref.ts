@@ -1,0 +1,12 @@
+import { useEffect, useRef } from 'react';
+
+/** Keep a ref pointed at the latest committed value without retriggering effects. */
+export function useLatestRef<T>(value: T) {
+  const ref = useRef(value);
+
+  useEffect(() => {
+    ref.current = value;
+  }, [value]);
+
+  return ref;
+}
