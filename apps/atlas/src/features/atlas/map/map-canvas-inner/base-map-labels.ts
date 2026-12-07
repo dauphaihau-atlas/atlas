@@ -23,6 +23,7 @@ export const BASE_COUNTRY_LABEL_LAYER_ID = 'label_country';
  */
 export const BASE_COUNTRY_NAMES_VI: Readonly<Record<string, string>> = {
   Israel: 'Ít-ra-en',
+  Cyprus: 'Sýp',
   Egypt: 'Ai Cập',
   Lebanon: 'Li-băng',
   Syria: 'Xy-ri',

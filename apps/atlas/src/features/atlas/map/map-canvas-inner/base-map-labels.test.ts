@@ -23,6 +23,7 @@ describe('countryLabelTextField', () => {
       'match',
       ['get', 'name:en'],
       'Israel', 'Ít-ra-en',
+      'Cyprus', 'Sýp',
       'Egypt', 'Ai Cập',
       'Lebanon', 'Li-băng',
       'Syria', 'Xy-ri',
