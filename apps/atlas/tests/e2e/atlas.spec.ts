@@ -118,6 +118,21 @@ test('mobile badge opens the place list and a row opens details', async ({ page 
   await expect(sheet).toHaveCount(0);
 });
 
+test('only the active viewport mounts a place panel', async ({ page }) => {
+  await page.goto('/?place=rome');
+
+  const sheet = page.locator('div.fixed.inset-x-0.bottom-0');
+
+  await expect(page.getByRole('complementary')).toHaveCount(1);
+  await expect(sheet).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await expect(page.locator('aside')).toHaveCount(0);
+  await expect(sheet).toHaveCount(1);
+  await expect(sheet.getByRole('heading', { name: 'Rome' })).toBeVisible();
+});
+
 test('atlas hydrates without hydration warnings', async ({ page }) => {
   const hydrationErrors: string[] = [];
 
