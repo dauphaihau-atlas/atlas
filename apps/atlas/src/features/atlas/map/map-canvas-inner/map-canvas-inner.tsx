@@ -2,6 +2,7 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
+import { useLocale } from 'next-intl';
 import { useRef } from 'react';
 
 import { cn } from '@shared/lib/utils';
@@ -28,6 +29,7 @@ export default function MapCanvasInner({
   className,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const locale = useLocale();
   const {
     mapRef,
     isMapLoaded,
@@ -43,6 +45,7 @@ export default function MapCanvasInner({
     activePointSlugs,
     onSelectPlace,
     onSelectPointGroup,
+    locale,
   });
 
   usePlaceSource({

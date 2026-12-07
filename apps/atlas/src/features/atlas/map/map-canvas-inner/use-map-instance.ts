@@ -23,6 +23,7 @@ import {
   PLACES_SOURCE_ID,
   placesClusterRadiusAtZoom,
 } from '../map-config';
+import { applyCountryLabelLocale } from './base-map-labels';
 import { addMapSourcesAndLayers, applyPlaceScope } from './layers';
 import { journeyStopSlugs, selectJourney } from './journey';
 import { bindMapInteractions } from './map-interactions';
@@ -41,6 +42,7 @@ type MapInstanceOptions = {
   activePointSlugs: readonly string[] | null;
   onSelectPlace: (slug: string) => void;
   onSelectPointGroup: (slugs: string[]) => void;
+  locale: string;
 };
 
 export function useMapInstance({
@@ -53,6 +55,7 @@ export function useMapInstance({
   activePointSlugs,
   onSelectPlace,
   onSelectPointGroup,
+  locale,
 }: MapInstanceOptions) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const clusterIndexVersionRef = useRef(0);
@@ -67,6 +70,7 @@ export function useMapInstance({
   const activePointSlugsRef = useLatestRef(activePointSlugs);
   const onSelectPlaceRef = useLatestRef(onSelectPlace);
   const onSelectPointGroupRef = useLatestRef(onSelectPointGroup);
+  const localeRef = useLatestRef(locale);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -144,6 +148,7 @@ export function useMapInstance({
       applyPlaceScope(map, journeyStopSlugs(journey), {
         journeyActive: Boolean(journey),
       });
+      applyCountryLabelLocale(map, localeRef.current);
       setIsMapLoaded(true);
     });
 
