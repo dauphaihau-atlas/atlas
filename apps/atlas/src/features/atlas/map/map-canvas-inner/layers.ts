@@ -66,13 +66,18 @@ const PLACES_LABELS_MINOR_TIER_FILTER = ['==', ['get', 'tier'], 3] as FilterSpec
 /** Cluster features carry `point_count`; only real places may render as points. */
 export const PLACES_POINT_FILTER = ['!', ['has', 'point_count']] as FilterSpecification;
 
-export type PlaceMapFeatureProperties = PlaceFeatureProperties & {
+export type PlaceMapFeatureProperties = Pick<
+  PlaceFeatureProperties,
+  'slug' | 'name' | 'tier'
+> & {
   confidence: PlaceConfidence;
-  selected: 0 | 1;
   active: 0 | 1;
 };
 
-export type PlaceMapFeature = Omit<PlaceFeature, 'properties'> & {
+export type PlaceMapFeature = {
+  type: 'Feature';
+  id: string;
+  geometry: PlaceFeature['geometry'];
   properties: PlaceMapFeatureProperties;
 };
 
@@ -93,24 +98,27 @@ const EMPTY_SELECTED: PlaceMapCollection = { type: 'FeatureCollection', features
 
 function toMapFeature(
   feature: PlaceFeature,
-  selectedSlug: string | null | undefined,
   activeSlugs?: ReadonlySet<string>,
 ): PlaceMapFeature {
+  const { slug, name, tier } = feature.properties;
+
   return {
-    ...feature,
+    type: 'Feature',
+    id: feature.id,
+    geometry: feature.geometry,
     properties: {
-      ...feature.properties,
+      slug,
+      name,
+      tier,
       confidence: feature.properties.identification.confidence,
-      selected: feature.properties.slug === selectedSlug ? 1 : 0,
-      active: activeSlugs?.has(feature.properties.slug) ? 1 : 0,
+      active: activeSlugs?.has(slug) ? 1 : 0,
     },
   };
 }
 
-/** Copy places with a flat `confidence` property for MapLibre expressions. */
+/** Project places to the fields MapLibre expressions and queries read. */
 export function toMapPlaces(
   places: PlaceFeatureCollection | undefined,
-  selectedSlug?: string | null,
   activePointSlugs?: readonly string[] | null,
 ): PlaceMapCollection {
   const activeSlugs = activePointSlugs?.length
@@ -120,7 +128,7 @@ export function toMapPlaces(
   return {
     type: 'FeatureCollection',
     features: (places?.features ?? []).map((feature) =>
-      toMapFeature(feature, selectedSlug, activeSlugs)),
+      toMapFeature(feature, activeSlugs)),
   };
 }
 
@@ -135,7 +143,7 @@ export function toSelectedPlaceData(
 
   return {
     type: 'FeatureCollection',
-    features: feature ? [toMapFeature(feature, slug)] : [],
+    features: feature ? [toMapFeature(feature)] : [],
   };
 }
 
@@ -147,10 +155,9 @@ export function addMapSourcesAndLayers(
 ) {
   map.addSource(PLACES_SOURCE_ID, {
     type: 'geojson',
-    data: toMapPlaces(places, selectedSlug, activePointSlugs),
+    data: toMapPlaces(places, activePointSlugs),
     cluster: true,
     clusterProperties: {
-      selectedCount: ['+', ['get', 'selected']],
       activeCount: ['+', ['get', 'active']],
     },
     clusterRadius: clusterRadius ?? PLACES_CLUSTER_RADIUS,
@@ -198,7 +205,6 @@ export function addMapSourcesAndLayers(
       'all',
       ['has', 'point_count'],
       ['>', ['get', 'activeCount'], 0],
-      ['==', ['get', 'selectedCount'], 0],
     ] as FilterSpecification,
     paint: PLACES_CLUSTER_ACTIVE_RING_PAINT,
   });

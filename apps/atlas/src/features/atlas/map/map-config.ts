@@ -196,20 +196,10 @@ export const PLACES_CLUSTER_ACTIVE_RING_PAINT: CircleLayerSpecification['paint']
 };
 
 export const PLACES_CLUSTER_PAINT: CircleLayerSpecification['paint'] = {
-  'circle-color': [
-    'case',
-    ['>', ['get', 'selectedCount'], 0],
-    MAP_COLORS.activeGroup,
-    MAP_COLORS.cluster,
-  ],
+  'circle-color': MAP_COLORS.cluster,
   'circle-radius': PLACES_CLUSTER_CIRCLE_RADIUS,
   'circle-stroke-width': 2,
-  'circle-stroke-color': [
-    'case',
-    ['>', ['get', 'selectedCount'], 0],
-    MAP_COLORS.stroke,
-    MAP_COLORS.clusterStroke,
-  ],
+  'circle-stroke-color': MAP_COLORS.clusterStroke,
 };
 
 export const PLACES_CLUSTER_COUNT_LAYOUT: SymbolLayerSpecification['layout'] = {
@@ -222,18 +212,8 @@ export const PLACES_CLUSTER_COUNT_LAYOUT: SymbolLayerSpecification['layout'] = {
 };
 
 export const PLACES_CLUSTER_COUNT_PAINT: SymbolLayerSpecification['paint'] = {
-  'text-color': [
-    'case',
-    ['>', ['get', 'selectedCount'], 0],
-    MAP_COLORS.stroke,
-    MAP_COLORS.clusterText,
-  ],
-  'text-halo-color': [
-    'case',
-    ['>', ['get', 'selectedCount'], 0],
-    MAP_COLORS.activeGroup,
-    MAP_COLORS.cluster,
-  ],
+  'text-color': MAP_COLORS.clusterText,
+  'text-halo-color': MAP_COLORS.cluster,
   'text-halo-width': 0.5,
 };
 

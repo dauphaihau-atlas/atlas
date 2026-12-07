@@ -156,9 +156,9 @@ export default function MapCanvasInner({
 
     if (source) {
       clusterIndexVersionRef.current += 1;
-      source.setData(toMapPlaces(places, selectedSlug, activePointSlugs));
+      source.setData(toMapPlaces(places, activePointSlugs));
     }
-  }, [activePointSlugs, places, selectedSlug]);
+  }, [activePointSlugs, places]);
 
   useEffect(() => {
     const container = containerRef.current;

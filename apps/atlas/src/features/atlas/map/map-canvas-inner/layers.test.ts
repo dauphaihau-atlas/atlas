@@ -90,18 +90,25 @@ function createMapStub(): MapStub {
 }
 
 describe('place source data', () => {
-  test('flattens confidence without mutating the caller collection', () => {
+  test('projects map fields without mutating the caller collection', () => {
     const original = places(place('jerusalem', 'high'));
     const source = toMapPlaces(original);
 
-    expect(source.features[0]?.properties.confidence).toBe('high');
-    expect(source.features[0]?.properties.identification.confidence).toBe('high');
+    expect(source.features[0]?.properties).toEqual({
+      slug: 'jerusalem',
+      name: 'jerusalem',
+      tier: 1,
+      confidence: 'high',
+      active: 0,
+    });
+    expect(source.features[0]?.properties).not.toHaveProperty('identification');
+    expect(source.features[0]?.properties).not.toHaveProperty('selected');
     expect(original.features[0]?.properties).not.toHaveProperty('confidence');
   });
 
   test('marks chooser places as active without mutating the collection', () => {
     const original = places(place('jerusalem', 'high'), place('rome', 'medium'));
-    const source = toMapPlaces(original, null, ['rome']);
+    const source = toMapPlaces(original, ['rome']);
 
     expect(source.features.map((feature) => feature.properties.active)).toEqual([0, 1]);
     expect(original.features[0]?.properties).not.toHaveProperty('active');
@@ -132,7 +139,6 @@ describe('map layers', () => {
       clusterRadius: PLACES_CLUSTER_RADIUS,
       clusterMaxZoom: PLACES_CLUSTER_MAX_ZOOM,
       clusterProperties: {
-        selectedCount: ['+', ['get', 'selected']],
         activeCount: ['+', ['get', 'active']],
       },
     });
@@ -140,7 +146,6 @@ describe('map layers', () => {
       'all',
       ['has', 'point_count'],
       ['>', ['get', 'activeCount'], 0],
-      ['==', ['get', 'selectedCount'], 0],
     ]);
     expect(map.layers.get(PLACES_CLUSTER_LAYER_ID)?.filter).toEqual(['has', 'point_count']);
     expect(map.layers.get(PLACES_CLUSTER_COUNT_LAYER_ID)?.type).toBe('symbol');
