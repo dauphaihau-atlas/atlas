@@ -53,7 +53,7 @@ const nameRowClassName =
 const detailClassName =
   'truncate text-xs leading-relaxed text-muted-foreground';
 const eraLabelClassName =
-  'sticky top-16 z-10 block bg-surface px-5 py-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase';
+  'sticky top-0 z-10 block bg-surface px-5 py-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase';
 const subscribeToNothing = () => () => {};
 const triggerClassName =
   'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm xl:w-auto xl:px-3';
@@ -220,92 +220,96 @@ export function JourneysMenu({
       </DrawerTrigger>
 
       <DrawerContent data-testid="journey-panel" className="bg-surface">
-        <DrawerHeader className="sticky top-0 z-20 flex h-16 shrink-0 flex-row items-center justify-between gap-3 border-b border-border bg-surface px-5 py-0 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-          <DrawerTitle className="font-serif text-2xl leading-tight font-medium tracking-tight text-foreground">
-            {translate('chooseJourney')}
-          </DrawerTitle>
-          <DrawerClose
-            aria-label={translate('closeJourneys')}
-            className="-mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <X aria-hidden="true" className="size-4" />
-          </DrawerClose>
-        </DrawerHeader>
+        <div className="flex h-full min-h-0 flex-col overflow-hidden">
+          <DrawerHeader className="flex h-16 shrink-0 flex-row items-center justify-between gap-3 border-b border-border bg-surface px-5 py-0 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+            <DrawerTitle className="font-serif text-2xl leading-tight font-medium tracking-tight text-foreground">
+              {translate('chooseJourney')}
+            </DrawerTitle>
+            <DrawerClose
+              aria-label={translate('closeJourneys')}
+              className="-mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </DrawerClose>
+          </DrawerHeader>
 
-        <div className="px-5 pt-4 pb-2">
-          <div className="relative">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              size="lg"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label={translate('searchJourneys')}
-              placeholder={translate('searchJourneys')}
-              autoComplete="off"
-              className="pl-9"
-            />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="px-5 pt-4 pb-2">
+              <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  type="search"
+                  size="lg"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  aria-label={translate('searchJourneys')}
+                  placeholder={translate('searchJourneys')}
+                  autoComplete="off"
+                  className="pl-9"
+                />
+              </div>
+            </div>
+
+            <div className="pb-6">
+              {hasVisibleJourneys
+                ? visibleGroups.map((group) => (
+                  <section key={group.eraId} className="pb-4 last:pb-0">
+                    <h3 className={eraLabelClassName}>{group.eraName}</h3>
+                    <div className="space-y-1 px-2">
+                      {group.journeys.map((journey) => {
+                        const isSelected = selectedJourneyId === journey.properties.id;
+
+                        return (
+                          <button
+                            key={journey.properties.id}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => selectJourney(journey.properties.id)}
+                            className={cn(itemClassName, isSelected && selectedItemClassName)}
+                          >
+                            <span className={nameRowClassName}>
+                              <span>{journey.properties.name}</span>
+                              {isSelected
+                                ? <Check aria-hidden className="mt-1 size-4 shrink-0 text-foreground" />
+                                : null}
+                            </span>
+                            <span className={detailClassName}>
+                              {stopSummary(
+                                journey,
+                                (count) => translate('journeyStops', { count }),
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))
+                : (
+                  <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+                    {translate('noJourneys')}
+                  </p>
+                )}
+            </div>
           </div>
+
+          {hasSelection
+            ? (
+              <DrawerFooter className="shrink-0 border-t border-border bg-surface px-5 py-4">
+                <button
+                  type="button"
+                  onClick={clearJourney}
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  {translate('journeyClear')}
+                </button>
+              </DrawerFooter>
+            )
+            : null}
         </div>
-
-        <div className="pb-6">
-          {hasVisibleJourneys
-            ? visibleGroups.map((group) => (
-              <section key={group.eraId} className="pb-4 last:pb-0">
-                <h3 className={eraLabelClassName}>{group.eraName}</h3>
-                <div className="space-y-1 px-2">
-                  {group.journeys.map((journey) => {
-                    const isSelected = selectedJourneyId === journey.properties.id;
-
-                    return (
-                      <button
-                        key={journey.properties.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => selectJourney(journey.properties.id)}
-                        className={cn(itemClassName, isSelected && selectedItemClassName)}
-                      >
-                        <span className={nameRowClassName}>
-                          <span>{journey.properties.name}</span>
-                          {isSelected
-                            ? <Check aria-hidden className="mt-1 size-4 shrink-0 text-foreground" />
-                            : null}
-                        </span>
-                        <span className={detailClassName}>
-                          {stopSummary(
-                            journey,
-                            (count) => translate('journeyStops', { count }),
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ))
-            : (
-              <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-                {translate('noJourneys')}
-              </p>
-            )}
-        </div>
-
-        {hasSelection
-          ? (
-            <DrawerFooter className="sticky bottom-0 z-10 border-t border-border bg-surface px-5 py-4">
-              <button
-                type="button"
-                onClick={clearJourney}
-                className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                {translate('journeyClear')}
-              </button>
-            </DrawerFooter>
-          )
-          : null}
       </DrawerContent>
     </Drawer>
   );
