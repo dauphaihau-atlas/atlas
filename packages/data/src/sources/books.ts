@@ -60,7 +60,7 @@ export const BOOKS: Book[] = [
     id: 'ezra', name: { vi: 'Ét-ra', en: 'Ezra' }, abbreviation: { vi: 'Er', en: 'Ezr' }, order: 15, testament: 'old', deuterocanonical: false,
   },
   {
-    id: 'nehemiah', name: { vi: 'Nơ-hê-mi-a', en: 'Nehemiah' }, abbreviation: { vi: 'Nkm', en: 'Neh' }, order: 16, testament: 'old', deuterocanonical: false,
+    id: 'nehemiah', name: { vi: 'Nơ-khe-mi-a', en: 'Nehemiah' }, abbreviation: { vi: 'Nkm', en: 'Neh' }, order: 16, testament: 'old', deuterocanonical: false,
   },
   {
     id: 'tobit', name: { vi: 'Tô-bi-a', en: 'Tobit' }, abbreviation: { vi: 'Tb', en: 'Tb' }, order: 17, testament: 'old', deuterocanonical: true,
@@ -171,10 +171,10 @@ export const BOOKS: Book[] = [
     id: 'romans', name: { vi: 'Rô-ma', en: 'Romans' }, abbreviation: { vi: 'Rm', en: 'Rom' }, order: 52, testament: 'new', deuterocanonical: false,
   },
   {
-    id: '1-corinthians', name: { vi: '1 Cô-rinh-tô', en: '1 Corinthians' }, abbreviation: { vi: '1 Cr', en: '1 Cor' }, order: 53, testament: 'new', deuterocanonical: false,
+    id: '1-corinthians', name: { vi: '1 Cô-rin-tô', en: '1 Corinthians' }, abbreviation: { vi: '1 Cr', en: '1 Cor' }, order: 53, testament: 'new', deuterocanonical: false,
   },
   {
-    id: '2-corinthians', name: { vi: '2 Cô-rinh-tô', en: '2 Corinthians' }, abbreviation: { vi: '2 Cr', en: '2 Cor' }, order: 54, testament: 'new', deuterocanonical: false,
+    id: '2-corinthians', name: { vi: '2 Cô-rin-tô', en: '2 Corinthians' }, abbreviation: { vi: '2 Cr', en: '2 Cor' }, order: 54, testament: 'new', deuterocanonical: false,
   },
   {
     id: 'galatians', name: { vi: 'Ga-lát', en: 'Galatians' }, abbreviation: { vi: 'Gl', en: 'Gal' }, order: 55, testament: 'new', deuterocanonical: false,

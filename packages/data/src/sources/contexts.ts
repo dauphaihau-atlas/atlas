@@ -68,7 +68,7 @@ export const PLACE_CONTEXTS: Record<string, EditorialPlaceContext> = {
   },
   'bethel-1': {
     summary: {
-      vi: 'Bê-tên là nơi Gia-cóp thấy chiếc thang lên trời; về sau Giê-rô-bô-am biến nơi đây thành đền thánh của vương quốc phía bắc.',
+      vi: 'Bết Ên là nơi Gia-cóp thấy chiếc thang lên trời; về sau Gia-róp-am biến nơi đây thành đền thánh của vương quốc phía bắc.',
       en: 'Bethel was where Jacob saw the ladder to heaven; later Jeroboam made it a royal sanctuary of the northern kingdom.',
     },
     keyReferenceIds: [
@@ -78,7 +78,7 @@ export const PLACE_CONTEXTS: Record<string, EditorialPlaceContext> = {
   },
   'jericho-1': {
     summary: {
-      vi: 'Giê-ri-cô là thành đầu tiên Ít-ra-en chiếm được sau khi qua sông Gio-đan, và về sau là bối cảnh hành trình cuối của Ê-li-a và Ê-li-sa.',
+      vi: 'Giê-ri-khô là thành đầu tiên Ít-ra-en chiếm được sau khi qua sông Gio-đan, và về sau là bối cảnh hành trình cuối của Ê-li-a và Ê-li-sa.',
       en: 'Jericho was the first city taken by Israel after crossing the Jordan, and later the setting for the final journey of Elijah and Elisha.',
     },
     keyReferenceIds: [
@@ -89,7 +89,7 @@ export const PLACE_CONTEXTS: Record<string, EditorialPlaceContext> = {
   },
   hebron: {
     summary: {
-      vi: 'Hếp-rôn là nơi chôn cất các tổ phụ và là thủ đô đầu tiên của Đa-vít trước khi ông chiếm Giê-ru-sa-lem.',
+      vi: 'Khép-rôn là nơi chôn cất các tổ phụ và là thủ đô đầu tiên của Đa-vít trước khi ông chiếm Giê-ru-sa-lem.',
       en: 'Hebron was the burial place of the patriarchs and the first capital of David before he took Jerusalem.',
     },
     keyReferenceIds: [
@@ -111,7 +111,7 @@ export const PLACE_CONTEXTS: Record<string, EditorialPlaceContext> = {
   },
   'bethlehem-1': {
     summary: {
-      vi: 'Bết-lê-hem là quê hương của Đa-vít và là nơi các Tin Mừng ghi nhận Đức Giê-su sinh ra.',
+      vi: 'Bê-lem là quê hương của Đa-vít và là nơi các Tin Mừng ghi nhận Đức Giê-su sinh ra.',
       en: 'Bethlehem was the hometown of David and the place the Gospels name as the birthplace of Jesus.',
     },
     keyReferenceIds: [
@@ -122,7 +122,7 @@ export const PLACE_CONTEXTS: Record<string, EditorialPlaceContext> = {
   },
   nazareth: {
     summary: {
-      vi: 'Na-xa-rét là quê hương của Đức Giê-su, nơi thiên thần báo tin Người sinh ra và nơi Người bị khước từ tại hội đường.',
+      vi: 'Na-da-rét là quê hương của Đức Giê-su, nơi thiên thần báo tin Người sinh ra và nơi Người bị khước từ tại hội đường.',
       en: 'Nazareth was the hometown of Jesus, where the angel announced his birth and where he was rejected at the synagogue.',
     },
     keyReferenceIds: [
@@ -144,7 +144,7 @@ export const PLACE_CONTEXTS: Record<string, EditorialPlaceContext> = {
   },
   capernaum: {
     summary: {
-      vi: 'Ca-bê-na-um trở thành căn cứ rao giảng của Đức Giê-su tại Ga-li-lê, nơi Người giảng dạy, chữa lành và nói về bánh hằng sống.',
+      vi: 'Ca-phác-na-um trở thành căn cứ rao giảng của Đức Giê-su tại Ga-li-lê, nơi Người giảng dạy, chữa lành và nói về bánh hằng sống.',
       en: 'Capernaum became the ministry base of Jesus in Galilee, where he taught, healed, and gave the bread-of-life discourse.',
     },
     keyReferenceIds: [

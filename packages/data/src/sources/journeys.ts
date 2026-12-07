@@ -12,7 +12,7 @@ export const JOURNEYS: Journey[] = [
     order: 3,
     name: { vi: 'Cuộc xuất hành', en: 'The Exodus' },
     description: {
-      vi: 'Từ Ram-se qua Xi-nai đến Giê-ri-cô.',
+      vi: 'Từ Ram-xết qua Xi-nai đến Giê-ri-khô.',
       en: 'From Rameses through Sinai to Jericho.',
     },
     stopSlugs: ['rameses', 'mount-sinai', 'jericho-1'],
@@ -24,7 +24,7 @@ export const JOURNEYS: Journey[] = [
     order: 4,
     name: { vi: 'Hành trình thánh Phao-lô', en: 'Pauline Mission' },
     description: {
-      vi: 'Từ An-ti-ốt qua Ê-phê-sô, A-thên, Cô-rinh-tô đến Rô-ma.',
+      vi: 'Từ An-ti-ô-khi-a qua Ê-phê-sô, A-thê-na, Cô-rin-tô đến Rô-ma.',
       en: 'From Antioch through Ephesus, Athens and Corinth to Rome.',
     },
     stopSlugs: ['antioch-1', 'ephesus', 'athens', 'corinth', 'rome'],
@@ -36,7 +36,7 @@ export const JOURNEYS: Journey[] = [
     order: 1,
     name: { vi: 'Hành trình Thánh Gia', en: 'The Holy Family' },
     description: {
-      vi: 'Từ Na-xa-rét đến Bết-lê-hem, Giê-ru-sa-lem và A-lịch-sơn.',
+      vi: 'Từ Na-da-rét đến Bê-lem, Giê-ru-sa-lem và A-lê-xan-ri-a.',
       en: 'From Nazareth to Bethlehem, Jerusalem and Alexandria.',
     },
     stopSlugs: ['nazareth', 'bethlehem-1', 'jerusalem', 'alexandria'],
@@ -48,7 +48,7 @@ export const JOURNEYS: Journey[] = [
     order: 2,
     name: { vi: 'Rước Hòm Bia về Giê-ru-sa-lem', en: 'The Ark Comes to Jerusalem' },
     description: {
-      vi: 'Từ Ki-ri-át-Giê-a-rim đến Giê-ru-sa-lem.',
+      vi: 'Từ Kia-giát Giơ-a-rim đến Giê-ru-sa-lem.',
       en: 'From Kiriath-jearim to Jerusalem.',
     },
     stopSlugs: ['kiriath-jearim', 'jerusalem'],
@@ -60,7 +60,7 @@ export const JOURNEYS: Journey[] = [
     order: 4,
     name: { vi: 'Đức Giê-su lên Giê-ru-sa-lem', en: 'The Boy Jesus in Jerusalem' },
     description: {
-      vi: 'Từ Na-xa-rét đến Giê-ru-sa-lem dự lễ Vượt Qua.',
+      vi: 'Từ Na-da-rét đến Giê-ru-sa-lem dự lễ Vượt Qua.',
       en: 'From Nazareth to Jerusalem for the Passover.',
     },
     stopSlugs: ['nazareth', 'jerusalem'],
@@ -82,9 +82,9 @@ export const JOURNEYS: Journey[] = [
     id: 'elijah-horeb',
     eraId: 'monarchy-prophets',
     order: 3,
-    name: { vi: 'Hành trình Ê-li-a đến Hô-rếp', en: 'Elijah\'s Journey to Horeb' },
+    name: { vi: 'Hành trình Ê-li-a đến Khô-rếp', en: 'Elijah\'s Journey to Horeb' },
     description: {
-      vi: 'Từ Bê-e-sê-ba đến Xi-nai, nơi Thiên Chúa hiện ra trong tiếng gió hiu hiu.',
+      vi: 'Từ Bơ-e Se-va đến Xi-nai, nơi Thiên Chúa hiện ra trong tiếng gió hiu hiu.',
       en: 'From Beersheba to Sinai, where God speaks in a gentle breeze.',
     },
     stopSlugs: ['beersheba-1', 'mount-sinai'],
@@ -96,7 +96,7 @@ export const JOURNEYS: Journey[] = [
     order: 4,
     name: { vi: 'Ê-li-sa theo Ê-li-a', en: 'Elisha Follows Elijah' },
     description: {
-      vi: 'Từ Bê-tên đến Giê-ri-cô, khi Ê-li-a được cất lên trời.',
+      vi: 'Từ Bết Ên đến Giê-ri-khô, khi Ê-li-a được cất lên trời.',
       en: 'From Bethel to Jericho, as Elijah is taken up to heaven.',
     },
     stopSlugs: ['bethel-1', 'jericho-1'],
@@ -120,7 +120,7 @@ export const JOURNEYS: Journey[] = [
     order: 7,
     name: { vi: 'Hành trình cuối lên Giê-ru-sa-lem', en: 'The Final Journey to Jerusalem' },
     description: {
-      vi: 'Từ Ca-bê-na-um qua Giê-ri-cô và Bê-tha-ni-a đến Giê-ru-sa-lem.',
+      vi: 'Từ Ca-phác-na-um qua Giê-ri-khô và Bê-ta-ni-a đến Giê-ru-sa-lem.',
       en: 'From Capernaum through Jericho and Bethany to Jerusalem.',
     },
     stopSlugs: ['capernaum', 'jericho-1', 'bethany-1', 'jerusalem'],
@@ -132,7 +132,7 @@ export const JOURNEYS: Journey[] = [
     order: 3,
     name: { vi: 'Trốn sang Ai-cập', en: 'The Flight into Egypt' },
     description: {
-      vi: 'Từ Bết-lê-hem đến A-lịch-sơn để tránh vua Hê-rô-đê.',
+      vi: 'Từ Bê-lem đến A-lê-xan-ri-a để tránh vua Hê-rô-đê.',
       en: 'From Bethlehem to Alexandria to escape King Herod.',
     },
     stopSlugs: ['bethlehem-1', 'alexandria'],
@@ -144,7 +144,7 @@ export const JOURNEYS: Journey[] = [
     order: 5,
     name: { vi: 'Hành trình rao giảng tại Ga-li-lê', en: 'The Galilean Ministry' },
     description: {
-      vi: 'Từ Ca-bê-na-um qua Ca-na và Ma-đa-la đến Na-xa-rét.',
+      vi: 'Từ Ca-phác-na-um qua Ca-na và Mác-đa-la đến Na-da-rét.',
       en: 'From Capernaum through Cana and Magdala to Nazareth.',
     },
     stopSlugs: ['capernaum', 'cana', 'magdala', 'nazareth'],
@@ -154,9 +154,9 @@ export const JOURNEYS: Journey[] = [
     id: 'gilgal-jericho',
     eraId: 'conquest-judges',
     order: 1,
-    name: { vi: 'Từ Ghinh-ganh đến Giê-ri-cô', en: 'From Gilgal to Jericho' },
+    name: { vi: 'Từ Ghin-gan đến Giê-ri-khô', en: 'From Gilgal to Jericho' },
     description: {
-      vi: 'Từ trại Ghinh-ganh đến Giê-ri-cô sau khi qua sông Gio-đan.',
+      vi: 'Từ trại Ghin-gan đến Giê-ri-khô sau khi qua sông Gio-đan.',
       en: 'From the camp at Gilgal to Jericho after crossing the Jordan.',
     },
     stopSlugs: ['gilgal-1', 'jericho-1'],
@@ -180,7 +180,7 @@ export const JOURNEYS: Journey[] = [
     order: 2,
     name: { vi: 'Gia-cóp xuống Ai-cập', en: 'Jacob Goes Down to Egypt' },
     description: {
-      vi: 'Từ Hếp-rôn qua Bê-e-sê-ba đến Ram-se.',
+      vi: 'Từ Khép-rôn qua Bơ-e Se-va đến Ram-xết.',
       en: 'From Hebron through Beersheba to Rameses.',
     },
     stopSlugs: ['hebron', 'beersheba-1', 'rameses'],
@@ -202,9 +202,9 @@ export const JOURNEYS: Journey[] = [
     id: 'joseph-egypt',
     eraId: 'genesis-exodus',
     order: 1,
-    name: { vi: 'Giô-xép bị đưa sang Ai-cập', en: 'Joseph Is Taken to Egypt' },
+    name: { vi: 'Giô-xếp bị đưa sang Ai-cập', en: 'Joseph Is Taken to Egypt' },
     description: {
-      vi: 'Từ Hếp-rôn qua Đô-than đến Ram-se.',
+      vi: 'Từ Khép-rôn qua Đô-than đến Ram-xết.',
       en: 'From Hebron through Dothan to Rameses.',
     },
     stopSlugs: ['hebron', 'dothan', 'rameses'],
@@ -226,9 +226,9 @@ export const JOURNEYS: Journey[] = [
     id: 'nativity-journey',
     eraId: 'jesus-ministry',
     order: 2,
-    name: { vi: 'Hành trình đến Bết-lê-hem', en: 'The Journey to Bethlehem' },
+    name: { vi: 'Hành trình đến Bê-lem', en: 'The Journey to Bethlehem' },
     description: {
-      vi: 'Từ Na-xa-rét đến Bết-lê-hem, nơi Đức Giê-su sinh ra.',
+      vi: 'Từ Na-da-rét đến Bê-lem, nơi Đức Giê-su sinh ra.',
       en: 'From Nazareth to Bethlehem, where Jesus is born.',
     },
     stopSlugs: ['nazareth', 'bethlehem-1'],
@@ -238,9 +238,9 @@ export const JOURNEYS: Journey[] = [
     id: 'nehemiah-walls',
     eraId: 'exile-second-temple',
     order: 2,
-    name: { vi: 'Nơ-hê-mi-a về Giê-ru-sa-lem', en: 'Nehemiah Returns to Jerusalem' },
+    name: { vi: 'Nơ-khe-mi-a về Giê-ru-sa-lem', en: 'Nehemiah Returns to Jerusalem' },
     description: {
-      vi: 'Từ Su-sơ đến Giê-ru-sa-lem để xây lại tường thành.',
+      vi: 'Từ Su-san đến Giê-ru-sa-lem để xây lại tường thành.',
       en: 'From Susa to Jerusalem to rebuild the city walls.',
     },
     stopSlugs: ['susa', 'jerusalem'],
@@ -252,7 +252,7 @@ export const JOURNEYS: Journey[] = [
     order: 3,
     name: { vi: 'Phê-rô đến Xê-da-rê', en: 'Peter Journeys to Caesarea' },
     description: {
-      vi: 'Từ Gia-phô đến Xê-da-rê để gặp Cô-nê-li-ô.',
+      vi: 'Từ Gia-phô đến Xê-da-rê để gặp Co-nê-li-ô.',
       en: 'From Jaffa to Caesarea to meet Cornelius.',
     },
     stopSlugs: ['joppa', 'caesarea'],
@@ -262,9 +262,9 @@ export const JOURNEYS: Journey[] = [
     id: 'philip-gaza',
     eraId: 'apostles-early-church',
     order: 1,
-    name: { vi: 'Phi-líp đến Ga-xa', en: 'Philip on the Gaza Road' },
+    name: { vi: 'Phi-líp-phê đến Ga-da', en: 'Philip on the Gaza Road' },
     description: {
-      vi: 'Từ Giê-ru-sa-lem đến Ga-xa để gặp viên quan Ê-thi-ô-pi-a.',
+      vi: 'Từ Giê-ru-sa-lem đến Ga-da để gặp viên quan Ê-thi-óp.',
       en: 'From Jerusalem to Gaza to meet the Ethiopian official.',
     },
     stopSlugs: ['jerusalem', 'gaza'],
@@ -288,7 +288,7 @@ export const JOURNEYS: Journey[] = [
     order: 6,
     name: { vi: 'Đức Giê-su qua Sa-ma-ri', en: 'Jesus through Samaria' },
     description: {
-      vi: 'Từ Giê-ru-sa-lem đến Si-kha, nơi Người gặp người phụ nữ bên giếng.',
+      vi: 'Từ Giê-ru-sa-lem đến Xy-kha, nơi Người gặp người phụ nữ bên giếng.',
       en: 'From Jerusalem to Sychar, where he meets the woman at the well.',
     },
     stopSlugs: ['jerusalem', 'sychar'],
