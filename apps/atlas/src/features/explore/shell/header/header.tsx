@@ -4,6 +4,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { DrawerTrigger } from '@shared/components/ui/drawer';
+import { Separator } from '@shared/components/ui/separator';
 import { cn } from '@shared/lib/utils';
 
 import type { JourneyFeatureCollection, SelectedPlace } from '@/domains/places';
@@ -56,7 +57,7 @@ export function Header({
         <span className="text-lg font-semibold tracking-tight text-foreground">
           {translate('brand')}
         </span>
-        <span className="mt-1 text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+        <span className="mt-1 hidden text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase sm:block">
           {translate('brandSubtitle')}
         </span>
       </Link>
@@ -100,6 +101,11 @@ export function Header({
             )
             : null}
         </DrawerTrigger>
+        <Separator
+          aria-hidden
+          orientation="vertical"
+          className="mx-1 hidden h-9 self-center lg:block"
+        />
         <LanguageSwitcher />
         <DataSourcesSheet />
         <ReportIssueDialog place={reportPlace} />
