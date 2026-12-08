@@ -70,7 +70,7 @@ The app aliases `@shared/*` to `packages/shared/src/*` (`apps/atlas/tsconfig.jso
 | Shared primitive | `import { Button } from '@shared/components/ui/button'` |
 | App primitive | `import { Tabs } from '@/shared/ui/tabs'` |
 | Utilities | `import { cn } from '@shared/lib/utils'` |
-| Tokens | `@import "@elora/shared/styles/globals.css"` |
+| Tokens | `@import "@atlas/shared/styles/globals.css"` |
 
 There is no barrel file for `components/ui`. Import the concrete module so tree-shaking and Turbo caching stay predictable.
 

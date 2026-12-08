@@ -13,7 +13,7 @@ and no runtime backend.
 
 - `apps/atlas` - atlas application; `output: 'export'`, English at `src/app/(en)` and Vietnamese under `src/app/(vi)/vi`.
 - `packages/shared` - UI kit, providers, utilities, and test harness.
-- `packages/data` - build-time data pipeline (`@elora/data`).
+- `packages/data` - build-time data pipeline (`@atlas/data`).
 
 Static export means no proxy/middleware. English is the unprefixed default at
 `/`; Vietnamese lives at `/vi/`. `public/_redirects` only redirects legacy `/en`
@@ -46,9 +46,9 @@ Editorial data is versioned source code; generated artifacts are not committed.
 
 ## Map
 
-- `src/features/atlas/map/` owns MapLibre: client-only via a dynamic
+- `src/features/explore/map/` owns MapLibre: client-only via a dynamic
   `ssr: false` wrapper, gold place markers, selected marker, fly-to.
-- The map always loads the bundled `/styles/atlas.json`; there is no style URL
+- The map always loads the bundled `/styles/map.json`; there is no style URL
   environment override.
 - MapLibre's worker is copied to `public/maplibre/` by
   `apps/atlas/scripts/copy-maplibre-worker.mjs` on `predev`/`prebuild`; keep that

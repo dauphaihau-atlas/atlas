@@ -64,7 +64,7 @@ Both apps import the shared file and add only app-specific CSS on top.
 
 @custom-variant dark (&:is(.dark *));
 
-@import "@elora/shared/styles/globals.css";
+@import "@atlas/shared/styles/globals.css";
 ```
 
 Order matters: Tailwind and its plugins first, then `@source` declarations so the shared package's class names are scanned, then the token file.

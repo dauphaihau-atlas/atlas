@@ -1,6 +1,6 @@
-# Elora Web
+# Atlas Web
 
-Bun + Turborepo monorepo for the Elora web client. The app is a Next.js
+Bun + Turborepo monorepo for the Atlas web client. The app is a Next.js
 **static export** (`output: 'export'`) with build-time data; there is no web
 backend in this repository.
 
@@ -8,9 +8,9 @@ backend in this repository.
 
 | Workspace | Package | Port (dev) | Purpose |
 | --- | --- | --- | --- |
-| `apps/atlas` | `elora-web-atlas` | 5102 | Atlas application (`app.elora.hau.sarl`) |
-| `packages/data` | `@elora/data` | — | Deterministic data pipeline (manifest + GeoJSON) |
-| `packages/shared` | `@elora/shared` | — | Shared UI primitives and utilities |
+| `apps/atlas` | `atlas-web-app` | 5102 | Atlas application (`atlas.hau.sarl`) |
+| `packages/data` | `@atlas/data` | — | Deterministic data pipeline (manifest + GeoJSON) |
+| `packages/shared` | `@atlas/shared` | — | Shared UI primitives and utilities |
 
 ## Data pipeline
 
@@ -192,7 +192,7 @@ file server.
 ## Map style and labels
 
 The atlas ships its own editorial MapLibre style at
-`apps/atlas/public/styles/atlas.json`, served as `/styles/atlas.json`. It is a
+`apps/atlas/public/styles/map.json`, served as `/styles/map.json`. It is a
 trimmed copy of [OpenFreeMap Liberty](https://openfreemap.org/): roads, water,
 boundaries, water names and airport labels stay, while POIs, road names/shields
 and modern settlement labels (towns, villages, suburbs, neighbourhoods) are
@@ -200,7 +200,7 @@ removed. Country/continent and state labels keep their low zooms; modern city
 labels are capped at rank 6 and disappear by zoom 7 so they never compete with
 biblical places.
 
-The style URL is fixed to `/styles/atlas.json`; the app no longer reads a
+The style URL is fixed to `/styles/map.json`; the app no longer reads a
 style from the environment. `apps/atlas/scripts/check-map-style.mjs` runs from
 `prebuild` and fails the build if the trimmed rules or map attribution drift.
 
@@ -218,8 +218,8 @@ apps/atlas/src/
   app/(en)/            # English atlas at /, dev-only design gallery, not-found
   app/(vi)/vi/         # Vietnamese atlas at /vi/
   domains/places/      # typed dataset loaders, GeoJSON guards, search, selection
-  features/atlas/map/  # MapLibre canvas, layers, place and journey selection
-  features/atlas/shell/ # header search, journeys menu, tabbed place panel, not-found
+  features/explore/map/  # MapLibre canvas, layers, place and journey selection
+  features/explore/shell/ # header search, journeys menu, tabbed place panel, not-found
   shared/              # app-only hooks and UI primitives
 
 packages/data/src/     # deterministic manifest + GeoJSON generation and validation

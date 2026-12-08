@@ -17,7 +17,7 @@ app/
     _hooks/
     _components/
       atlas-shell.tsx
-      atlas-map.tsx
+      map-canvas.tsx
       atlas-toolbar.tsx
       region-filter.tsx
       layout/
