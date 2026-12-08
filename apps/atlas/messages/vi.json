@@ -18,6 +18,7 @@
     "noJourneys": "Không tìm thấy hành trình",
     "filters": "Bộ lọc",
     "dataSources": "Nguồn dữ liệu",
+    "buyMeCoffee": "Mời tôi một ly cà phê",
     "searchPalettePlaceholder": "Tìm địa danh và hành trình…",
     "commandTitle": "Tìm trong Elora",
     "commandDescription": "Tìm địa danh và hành trình",
@@ -192,6 +193,33 @@
         "license": "Cấp phép riêng"
       }
     }
+  },
+  "SupportCoffee": {
+    "title": "Mời tôi một ly cà phê",
+    "description": "Một khoản ủng hộ nhỏ giúp Elora được duy trì và phát triển.",
+    "amountLabel": "Số tiền (VND)",
+    "memoLabel": "Nội dung chuyển khoản",
+    "memoHint": "Hiện trong lệnh chuyển khoản · chỉ chữ và số, tối đa 50",
+    "scanTitle": "Quét bằng ứng dụng ngân hàng",
+    "qrAlt": "Mã VietQR chuyển khoản",
+    "qrError": "Không tải được mã QR — dùng số tài khoản bên dưới.",
+    "amountRequired": "Nhập số tiền để tạo mã QR.",
+    "accountLabel": "Hoặc chuyển đến",
+    "copyAccount": "Sao chép số tài khoản",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không sao chép được — hãy chọn số thủ công.",
+    "methodLabel": "Phương thức thanh toán",
+    "methodVietQr": "Chuyển khoản (VND)",
+    "methodPaypal": "PayPal (USD)",
+    "paypalAmountLabel": "Số tiền (USD)",
+    "paypalAmountHint": "Chọn số tiền; liên kết PayPal sẽ cập nhật.",
+    "paypalChooseAmount": "Bạn chọn số tiền trên PayPal.",
+    "paypalCardTitle": "Thanh toán bằng PayPal",
+    "paypalOneTime": "Thanh toán một lần, không đăng ký định kỳ",
+    "paypalCardNote": "Thông tin thẻ được xử lý trên PayPal",
+    "paypalAmountRequired": "Nhập số tiền để tiếp tục.",
+    "paypalCta": "Thanh toán bằng PayPal",
+    "paypalCtaAmount": "Thanh toán {amount} bằng PayPal"
   },
   "NotFound": {
     "title": "Không tìm thấy trang",

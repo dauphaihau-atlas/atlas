@@ -18,6 +18,7 @@
     "noJourneys": "No journeys found",
     "filters": "Filters",
     "dataSources": "Data sources",
+    "buyMeCoffee": "Buy me a coffee",
     "searchPalettePlaceholder": "Search places and journeys…",
     "commandTitle": "Search Elora",
     "commandDescription": "Search places and journeys",
@@ -192,6 +193,33 @@
         "license": "Separately licensed"
       }
     }
+  },
+  "SupportCoffee": {
+    "title": "Buy me a coffee",
+    "description": "A small tip keeps Elora well maintained and growing.",
+    "amountLabel": "Amount (VND)",
+    "memoLabel": "Message",
+    "memoHint": "Appears in your transfer · letters and numbers, 50 max",
+    "scanTitle": "Scan with your banking app",
+    "qrAlt": "VietQR transfer code",
+    "qrError": "QR unavailable — use the account number below.",
+    "amountRequired": "Enter an amount to generate the QR.",
+    "accountLabel": "Or transfer to",
+    "copyAccount": "Copy account number",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy — select the number manually.",
+    "methodLabel": "Payment method",
+    "methodVietQr": "Bank transfer (VND)",
+    "methodPaypal": "PayPal (USD)",
+    "paypalAmountLabel": "Amount (USD)",
+    "paypalAmountHint": "Choose an amount; the PayPal link updates.",
+    "paypalChooseAmount": "You choose the amount on PayPal.",
+    "paypalCardTitle": "Pay with PayPal",
+    "paypalOneTime": "One-time payment, no subscription",
+    "paypalCardNote": "Card details stay on PayPal",
+    "paypalAmountRequired": "Enter an amount to continue.",
+    "paypalCta": "Pay with PayPal",
+    "paypalCtaAmount": "Pay {amount} with PayPal"
   },
   "NotFound": {
     "title": "This page could not be found",

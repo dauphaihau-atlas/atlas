@@ -20,6 +20,7 @@ import { SearchTrigger } from './search-trigger';
 import { AtlasCommandPalette } from './command-palette';
 import { DataSourcesSheet } from './data-sources-sheet';
 import { LanguageSwitcher } from './language-switcher';
+import { SupportCoffeeDialog } from './support-coffee-dialog';
 
 const filterButtonClassName =
   'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm xl:w-auto xl:px-3';
@@ -98,6 +99,7 @@ export function Header({
         </DrawerTrigger>
         <LanguageSwitcher />
         <DataSourcesSheet />
+        <SupportCoffeeDialog />
       </div>
 
       <AtlasCommandPalette
