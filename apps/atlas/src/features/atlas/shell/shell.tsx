@@ -33,6 +33,8 @@ import { useCompactViewport } from '@/features/atlas/shell/filters/use-compact-v
 import { routing } from '@/i18n/routing';
 
 import { Header } from './header/header';
+import { AtlasCommandPalette } from './header/command-palette';
+import { MobileQuickActions } from './mobile-quick-actions';
 import { PlacePanel, SamePointPanel } from './place-panel';
 import { useDesktopViewport } from './use-desktop-viewport';
 
@@ -73,6 +75,7 @@ function ShellContent() {
   const pathname = usePathname();
   const router = useRouter();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileListOpen, setMobileListOpen] = useState(false);
   const [focusListToken, setFocusListToken] = useState(0);
   const [samePointSlugs, setSamePointSlugs] = useState<string[] | null>(null);
@@ -308,14 +311,23 @@ function ShellContent() {
     >
       <div className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
         <Header
-          places={placesQuery.data}
-          pending={pendingQuery.data}
           journeys={journeysQuery.data}
           selectedJourneyId={selectedJourneyId}
-          onSelectPlace={selectSearchResult}
           onSelectJourney={selectJourney}
           onClearJourney={clearJourney}
           activeFilterCount={activeFilterCount(filters)}
+          searchOpen={searchOpen}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
+
+        <AtlasCommandPalette
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          places={placesQuery.data}
+          pending={pendingQuery.data}
+          journeys={journeysQuery.data}
+          onSelectPlace={selectSearchResult}
+          onSelectJourney={selectJourney}
         />
 
         <div className="flex min-h-0 flex-1">
@@ -336,6 +348,15 @@ function ShellContent() {
                 className="absolute inset-0"
               />
             </div>
+
+            <MobileQuickActions
+              journeys={journeysQuery.data}
+              selectedJourneyId={selectedJourneyId}
+              onSelectJourney={selectJourney}
+              onClearJourney={clearJourney}
+              searchOpen={searchOpen}
+              onOpenSearch={() => setSearchOpen(true)}
+            />
 
             <div className="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2">
               {journeyStopCount !== undefined

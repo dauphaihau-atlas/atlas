@@ -8,13 +8,30 @@ import { Kbd } from '@/shared/ui/kbd';
 type SearchTriggerProps = {
   expanded?: boolean;
   onClick: () => void;
+  variant?: 'header' | 'floating';
 };
 
 export function SearchTrigger({
   expanded = false,
   onClick,
+  variant = 'header',
 }: SearchTriggerProps) {
   const translate = useTranslations('Header');
+
+  if (variant === 'floating') {
+    return (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={expanded}
+        aria-label={translate('searchLabel')}
+        onClick={onClick}
+        className="flex size-12 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg shadow-foreground/10 transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <SearchIcon aria-hidden className="size-5 shrink-0" />
+      </button>
+    );
+  }
 
   return (
     <div className="relative w-9 shrink-0 xl:w-60">

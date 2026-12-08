@@ -35,6 +35,7 @@ type JourneysMenuProps = {
   selectedJourneyId: string | null;
   onSelectJourney: (journeyId: string) => void;
   onClearJourney: () => void;
+  variant?: 'header' | 'floating';
 };
 
 type EraGroup = {
@@ -57,6 +58,8 @@ const eraLabelClassName =
 const subscribeToNothing = () => () => {};
 const triggerClassName =
   'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm xl:w-auto xl:px-3';
+const floatingTriggerClassName =
+  'inline-flex size-12 items-center justify-center rounded-full border shadow-lg shadow-foreground/10 transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 const triggerInactiveClassName =
   'border-border bg-card text-foreground hover:bg-muted';
 const triggerActiveClassName =
@@ -132,10 +135,16 @@ export function JourneysMenu({
   selectedJourneyId,
   onSelectJourney,
   onClearJourney,
+  variant = 'header',
 }: JourneysMenuProps) {
   const translate = useTranslations('Header');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const isFloating = variant === 'floating';
+  const triggerSurfaceClassName = isFloating
+    ? floatingTriggerClassName
+    : triggerClassName;
+  const triggerIconClassName = isFloating ? 'size-5' : 'size-4';
   const isCompactViewport = useCompactViewport();
   const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false);
   const features = useMemo(() => journeys?.features ?? [], [journeys]);
@@ -174,10 +183,12 @@ export function JourneysMenu({
         type="button"
         disabled
         aria-label={translate('journeys')}
-        className={cn(triggerClassName, triggerInactiveClassName)}
+        className={cn(triggerSurfaceClassName, triggerInactiveClassName)}
       >
-        <Route aria-hidden className="size-4 shrink-0" />
-        <span className="hidden xl:inline">{translate('journeys')}</span>
+        <Route aria-hidden className={cn('shrink-0', triggerIconClassName)} />
+        {isFloating
+          ? null
+          : <span className="hidden xl:inline">{translate('journeys')}</span>}
       </button>
     );
   }
@@ -211,12 +222,14 @@ export function JourneysMenu({
         disabled={isDisabled}
         aria-label={translate('journeys')}
         className={cn(
-          triggerClassName,
+          triggerSurfaceClassName,
           hasSelection ? triggerActiveClassName : triggerInactiveClassName,
         )}
       >
-        <Route aria-hidden className="size-4 shrink-0" />
-        <span className="hidden xl:inline">{translate('journeys')}</span>
+        <Route aria-hidden className={cn('shrink-0', triggerIconClassName)} />
+        {isFloating
+          ? null
+          : <span className="hidden xl:inline">{translate('journeys')}</span>}
       </DrawerTrigger>
 
       <DrawerContent data-testid="journey-panel" className="bg-surface">

@@ -2,22 +2,15 @@
 
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 
 import { DrawerTrigger } from '@shared/components/ui/drawer';
 import { cn } from '@shared/lib/utils';
 
-import type {
-  JourneyFeatureCollection,
-  PendingPlace,
-  PlaceFeatureCollection,
-  PlaceSearchResult,
-} from '@/domains/places';
+import type { JourneyFeatureCollection } from '@/domains/places';
 import { Link } from '@/i18n/navigation';
 
 import { JourneysMenu } from './journeys-menu';
 import { SearchTrigger } from './search-trigger';
-import { AtlasCommandPalette } from './command-palette';
 import { DataSourcesSheet } from './data-sources-sheet';
 import { LanguageSwitcher } from './language-switcher';
 import { SupportCoffeeDialog } from './support-coffee-dialog';
@@ -26,28 +19,25 @@ const filterButtonClassName =
   'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm xl:w-auto xl:px-3';
 
 type HeaderProps = {
-  places: PlaceFeatureCollection | undefined;
-  pending: PendingPlace[] | undefined;
   journeys: JourneyFeatureCollection | undefined;
   selectedJourneyId: string | null;
-  onSelectPlace: (result: PlaceSearchResult) => void;
   onSelectJourney: (journeyId: string) => void;
   onClearJourney: () => void;
   activeFilterCount: number;
+  searchOpen: boolean;
+  onOpenSearch: () => void;
 };
 
 export function Header({
-  places,
-  pending,
   journeys,
   selectedJourneyId,
-  onSelectPlace,
   onSelectJourney,
   onClearJourney,
   activeFilterCount,
+  searchOpen,
+  onOpenSearch,
 }: HeaderProps) {
   const translate = useTranslations('Header');
-  const [paletteOpen, setPaletteOpen] = useState(false);
 
   return (
     <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
@@ -61,16 +51,18 @@ export function Header({
       </Link>
 
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-        <SearchTrigger
-          expanded={paletteOpen}
-          onClick={() => setPaletteOpen(true)}
-        />
-        <JourneysMenu
-          journeys={journeys}
-          selectedJourneyId={selectedJourneyId}
-          onSelectJourney={onSelectJourney}
-          onClearJourney={onClearJourney}
-        />
+        <div className="hidden items-center gap-2 lg:flex">
+          <SearchTrigger
+            expanded={searchOpen}
+            onClick={onOpenSearch}
+          />
+          <JourneysMenu
+            journeys={journeys}
+            selectedJourneyId={selectedJourneyId}
+            onSelectJourney={onSelectJourney}
+            onClearJourney={onClearJourney}
+          />
+        </div>
         <DrawerTrigger
           render={(
             <button
@@ -101,16 +93,6 @@ export function Header({
         <DataSourcesSheet />
         <SupportCoffeeDialog />
       </div>
-
-      <AtlasCommandPalette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-        places={places}
-        pending={pending}
-        journeys={journeys}
-        onSelectPlace={onSelectPlace}
-        onSelectJourney={onSelectJourney}
-      />
     </header>
   );
 }

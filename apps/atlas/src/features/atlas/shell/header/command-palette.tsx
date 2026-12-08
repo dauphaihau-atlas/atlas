@@ -6,6 +6,14 @@ import {
 } from 'react';
 
 import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from '@shared/components/ui/drawer';
+
+import {
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandFooter,
@@ -16,6 +24,8 @@ import {
 } from '@/shared/ui/command';
 
 import { Kbd } from '@/shared/ui/kbd';
+
+import { useDesktopViewport } from '@/features/atlas/shell/use-desktop-viewport';
 
 import {
   normalizeSearchText,
@@ -56,6 +66,7 @@ export function AtlasCommandPalette({
 }: AtlasCommandPaletteProps) {
   const translate = useTranslations('Header');
   const translatePanel = useTranslations('Panel');
+  const isDesktopViewport = useDesktopViewport();
   const [query, setQuery] = useState('');
   const [activeValue, setActiveValue] = useState('');
 
@@ -136,18 +147,13 @@ export function AtlasCommandPalette({
     handleOpenChange(false);
   }
 
-  return (
-    <CommandDialog
-      open={open}
-      onOpenChange={handleOpenChange}
-      title={translate('commandTitle')}
-      description={translate('commandDescription')}
-      commandProps={{
-        shouldFilter: false,
-        value: activeValue,
-        onValueChange: setActiveValue,
-      }}
-    >
+  const commandProps = {
+    shouldFilter: false,
+    value: activeValue,
+    onValueChange: setActiveValue,
+  };
+  const commandBody = (
+    <>
       <CommandInput
         autoFocus
         value={query}
@@ -236,6 +242,47 @@ export function AtlasCommandPalette({
         <Kbd>↵</Kbd>
         <span>{actionLabel}</span>
       </CommandFooter>
+    </>
+  );
+
+  if (!isDesktopViewport) {
+    return (
+      <Drawer
+        open={open}
+        onOpenChange={handleOpenChange}
+        swipeDirection="down"
+        showSwipeHandle
+      >
+        <DrawerContent
+          data-testid="search-sheet"
+          className="h-[min(85svh,40rem)] bg-popover"
+        >
+          <DrawerTitle className="sr-only">
+            {translate('commandTitle')}
+          </DrawerTitle>
+          <DrawerDescription className="sr-only">
+            {translate('commandDescription')}
+          </DrawerDescription>
+          <Command
+            className="min-h-0 flex-1 rounded-none border-0 bg-transparent p-0"
+            {...commandProps}
+          >
+            {commandBody}
+          </Command>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
+  return (
+    <CommandDialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      title={translate('commandTitle')}
+      description={translate('commandDescription')}
+      commandProps={commandProps}
+    >
+      {commandBody}
     </CommandDialog>
   );
 }
