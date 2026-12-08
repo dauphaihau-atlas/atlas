@@ -313,6 +313,7 @@ function ShellContent() {
         <Header
           journeys={journeysQuery.data}
           selectedJourneyId={selectedJourneyId}
+          selectedPlace={selectedPlace}
           onSelectJourney={selectJourney}
           onClearJourney={clearJourney}
           activeFilterCount={activeFilterCount(filters)}

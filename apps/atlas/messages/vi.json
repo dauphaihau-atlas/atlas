@@ -18,6 +18,7 @@
     "noJourneys": "Không tìm thấy hành trình",
     "filters": "Bộ lọc",
     "dataSources": "Nguồn dữ liệu",
+    "reportIssue": "Báo lỗi",
     "buyMeCoffee": "Mời tôi một ly cà phê",
     "searchPalettePlaceholder": "Tìm địa danh và hành trình…",
     "commandTitle": "Tìm trong Atlas",
@@ -219,6 +220,29 @@
     "paypalAmountRequired": "Nhập số tiền để tiếp tục.",
     "paypalCta": "Thanh toán bằng PayPal",
     "paypalCtaAmount": "Thanh toán {amount} bằng PayPal"
+  },
+  "ReportIssue": {
+    "title": "Báo lỗi",
+    "description": "Nội dung báo lỗi được tạo ngay trên máy bạn — trang này không gửi gì đi.",
+    "categoryLabel": "Loại vấn đề?",
+    "categories": {
+      "data-error": "Dữ liệu sai",
+      "broken-link": "Liên kết hỏng",
+      "map-bug": "Lỗi bản đồ",
+      "suggestion": "Góp ý",
+      "other": "Khác"
+    },
+    "placeLabel": "Địa điểm",
+    "datasetLabel": "Dữ liệu",
+    "languageLabel": "Ngôn ngữ",
+    "emailLabel": "Email của bạn",
+    "emailPlaceholder": "ban@example.com",
+    "messageLabel": "Vấn đề là gì?",
+    "messagePlaceholder": "Ví dụ: vị trí xác định sai — địa điểm thật nằm cách điểm hiện tại 2 km về phía bắc.",
+    "copyReport": "Sao chép báo lỗi",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không sao chép được — hãy chọn văn bản thủ công.",
+    "openEmail": "Mở email"
   },
   "NotFound": {
     "title": "Không tìm thấy trang",

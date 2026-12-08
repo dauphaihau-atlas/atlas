@@ -260,6 +260,33 @@ function useDataset<T>(
   return state;
 }
 
+/** The manifest's content version, once the manifest has loaded. */
+export function useDataVersion(): string | undefined {
+  const [version, setVersion] = useState<string | undefined>(
+    () => manifestCache?.version,
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    getManifest()
+      .then((manifest) => {
+        if (active) {
+          setVersion(manifest.version);
+        }
+      })
+      .catch(() => {
+        // The report dialog omits the version; dataset errors surface elsewhere.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return version;
+}
+
 /** A localized dataset from the manifest, cached per dataset and locale. */
 export function useLocaleDataset<T>(
   dataset: DatasetKey,

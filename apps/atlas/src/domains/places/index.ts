@@ -1,3 +1,4 @@
+export { useDataVersion } from './datasets';
 export { useBooks } from './books';
 export type { Book, BookTestament } from './books';
 export { isBookList } from './books';

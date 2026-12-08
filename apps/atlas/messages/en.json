@@ -18,6 +18,7 @@
     "noJourneys": "No journeys found",
     "filters": "Filters",
     "dataSources": "Data sources",
+    "reportIssue": "Report an issue",
     "buyMeCoffee": "Buy me a coffee",
     "searchPalettePlaceholder": "Search places and journeys…",
     "commandTitle": "Search Atlas",
@@ -219,6 +220,29 @@
     "paypalAmountRequired": "Enter an amount to continue.",
     "paypalCta": "Pay with PayPal",
     "paypalCtaAmount": "Pay {amount} with PayPal"
+  },
+  "ReportIssue": {
+    "title": "Report an issue",
+    "description": "Your report is prepared locally — nothing is sent from this site.",
+    "categoryLabel": "What kind of issue?",
+    "categories": {
+      "data-error": "Data error",
+      "broken-link": "Broken link",
+      "map-bug": "Map bug",
+      "suggestion": "Suggestion",
+      "other": "Other"
+    },
+    "placeLabel": "Place",
+    "datasetLabel": "Dataset",
+    "languageLabel": "Lang",
+    "emailLabel": "Your email",
+    "emailPlaceholder": "you@example.com",
+    "messageLabel": "What's wrong?",
+    "messagePlaceholder": "E.g. the identified site is wrong — the tell is about 2 km north of the marker.",
+    "copyReport": "Copy report",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy — select the text manually.",
+    "openEmail": "Open email"
   },
   "NotFound": {
     "title": "This page could not be found",
