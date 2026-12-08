@@ -135,10 +135,6 @@ export function SamePointPanel({
             </ul>
           )}
       </div>
-
-      <p className="shrink-0 border-t border-border px-4 py-3 text-xs leading-5 text-muted-foreground">
-        {translate('samePoint.footer', { count })}
-      </p>
     </div>
   );
 }

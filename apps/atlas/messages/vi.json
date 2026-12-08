@@ -81,7 +81,6 @@
       "eyebrow": "Cùng một điểm trên bản đồ",
       "title": "Chọn một địa danh",
       "description": "{count, plural, other {# địa danh dùng chung tọa độ này.}}",
-      "footer": "{count, plural, other {# địa danh tại điểm này}}",
       "backToGroup": "Quay lại {count} địa danh"
     },
     "close": "Đóng",
