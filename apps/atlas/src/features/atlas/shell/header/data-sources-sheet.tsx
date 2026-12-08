@@ -11,6 +11,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@shared/components/ui/sheet';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@shared/components/ui/tooltip';
 
 const SECTION_KEYS = ['openbible', 'openstreetmap', 'editorial'] as const;
 
@@ -23,18 +28,24 @@ export function DataSourcesSheet() {
 
   return (
     <Sheet>
-      <SheetTrigger
-        render={(
-          <button
-            type="button"
-            aria-label={headerTranslate('dataSources')}
-            title={headerTranslate('dataSources')}
-            className={triggerClassName}
-          />
-        )}
-      >
-        <Database aria-hidden className="size-4 shrink-0" />
-      </SheetTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={(
+            <SheetTrigger
+              render={(
+                <button
+                  type="button"
+                  aria-label={headerTranslate('dataSources')}
+                  className={triggerClassName}
+                />
+              )}
+            >
+              <Database aria-hidden className="size-4 shrink-0" />
+            </SheetTrigger>
+          )}
+        />
+        <TooltipContent>{headerTranslate('dataSources')}</TooltipContent>
+      </Tooltip>
       <SheetContent
         side="right"
         className="w-full overflow-y-auto sm:max-w-md"

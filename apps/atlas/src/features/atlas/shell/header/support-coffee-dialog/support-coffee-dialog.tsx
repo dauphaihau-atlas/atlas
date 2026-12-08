@@ -20,6 +20,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@shared/components/ui/sheet';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@shared/components/ui/tooltip';
 
 import {
   Tabs,
@@ -67,7 +72,6 @@ export function SupportCoffeeDialog() {
     <button
       type="button"
       aria-label={headerTranslate('buyMeCoffee')}
-      title={headerTranslate('buyMeCoffee')}
       className={triggerClassName}
     >
       <Coffee aria-hidden className="size-4 shrink-0" />
@@ -114,7 +118,10 @@ export function SupportCoffeeDialog() {
   if (!isDesktopViewport) {
     return (
       <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetTrigger render={trigger} />
+        <Tooltip>
+          <TooltipTrigger render={<SheetTrigger render={trigger} />} />
+          <TooltipContent>{headerTranslate('buyMeCoffee')}</TooltipContent>
+        </Tooltip>
         <SheetContent
           side="bottom"
           className="max-h-[90svh] overflow-y-auto rounded-t-xl"
@@ -131,7 +138,10 @@ export function SupportCoffeeDialog() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={trigger} />
+      <Tooltip>
+        <TooltipTrigger render={<DialogTrigger render={trigger} />} />
+        <TooltipContent>{headerTranslate('buyMeCoffee')}</TooltipContent>
+      </Tooltip>
       <DialogContent className="top-[10vh] max-h-[calc(100svh-8rem)] translate-y-0 overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{translate('title')}</DialogTitle>
