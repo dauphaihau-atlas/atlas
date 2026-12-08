@@ -33,7 +33,7 @@ export function InputsSection() {
         </div>
         <div className="space-y-3">
           <InputGroup>
-            <InputGroupAddon>elora.app/</InputGroupAddon>
+            <InputGroupAddon>atlas.app/</InputGroupAddon>
             <InputGroupInput placeholder="place-slug" />
           </InputGroup>
           <Textarea placeholder="Write a description" rows={4} />

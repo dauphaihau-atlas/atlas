@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('atlas shell renders for visual review', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByTestId('atlas-map')).toBeVisible();
+  await expect(page.getByTestId('map-canvas')).toBeVisible();
   await expect(page.getByText(/\d+ places/)).toBeVisible();
   await expect(
     page.getByRole('complementary').getByRole('heading', { name: 'Place list' }),
@@ -72,7 +72,7 @@ test('atlas zooms out to the continental world view', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  await expect(page.getByTestId('atlas-map')).toBeVisible();
+  await expect(page.getByTestId('map-canvas')).toBeVisible();
 
   const zoomOut = page.getByRole('button', { name: 'Zoom out' });
 

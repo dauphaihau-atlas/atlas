@@ -20,7 +20,7 @@ import { buildQrUrl, SUPPORT_ACCOUNT } from './support-account';
 
 const PRESET_AMOUNTS = [25_000, 50_000, 100_000] as const;
 const DEFAULT_AMOUNT = 50_000;
-const DEFAULT_MEMO = 'Elora';
+const DEFAULT_MEMO = 'Atlas';
 const MAX_AMOUNT = 9_999_999_999_999;
 const MEMO_LIMIT = 50;
 const QR_DEBOUNCE_MS = 450;

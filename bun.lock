@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "elora-web-monorepo",
+      "name": "atlas-web-monorepo",
       "dependencies": {
         "@base-ui/react": "^1.6.0",
         "@shadcn/react": "^0.3.0",
@@ -50,11 +50,11 @@
       },
     },
     "apps/atlas": {
-      "name": "elora-web-atlas",
+      "name": "atlas-web-app",
       "version": "0.0.1",
       "dependencies": {
         "@base-ui/react": "^1.6.0",
-        "@elora/shared": "workspace:*",
+        "@atlas/shared": "workspace:*",
         "@shadcn/react": "^0.3.0",
         "class-variance-authority": "^0.7.1",
         "cmdk": "^1.1.1",
@@ -74,7 +74,7 @@
       },
     },
     "packages/data": {
-      "name": "@elora/data",
+      "name": "@atlas/data",
       "version": "0.0.1",
       "dependencies": {
         "zod": "^4.4.3",
@@ -85,7 +85,7 @@
       },
     },
     "packages/shared": {
-      "name": "@elora/shared",
+      "name": "@atlas/shared",
       "version": "0.0.1",
       "dependencies": {
         "@base-ui/react": "^1.6.0",
@@ -216,9 +216,9 @@
 
     "@eloqnt/messages": ["@eloqnt/messages@0.1.0", "", { "dependencies": { "@eloqnt/config": "~0.1.2", "@eloqnt/format-json": "~0.1.1", "@eloqnt/format-po": "~0.1.2" } }, "sha512-/YIr/bPaRCJmPGR5OrqVoado0j5ijcD7q95jZlkIzd0ipmEM4s+805c9PafoLUKCrudMEI4gqIUsZ24hZ0d2pQ=="],
 
-    "@elora/data": ["@elora/data@workspace:packages/data"],
+    "@atlas/data": ["@atlas/data@workspace:packages/data"],
 
-    "@elora/shared": ["@elora/shared@workspace:packages/shared"],
+    "@atlas/shared": ["@atlas/shared@workspace:packages/shared"],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
@@ -800,7 +800,7 @@
 
     "electron-to-chromium": ["electron-to-chromium@1.5.496", "", {}, "sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ=="],
 
-    "elora-web-atlas": ["elora-web-atlas@workspace:apps/atlas"],
+    "atlas-web-app": ["atlas-web-app@workspace:apps/atlas"],
 
     "emoji-regex": ["emoji-regex@10.6.0", "", {}, "sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A=="],
 

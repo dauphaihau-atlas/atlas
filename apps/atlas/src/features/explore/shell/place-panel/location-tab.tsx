@@ -118,7 +118,7 @@ export function LocationTab({
   const precisionMeters = primarySite?.precisionMeters;
   const source = detail.source;
   const sourceLicense = source?.license.replace(/-/gu, ' ');
-  const sourceLabel = source?.dataset === 'openbible' ? 'OpenBible' : 'Elora';
+  const sourceLabel = source?.dataset === 'openbible' ? 'OpenBible' : 'Atlas';
   const explanation = detail.identificationCount === 1
     ? translate('location.single')
     : translate('location.multiple', {

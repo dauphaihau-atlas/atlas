@@ -436,7 +436,7 @@ function referencesFromSnapshot(
 }
 
 /**
- * Convert a pinned OpenBible snapshot into Elora's own source model. The
+ * Convert a pinned OpenBible snapshot into Atlas's own source model. The
  * Catholic book list and editorial journeys/eras are attached by
  * `loadPlacesSource`.
  */

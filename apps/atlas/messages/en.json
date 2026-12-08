@@ -1,11 +1,11 @@
 {
   "Metadata": {
-    "title": "Elora — Biblical Atlas",
+    "title": "Atlas — Biblical Map",
     "description": "Explore the lands, places, and journeys of the Bible."
   },
   "Header": {
-    "brand": "Elora",
-    "brandSubtitle": "Biblical Atlas",
+    "brand": "Atlas",
+    "brandSubtitle": "Biblical Geography",
     "searchPlaceholder": "Search places…",
     "searchLabel": "Search places",
     "unlocated": "Unlocated",
@@ -20,7 +20,7 @@
     "dataSources": "Data sources",
     "buyMeCoffee": "Buy me a coffee",
     "searchPalettePlaceholder": "Search places and journeys…",
-    "commandTitle": "Search Elora",
+    "commandTitle": "Search Atlas",
     "commandDescription": "Search places and journeys",
     "placesGroup": "Places",
     "journeysGroup": "Journeys",
@@ -172,8 +172,8 @@
   },
   "DataSources": {
     "title": "Data sources",
-    "description": "Attribution and licensing for the places, coordinates, and editorial content shown in Elora.",
-    "intro": "Elora combines editorial Biblical research with open geocoding data. The sources and licenses below apply to the atlas data.",
+    "description": "Attribution and licensing for the places, coordinates, and editorial content shown in Atlas.",
+    "intro": "Atlas combines editorial Biblical research with open geocoding data. The sources and licenses below apply to the atlas data.",
     "licenseLabel": "License",
     "sections": {
       "openbible": {
@@ -187,15 +187,15 @@
         "license": "ODbL"
       },
       "editorial": {
-        "title": "Elora editorial content",
-        "body": "Elora's editorial descriptions, journeys, and references are licensed separately from the open geocoding data.",
+        "title": "Atlas editorial content",
+        "body": "Atlas's editorial descriptions, journeys, and references are licensed separately from the open geocoding data.",
         "license": "Separately licensed"
       }
     }
   },
   "SupportCoffee": {
     "title": "Buy me a coffee",
-    "description": "A small tip keeps Elora well maintained and growing.",
+    "description": "A small tip keeps Atlas well maintained and growing.",
     "amountLabel": "Amount (VND)",
     "memoLabel": "Message",
     "memoHint": "Appears in your transfer · letters and numbers, 50 max",
@@ -223,7 +223,7 @@
   "NotFound": {
     "title": "This page could not be found",
     "description": "The place, journey, or page you are looking for may have moved. Check the link and try again.",
-    "back": "Back to Elora"
+    "back": "Back to Atlas"
   },
   "LanguageSwitcher": {
     "label": "Language",

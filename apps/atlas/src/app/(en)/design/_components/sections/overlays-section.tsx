@@ -63,7 +63,7 @@ export function OverlaysSection() {
                 This changes the place name for everyone.
               </DialogDescription>
             </DialogHeader>
-            <Input defaultValue="Elora" aria-label="Place name" />
+            <Input defaultValue="Atlas" aria-label="Place name" />
             <DialogFooter>
               <Button>Save</Button>
             </DialogFooter>

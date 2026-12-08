@@ -1,11 +1,11 @@
 {
   "Metadata": {
-    "title": "Elora — Bản đồ Kinh Thánh",
+    "title": "Atlas — Bản đồ Kinh Thánh",
     "description": "Khám phá vùng đất, địa danh và hành trình trong Kinh Thánh."
   },
   "Header": {
-    "brand": "Elora",
-    "brandSubtitle": "Bản đồ Kinh Thánh",
+    "brand": "Atlas",
+    "brandSubtitle": "Địa lý Kinh Thánh",
     "searchPlaceholder": "Tìm địa danh…",
     "searchLabel": "Tìm kiếm địa danh",
     "unlocated": "Chưa định vị",
@@ -20,7 +20,7 @@
     "dataSources": "Nguồn dữ liệu",
     "buyMeCoffee": "Mời tôi một ly cà phê",
     "searchPalettePlaceholder": "Tìm địa danh và hành trình…",
-    "commandTitle": "Tìm trong Elora",
+    "commandTitle": "Tìm trong Atlas",
     "commandDescription": "Tìm địa danh và hành trình",
     "placesGroup": "Địa danh",
     "journeysGroup": "Hành trình",
@@ -172,8 +172,8 @@
   },
   "DataSources": {
     "title": "Nguồn dữ liệu",
-    "description": "Ghi nhận nguồn và giấy phép cho các địa danh, tọa độ và nội dung biên tập trong Elora.",
-    "intro": "Elora kết hợp nghiên cứu biên tập Kinh Thánh với dữ liệu địa lý mở. Các nguồn và giấy phép dưới đây áp dụng cho dữ liệu bản đồ.",
+    "description": "Ghi nhận nguồn và giấy phép cho các địa danh, tọa độ và nội dung biên tập trong Atlas.",
+    "intro": "Atlas kết hợp nghiên cứu biên tập Kinh Thánh với dữ liệu địa lý mở. Các nguồn và giấy phép dưới đây áp dụng cho dữ liệu bản đồ.",
     "licenseLabel": "Giấy phép",
     "sections": {
       "openbible": {
@@ -187,15 +187,15 @@
         "license": "ODbL"
       },
       "editorial": {
-        "title": "Nội dung biên tập của Elora",
-        "body": "Các mô tả, hành trình và tham chiếu do Elora biên soạn được cấp phép riêng, tách khỏi dữ liệu địa lý mở.",
+        "title": "Nội dung biên tập của Atlas",
+        "body": "Các mô tả, hành trình và tham chiếu do Atlas biên soạn được cấp phép riêng, tách khỏi dữ liệu địa lý mở.",
         "license": "Cấp phép riêng"
       }
     }
   },
   "SupportCoffee": {
     "title": "Mời tôi một ly cà phê",
-    "description": "Một khoản ủng hộ nhỏ giúp Elora được duy trì và phát triển.",
+    "description": "Một khoản ủng hộ nhỏ giúp Atlas được duy trì và phát triển.",
     "amountLabel": "Số tiền (VND)",
     "memoLabel": "Nội dung chuyển khoản",
     "memoHint": "Hiện trong lệnh chuyển khoản · chỉ chữ và số, tối đa 50",
@@ -223,7 +223,7 @@
   "NotFound": {
     "title": "Không tìm thấy trang",
     "description": "Địa danh, hành trình hoặc trang bạn tìm có thể đã được di chuyển. Hãy kiểm tra lại liên kết và thử lại.",
-    "back": "Về Elora"
+    "back": "Về Atlas"
   },
   "LanguageSwitcher": {
     "label": "Ngôn ngữ",

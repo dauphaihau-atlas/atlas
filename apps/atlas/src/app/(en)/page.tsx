@@ -1,6 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { Shell } from '@/features/atlas/shell/shell';
+import { Shell } from '@/features/explore/shell/shell';
 import { pageMetadata } from '@/i18n/metadata';
 
 import { LocaleDetection } from './_components/locale-detection';

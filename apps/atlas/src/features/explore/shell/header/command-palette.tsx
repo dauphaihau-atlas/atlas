@@ -25,7 +25,7 @@ import {
 
 import { Kbd } from '@/shared/ui/kbd';
 
-import { useDesktopViewport } from '@/features/atlas/shell/use-desktop-viewport';
+import { useDesktopViewport } from '@/features/explore/shell/use-desktop-viewport';
 
 import {
   normalizeSearchText,

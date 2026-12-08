@@ -35,7 +35,7 @@ export default function NotFound() {
           href={homeHref}
           className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight transition-opacity hover:opacity-70"
         >
-          Elora
+          Atlas
         </Link>
       </header>
 

@@ -1,5 +1,5 @@
 /**
- * OSIS book codes used by OpenBible's `verses[].osis` field mapped to Elora
+ * OSIS book codes used by OpenBible's `verses[].osis` field mapped to Atlas
  * book ids. OpenBible covers the 66-book Protestant canon; deuterocanonical
  * books are intentionally absent.
  */

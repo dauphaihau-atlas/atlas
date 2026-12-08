@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import NotFound from '@/features/atlas/shell/not-found';
+import NotFound from '@/features/explore/shell/not-found';
 
 import './globals.css';
 

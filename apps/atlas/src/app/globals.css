@@ -6,7 +6,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@import "@elora/shared/styles/globals.css";
+@import "@atlas/shared/styles/globals.css";
 
 @theme inline {
   --font-sans: var(--font-be-vietnam-pro);

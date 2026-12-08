@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 // Guards the bundled editorial map style against accidental regressions:
 // modern settlement labels and POI/road-label clutter must stay out, and the
 // tile/font/sprite providers plus OpenStreetMap attribution must stay in.
-const STYLE_PATH = new URL('../public/styles/atlas.json', import.meta.url);
+const STYLE_PATH = new URL('../public/styles/map.json', import.meta.url);
 
 const DISALLOWED_PLACE_CLASSES = new Set([
   'town',

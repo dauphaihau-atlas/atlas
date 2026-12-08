@@ -7,7 +7,7 @@ import type {
 
 // Bundled, trimmed OpenFreeMap Liberty style. Override with a hosted style URL.
 // Bundled editorial style; the app never loads an external style URL.
-export const MAP_STYLE_URL = '/styles/atlas.json';
+export const MAP_STYLE_URL = '/styles/map.json';
 
 /** Widest frame the bundled style can paint without empty gray ocean. */
 const WIDEST_ZOOM = 2;

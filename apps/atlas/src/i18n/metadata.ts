@@ -17,7 +17,7 @@ export async function layoutMetadata(locale: string): Promise<Metadata> {
   return {
     title: {
       default: translate('title'),
-      template: '%s · Elora',
+      template: '%s · Atlas',
     },
     description: translate('description'),
   };

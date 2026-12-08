@@ -23,7 +23,7 @@ import {
 import { Input } from '@shared/components/ui/input';
 import { cn } from '@shared/lib/utils';
 
-import { useCompactViewport } from '@/features/atlas/shell/filters/use-compact-viewport';
+import { useCompactViewport } from '@/features/explore/shell/filters/use-compact-viewport';
 
 import type {
   JourneyFeature,

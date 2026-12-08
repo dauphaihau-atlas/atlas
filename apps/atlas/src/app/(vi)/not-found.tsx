@@ -1,1 +1,1 @@
-export { default } from '@/features/atlas/shell/not-found';
+export { default } from '@/features/explore/shell/not-found';

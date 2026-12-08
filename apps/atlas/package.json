@@ -1,11 +1,11 @@
 {
-  "name": "elora-web-atlas",
+  "name": "atlas-web-app",
   "version": "0.0.1",
   "type": "module",
   "private": true,
   "dependencies": {
     "@base-ui/react": "^1.6.0",
-    "@elora/shared": "workspace:*",
+    "@atlas/shared": "workspace:*",
     "@shadcn/react": "^0.3.0",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",

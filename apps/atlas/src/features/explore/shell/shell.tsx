@@ -27,9 +27,9 @@ import {
   type PlaceLocale,
   type PlaceSearchResult,
 } from '@/domains/places';
-import { MapCanvas } from '@/features/atlas/map';
-import { ActiveFilterChips, FilterPanel } from '@/features/atlas/shell/filters';
-import { useCompactViewport } from '@/features/atlas/shell/filters/use-compact-viewport';
+import { MapCanvas } from '@/features/explore/map';
+import { ActiveFilterChips, FilterPanel } from '@/features/explore/shell/filters';
+import { useCompactViewport } from '@/features/explore/shell/filters/use-compact-viewport';
 import { routing } from '@/i18n/routing';
 
 import { Header } from './header/header';
@@ -335,7 +335,7 @@ function ShellContent() {
             aria-label={translate('mapLabel')}
             className="relative min-w-0 flex-1"
           >
-            <div data-testid="atlas-map" className="absolute inset-0">
+            <div data-testid="map-canvas" className="absolute inset-0">
               <MapCanvas
                 places={filteredCollection}
                 lines={linesQuery.data}

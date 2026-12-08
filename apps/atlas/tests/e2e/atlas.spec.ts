@@ -4,8 +4,8 @@ test('English atlas defaults to the place list without selecting a place', async
   await page.goto('/');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('link', { name: /Elora/ })).toBeVisible();
-  await expect(page.getByTestId('atlas-map')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Atlas/ })).toBeVisible();
+  await expect(page.getByTestId('map-canvas')).toBeVisible();
   await expect(page.getByTestId('map-count')).toHaveText('1,335 places');
   await expect(page).not.toHaveURL(/place=/);
 
@@ -144,7 +144,7 @@ test('atlas hydrates without hydration warnings', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Journeys', exact: true })).toBeEnabled();
-  await expect(page.getByTestId('atlas-map')).toBeVisible();
+  await expect(page.getByTestId('map-canvas')).toBeVisible();
 
   expect(hydrationErrors).toEqual([]);
 });
@@ -355,7 +355,7 @@ test('Vietnamese paths get the Vietnamese not-found page', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.getByRole('button', { name: 'Về Elora' })).toHaveAttribute('href', '/vi/');
+  await expect(page.getByRole('button', { name: 'Về Atlas' })).toHaveAttribute('href', '/vi/');
 });
 
 test('English paths get the English not-found page', async ({ page }) => {
@@ -363,7 +363,7 @@ test('English paths get the English not-found page', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'This page could not be found' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('button', { name: 'Back to Elora' })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('button', { name: 'Back to Atlas' })).toHaveAttribute('href', '/');
 });
 
 test('search finds a place by an English prefix and opens its panel', async ({ page }) => {
@@ -656,7 +656,7 @@ test('choosing a shared map point place returns to the chooser on back', async (
 
   await expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
 
-  const map = page.getByTestId('atlas-map');
+  const map = page.getByTestId('map-canvas');
   const box = await map.boundingBox();
   const ping = await page.getByTestId('selected-ping').boundingBox();
 
@@ -752,7 +752,7 @@ test('journey selection filters the map, counts stops and searches globally', as
   await page.getByRole('button', { name: /The Exodus/ }).click();
 
   await expect(page).toHaveURL(/journey=exodus/);
-  await expect(page.getByTestId('atlas-map')).toBeVisible();
+  await expect(page.getByTestId('map-canvas')).toBeVisible();
   await expect(page.getByText('3 journey stops', { exact: true })).toBeVisible();
 
   const globalTrigger = page.getByRole('button', { name: 'Search places' });

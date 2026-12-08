@@ -44,8 +44,8 @@ const ARTIFACT_REVISION = 3 as const;
 const OPENBIBLE_LICENSE = 'CC-BY-4.0';
 const OSM_LICENSE = 'ODbL-1.0';
 const EDITORIAL_LICENSE = 'proprietary';
-const OPENBIBLE_ATTRIBUTION = 'OpenBible.info Bible Geocoding Data (CC BY 4.0), adapted by Elora; Elora editorial content is separately licensed. Some coordinates derive from OpenStreetMap contributors (ODbL 1.0).';
-const EDITORIAL_ATTRIBUTION = 'Elora editorial content.';
+const OPENBIBLE_ATTRIBUTION = 'OpenBible.info Bible Geocoding Data (CC BY 4.0), adapted by Atlas; Atlas editorial content is separately licensed. Some coordinates derive from OpenStreetMap contributors (ODbL 1.0).';
+const EDITORIAL_ATTRIBUTION = 'Atlas editorial content.';
 
 /** Built artifacts for the static site's `public/data` directory. */
 export interface PlaceArtifacts {
