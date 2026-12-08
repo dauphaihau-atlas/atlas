@@ -34,6 +34,7 @@ import { routing } from '@/i18n/routing';
 
 import { Header } from './header/header';
 import { AtlasCommandPalette } from './header/command-palette';
+import { MapKey } from './map-key';
 import { MobileQuickActions } from './mobile-quick-actions';
 import { PlacePanel, SamePointPanel } from './place-panel';
 import { useDesktopViewport } from './use-desktop-viewport';
@@ -389,6 +390,8 @@ function ShellContent() {
                 />
               </div>
             </div>
+
+            <MapKey journeySelected={Boolean(selectedJourneyId)} />
 
             {placesQuery.isLoading
               ? (

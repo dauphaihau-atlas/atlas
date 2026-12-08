@@ -70,7 +70,23 @@
     "showPlaceList": "Hiện danh sách địa danh",
     "journeyStopsCount": "{count, plural, =0 {Chưa có điểm dừng} other {# điểm dừng hành trình}}",
     "loadingPlaces": "Đang tải địa danh…",
-    "placesLoadError": "Không tải được địa danh."
+    "placesLoadError": "Không tải được địa danh.",
+    "mapKey": {
+      "label": "Chú giải bản đồ",
+      "confidenceIntro": "Màu của mỗi điểm thể hiện độ tin cậy của vị trí.",
+      "support": {
+        "high": "Nhận diện chắc hơn",
+        "medium": "Có một phần căn cứ",
+        "low": "Ít căn cứ",
+        "uncertain": "Chưa xác định"
+      },
+      "group": "Số đếm gộp các địa danh gần nhau. Chọn một nhóm để phóng to; nếu mọi địa danh trong nhóm dùng chung một tọa độ, danh sách địa danh sẽ mở.",
+      "groupRing": "Vòng tròn đánh dấu nhóm đang được liệt kê trong bảng chọn cùng điểm.",
+      "selected": "Địa danh đang chọn có màu đen; nếu nằm trong một nhóm, nhóm đó chuyển đen với số đếm màu trắng.",
+      "journey": "Các điểm dừng hành trình được đánh số theo thứ tự; điểm dừng hiện tại có màu đậm.",
+      "keyboardLead": "Khi bản đồ được chọn:",
+      "keyboardHint": "phím mũi tên để di chuyển; + và − để phóng to, thu nhỏ."
+    }
   },
   "Panel": {
     "placeList": "Danh sách địa danh",

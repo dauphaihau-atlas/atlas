@@ -70,7 +70,23 @@
     "showPlaceList": "Show place list",
     "journeyStopsCount": "{count, plural, =0 {No journey stops} one {# journey stop} other {# journey stops}}",
     "loadingPlaces": "Loading places…",
-    "placesLoadError": "Couldn't load places."
+    "placesLoadError": "Couldn't load places.",
+    "mapKey": {
+      "label": "Map key",
+      "confidenceIntro": "Color on each point shows location confidence.",
+      "support": {
+        "high": "Stronger identification",
+        "medium": "Some support",
+        "low": "Limited support",
+        "uncertain": "Not established"
+      },
+      "group": "Numbers count nearby places. Select a group to zoom in; if all its places share one exact point, a place list opens.",
+      "groupRing": "A ring marks the group whose places are listed in the same-point chooser.",
+      "selected": "The selected place is black. Inside a group, the group turns black with a white count.",
+      "journey": "Journey stops are numbered in order; the current stop is dark.",
+      "keyboardLead": "With the map focused:",
+      "keyboardHint": "arrow keys pan; + and − zoom."
+    }
   },
   "Panel": {
     "placeList": "Place list",

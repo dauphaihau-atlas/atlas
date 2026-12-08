@@ -6,6 +6,14 @@ import { cn } from '@shared/lib/utils';
 
 import type { PlaceConfidence } from '@/domains/places';
 
+/** Solid swatch matching the map marker color, for legends and key rows. */
+export const confidenceDotClassName: Record<PlaceConfidence, string> = {
+  high: 'bg-confidence-high',
+  medium: 'bg-confidence-medium',
+  low: 'bg-confidence-low',
+  uncertain: 'bg-confidence-uncertain',
+};
+
 const confidenceClassName: Record<PlaceConfidence, string> = {
   high: 'border-confidence-high/40 bg-confidence-high/10 text-foreground',
   medium: 'border-confidence-medium/40 bg-confidence-medium/10 text-foreground',
