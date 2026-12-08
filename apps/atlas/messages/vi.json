@@ -17,7 +17,7 @@
     "searchJourneys": "Tìm hành trình…",
     "noJourneys": "Không tìm thấy hành trình",
     "filters": "Bộ lọc",
-    "dataSources": "Nguồn dữ liệu",
+    "about": "Giới thiệu Atlas",
     "reportIssue": "Báo lỗi",
     "buyMeCoffee": "Mời tôi một ly cà phê",
     "searchPalettePlaceholder": "Tìm địa danh và hành trình…",
@@ -187,28 +187,53 @@
     },
     "referenceLabel": "tham chiếu"
   },
-  "DataSources": {
-    "title": "Nguồn dữ liệu",
-    "description": "Ghi nhận nguồn và giấy phép cho các địa danh, tọa độ và nội dung biên tập trong Atlas.",
-    "intro": "Atlas kết hợp nghiên cứu biên tập Kinh Thánh với dữ liệu địa lý mở. Các nguồn và giấy phép dưới đây áp dụng cho dữ liệu bản đồ.",
-    "licenseLabel": "Giấy phép",
-    "sections": {
-      "openbible": {
-        "title": "Dữ liệu Địa lý Kinh Thánh của OpenBible.info",
-        "body": "Vị trí địa danh và dữ liệu liên quan được điều chỉnh từ Dữ liệu Địa lý Kinh Thánh của OpenBible.info.",
-        "license": "CC BY 4.0"
-      },
-      "openstreetmap": {
-        "title": "Các cộng tác viên OpenStreetMap",
-        "body": "Tọa độ được dẫn xuất sử dụng dữ liệu OpenStreetMap. © Các cộng tác viên OpenStreetMap.",
-        "license": "ODbL"
-      },
-      "editorial": {
-        "title": "Nội dung biên tập của Atlas",
-        "body": "Các mô tả, hành trình và tham chiếu do Atlas biên soạn được cấp phép riêng, tách khỏi dữ liệu địa lý mở.",
-        "license": "Cấp phép riêng"
+  "About": {
+    "title": "Giới thiệu Atlas",
+    "intro": "Atlas là tập bản đồ thực địa để đọc Kinh Thánh. Khám phá các địa danh cổ trên bản đồ, theo một hành trình, và mở những đoạn Kinh Thánh nhắc đến địa danh đó.",
+    "guide": {
+      "title": "Sử dụng Atlas",
+      "steps": {
+        "find": {
+          "title": "Tìm một địa danh",
+          "body": "Tìm theo tên cổ hoặc tên hiện đại của địa danh."
+        },
+        "journey": {
+          "title": "Theo một hành trình",
+          "body": "Chọn một hành trình và đi qua từng điểm dừng. Đường nét đứt nối các điểm dừng theo thứ tự; đó không phải con đường được phục dựng."
+        },
+        "passages": {
+          "title": "Đọc các đoạn Kinh Thánh",
+          "body": "Mở thẻ Tham chiếu của một địa danh. Liên kết câu Kinh Thánh mở đoạn văn trên i-catholic, bản dịch KPV."
+        }
       }
-    }
+    },
+    "reading": {
+      "title": "Đọc bản đồ",
+      "body": "Các điểm đánh số gộp những địa danh gần nhau; con số là số địa danh chung một vị trí. Màu điểm cho biết độ tin cậy của vị trí. Chọn một nhóm để xem gần hơn, và các địa danh cùng tọa độ sẽ mở danh sách chọn. Địa danh đang chọn vẫn được làm nổi bật khi bạn kéo bản đồ."
+    },
+    "data": {
+      "title": "Dữ liệu địa danh",
+      "body": "Vị trí và tham chiếu địa danh được điều chỉnh từ dữ liệu địa lý Kinh Thánh mở. Phần mô tả, hành trình và tham chiếu do Atlas biên soạn là nội dung riêng của dự án.",
+      "licenseLabel": "Giấy phép",
+      "sources": {
+        "openbible": {
+          "title": "Dữ liệu Địa lý Kinh Thánh của OpenBible.info",
+          "body": "Vị trí địa danh và dữ liệu liên quan được điều chỉnh từ Dữ liệu Địa lý Kinh Thánh của OpenBible.info.",
+          "license": "CC BY 4.0"
+        },
+        "openstreetmap": {
+          "title": "Các cộng tác viên OpenStreetMap",
+          "body": "Tọa độ được dẫn xuất sử dụng dữ liệu OpenStreetMap. © Các cộng tác viên OpenStreetMap.",
+          "license": "ODbL"
+        },
+        "editorial": {
+          "title": "Nội dung biên tập của Atlas",
+          "body": "Các mô tả, hành trình và tham chiếu do Atlas biên soạn được cấp phép riêng, tách khỏi dữ liệu địa lý mở.",
+          "license": "Cấp phép riêng"
+        }
+      }
+    },
+    "footnote": "Thiếu một địa danh hay thấy chỗ sai? Dùng Báo lỗi ở thanh trên."
   },
   "SupportCoffee": {
     "title": "Mời tôi một ly cà phê",

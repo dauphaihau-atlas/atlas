@@ -1236,10 +1236,10 @@ test('an explicit language choice overrides browser detection', async ({ browser
   await context.close();
 });
 
-test('data sources open in a header sheet without leaving the atlas', async ({ page }) => {
+test('about opens in a header sheet without leaving the atlas', async ({ page }) => {
   await page.goto('/');
 
-  const trigger = page.getByRole('button', { name: 'Data sources' });
+  const trigger = page.getByRole('button', { name: 'About Atlas' });
 
   await expect(trigger).toBeVisible();
   await trigger.click();
@@ -1247,7 +1247,7 @@ test('data sources open in a header sheet without leaving the atlas', async ({ p
   const dialog = page.getByRole('dialog');
 
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('heading', { name: 'Data sources' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'About Atlas' })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'OpenBible.info Bible Geocoding Data' })).toBeVisible();
   expect(new URL(page.url()).pathname).toBe('/');
 
@@ -1257,7 +1257,7 @@ test('data sources open in a header sheet without leaving the atlas', async ({ p
 
   await page.goto('/vi/');
 
-  const viTrigger = page.getByRole('button', { name: 'Nguồn dữ liệu' });
+  const viTrigger = page.getByRole('button', { name: 'Giới thiệu Atlas' });
 
   await expect(viTrigger).toBeVisible();
   await viTrigger.click();
@@ -1265,7 +1265,7 @@ test('data sources open in a header sheet without leaving the atlas', async ({ p
   const viDialog = page.getByRole('dialog');
 
   await expect(viDialog).toBeVisible();
-  await expect(viDialog.getByRole('heading', { name: 'Nguồn dữ liệu' })).toBeVisible();
+  await expect(viDialog.getByRole('heading', { name: 'Giới thiệu Atlas' })).toBeVisible();
   await expect(viDialog.getByRole('heading', { name: /OpenBible\.info/ })).toBeVisible();
   expect(new URL(page.url()).pathname).toBe('/vi/');
 

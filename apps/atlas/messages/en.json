@@ -17,7 +17,7 @@
     "searchJourneys": "Search journeys…",
     "noJourneys": "No journeys found",
     "filters": "Filters",
-    "dataSources": "Data sources",
+    "about": "About Atlas",
     "reportIssue": "Report an issue",
     "buyMeCoffee": "Buy me a coffee",
     "searchPalettePlaceholder": "Search places and journeys…",
@@ -187,28 +187,53 @@
     },
     "referenceLabel": "references"
   },
-  "DataSources": {
-    "title": "Data sources",
-    "description": "Attribution and licensing for the places, coordinates, and editorial content shown in Atlas.",
-    "intro": "Atlas combines editorial Biblical research with open geocoding data. The sources and licenses below apply to the atlas data.",
-    "licenseLabel": "License",
-    "sections": {
-      "openbible": {
-        "title": "OpenBible.info Bible Geocoding Data",
-        "body": "Place locations and related place data are adapted from OpenBible.info Bible Geocoding Data.",
-        "license": "CC BY 4.0"
-      },
-      "openstreetmap": {
-        "title": "OpenStreetMap contributors",
-        "body": "Derived coordinates use OpenStreetMap data. © OpenStreetMap contributors.",
-        "license": "ODbL"
-      },
-      "editorial": {
-        "title": "Atlas editorial content",
-        "body": "Atlas's editorial descriptions, journeys, and references are licensed separately from the open geocoding data.",
-        "license": "Separately licensed"
+  "About": {
+    "title": "About Atlas",
+    "intro": "Atlas is a field atlas for reading Scripture. Explore ancient places on the map, follow a journey, and open the passages that mention a place.",
+    "guide": {
+      "title": "Using the atlas",
+      "steps": {
+        "find": {
+          "title": "Find a place",
+          "body": "Search an ancient or modern place name."
+        },
+        "journey": {
+          "title": "Follow a journey",
+          "body": "Pick a journey and move through its stops. The dashed line links the stops in order; it is not a reconstructed road."
+        },
+        "passages": {
+          "title": "Read the passages",
+          "body": "Open a place's References tab. Verse links open the passage on Bible Gateway."
+        }
       }
-    }
+    },
+    "reading": {
+      "title": "Reading the map",
+      "body": "Numbered markers group nearby places; the number is how many places share that spot. Marker colour shows location confidence. Select a group to look closer, and places at the same coordinate open a chooser. The selected place stays highlighted while you pan."
+    },
+    "data": {
+      "title": "Place data",
+      "body": "Place locations and references are adapted from open Bible geocoding data. Atlas's editorial descriptions, journeys, and references are its own work.",
+      "licenseLabel": "License",
+      "sources": {
+        "openbible": {
+          "title": "OpenBible.info Bible Geocoding Data",
+          "body": "Place locations and related place data are adapted from OpenBible.info Bible Geocoding Data.",
+          "license": "CC BY 4.0"
+        },
+        "openstreetmap": {
+          "title": "OpenStreetMap contributors",
+          "body": "Derived coordinates use OpenStreetMap data. © OpenStreetMap contributors.",
+          "license": "ODbL"
+        },
+        "editorial": {
+          "title": "Atlas editorial content",
+          "body": "Atlas's editorial descriptions, journeys, and references are licensed separately from the open geocoding data.",
+          "license": "Separately licensed"
+        }
+      }
+    },
+    "footnote": "Missing a place or spotted an error? Use Report an issue in the header."
   },
   "SupportCoffee": {
     "title": "Buy me a coffee",

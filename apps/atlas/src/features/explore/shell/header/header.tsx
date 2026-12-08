@@ -12,7 +12,7 @@ import { Link } from '@/i18n/navigation';
 
 import { JourneysMenu } from './journeys-menu';
 import { SearchTrigger } from './search-trigger';
-import { DataSourcesSheet } from './data-sources-sheet';
+import { AboutSheet } from './about-sheet';
 import { LanguageSwitcher } from './language-switcher';
 import { ReportIssueDialog } from './report-issue-dialog';
 import { SupportCoffeeDialog } from './support-coffee-dialog';
@@ -107,7 +107,7 @@ export function Header({
           className="mx-1 hidden h-9 self-center lg:block"
         />
         <LanguageSwitcher />
-        <DataSourcesSheet />
+        <AboutSheet />
         <ReportIssueDialog place={reportPlace} />
         <SupportCoffeeDialog />
       </div>
