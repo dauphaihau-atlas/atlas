@@ -4,6 +4,11 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@shared/components/ui/tooltip';
 import { cn } from '@shared/lib/utils';
 
 import { rememberLocale } from '@/i18n/locale-preference';
@@ -39,24 +44,31 @@ export function LanguageSwitcher() {
         const name = translate(value);
 
         return (
-          <Link
-            key={value}
-            href={localeHref(value, pathname, search)}
-            hrefLang={value}
-            lang={value}
-            title={name}
-            aria-label={name}
-            aria-current={active ? 'true' : undefined}
-            onClick={() => rememberLocale(value)}
-            className={cn(
-              linkClassName,
-              active
-                ? 'bg-card text-foreground shadow-sm ring-1 ring-border/70'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <span aria-hidden>{localeLabel[value] ?? value.toUpperCase()}</span>
-          </Link>
+          <Tooltip key={value}>
+            <TooltipTrigger
+              render={
+                <Link
+                  href={localeHref(value, pathname, search)}
+                  hrefLang={value}
+                  lang={value}
+                  aria-label={name}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={() => rememberLocale(value)}
+                  className={cn(
+                    linkClassName,
+                    active
+                      ? 'bg-card text-foreground shadow-sm ring-1 ring-border/70'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <span aria-hidden>
+                    {localeLabel[value] ?? value.toUpperCase()}
+                  </span>
+                </Link>
+              }
+            />
+            <TooltipContent>{name}</TooltipContent>
+          </Tooltip>
         );
       })}
     </nav>

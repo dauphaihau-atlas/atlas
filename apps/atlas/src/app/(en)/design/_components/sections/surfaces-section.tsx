@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@shared/components/ui/button';
 import {
   Empty,
@@ -9,6 +11,11 @@ import {
 } from '@shared/components/ui/empty';
 import { Separator } from '@shared/components/ui/separator';
 import { Skeleton } from '@shared/components/ui/skeleton';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@shared/components/ui/tooltip';
 
 import { GallerySection } from '../section';
 
@@ -33,11 +40,14 @@ export function SurfacesSection() {
     >
       <div className="grid grid-cols-5 gap-2">
         {SWATCHES.map(swatch => (
-          <div
-            key={swatch}
-            className={`h-12 rounded-lg border ${swatch}`}
-            title={swatch}
-          />
+          <Tooltip key={swatch}>
+            <TooltipTrigger
+              render={
+                <div className={`h-12 rounded-lg border ${swatch}`} />
+              }
+            />
+            <TooltipContent>{swatch}</TooltipContent>
+          </Tooltip>
         ))}
       </div>
       <Separator />
