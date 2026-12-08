@@ -31,6 +31,54 @@ export function MapKey({ journeySelected }: MapKeyProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const scaleSlotRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const slot = scaleSlotRef.current;
+
+    if (!slot) {
+      return;
+    }
+
+    const adopted: Array<{ element: HTMLElement; parent: Node }> = [];
+
+    const adopt = (element: HTMLElement) => {
+      const parent = element.parentNode;
+
+      if (!parent || parent === slot) {
+        return;
+      }
+
+      adopted.push({ element, parent });
+      slot.appendChild(element);
+    };
+
+    const scan = () => {
+      const scale = document.querySelector<HTMLElement>('.maplibregl-ctrl-scale');
+
+      if (scale) {
+        adopt(scale);
+      }
+    };
+
+    scan();
+
+    const observer = new MutationObserver(scan);
+    observer.observe(slot.closest('section') ?? document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      observer.disconnect();
+
+      for (const { element, parent } of adopted) {
+        if (parent.isConnected && element.parentNode === slot) {
+          parent.appendChild(element);
+        }
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) {
@@ -52,32 +100,40 @@ export function MapKey({ journeySelected }: MapKeyProps) {
   }, [open]);
 
   return (
-    <div className="pointer-events-none absolute bottom-11 left-3 z-10 flex max-w-[calc(100vw-1.5rem)] flex-col-reverse items-start gap-2">
-      <button
-        ref={toggleRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
-        className={toggleClassName}
-      >
-        <span aria-hidden className="flex items-center gap-1">
-          {CONFIDENCE_ORDER.map((confidence) => (
-            <span
-              key={confidence}
-              className={cn('size-2.5 rounded-full', confidenceDotClassName[confidence])}
-            />
-          ))}
-        </span>
-        {translate('mapKey.label')}
-        <ChevronDown
+    <div className="pointer-events-none absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 z-10 flex max-w-[calc(100vw-1.5rem)] flex-col-reverse items-start gap-2">
+      <div className="flex max-w-full items-center gap-2">
+        <button
+          ref={toggleRef}
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((value) => !value)}
+          className={toggleClassName}
+        >
+          <span aria-hidden className="flex items-center gap-1">
+            {CONFIDENCE_ORDER.map((confidence) => (
+              <span
+                key={confidence}
+                className={cn('size-2.5 rounded-full', confidenceDotClassName[confidence])}
+              />
+            ))}
+          </span>
+          {translate('mapKey.label')}
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              'size-3.5 text-muted-foreground transition-transform',
+              open && 'rotate-180',
+            )}
+          />
+        </button>
+
+        <div
+          ref={scaleSlotRef}
           aria-hidden
-          className={cn(
-            'size-3.5 text-muted-foreground transition-transform',
-            open && 'rotate-180',
-          )}
+          className="map-scale pointer-events-none inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-card/90 px-2.5 text-[10px] font-medium text-muted-foreground shadow-sm backdrop-blur"
         />
-      </button>
+      </div>
 
       {open
         ? (
