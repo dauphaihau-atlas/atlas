@@ -1,4 +1,5 @@
 import {
+  AttributionControl,
   Map as MapLibreMap,
   NavigationControl,
   ScaleControl,
@@ -89,12 +90,27 @@ export function useMapInstance({
       minZoom: INITIAL_VIEW.minZoom,
       maxZoom: INITIAL_VIEW.maxZoom,
       maxBounds: INITIAL_VIEW.maxBounds,
+      attributionControl: false,
     });
 
     mapRef.current = map;
 
     map.addControl(new NavigationControl(), 'top-right');
     map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
+    map.addControl(new AttributionControl({ compact: true }));
+
+    const attributionEl = map
+      .getContainer()
+      .querySelector('.maplibregl-ctrl-attrib');
+
+    const collapseAttribution = () => {
+      attributionEl?.classList.remove('maplibregl-compact-show');
+    };
+
+    collapseAttribution();
+    map.on('styledata', collapseAttribution);
+    map.on('sourcedata', collapseAttribution);
+    map.on('resize', collapseAttribution);
 
     let appliedClusterRadius = placesClusterRadiusAtZoom(map.getZoom());
 
