@@ -32,7 +32,7 @@
     "copy:worker": "node ./scripts/copy-maplibre-worker.mjs",
     "prepare:assets": "bun run copy:worker && bun run generate:data",
     "prepare": "husky",
-    "deploy:cf": "bun run build && bunx wrangler deploy --config wrangler.jsonc"
+    "deploy:cf": "bun run build && wrangler deploy --config wrangler.jsonc"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,jsx,ts,tsx}": [
@@ -83,6 +83,7 @@
     "tailwindcss": "^4",
     "typescript": "~5.9.3",
     "typescript-language-server": "^6.0.0",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.9",
+    "wrangler": "^4.172.1"
   }
 }
