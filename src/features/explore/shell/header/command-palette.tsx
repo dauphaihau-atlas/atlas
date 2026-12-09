@@ -31,11 +31,13 @@ import { Kbd } from '@/shared/components/ui/kbd';
 import { useDesktopViewport } from '@/features/explore/shell/use-desktop-viewport';
 
 import {
+  matchSearchTextBand,
   normalizeSearchText,
   searchPlaces,
   type JourneyFeature,
   type JourneyFeatureCollection,
   type PendingPlace,
+  type PlaceFacets,
   type PlaceFeatureCollection,
   type PlaceSearchResult,
 } from '@/domains/places';
@@ -46,16 +48,53 @@ type AtlasCommandPaletteProps = {
   places: PlaceFeatureCollection | undefined;
   pending: PendingPlace[] | undefined;
   journeys: JourneyFeatureCollection | undefined;
+  facets: PlaceFacets | undefined;
   onSelectPlace: (result: PlaceSearchResult) => void;
   onSelectJourney: (journeyId: string) => void;
 };
 
+function compareJourneys(left: JourneyFeature, right: JourneyFeature): number {
+  return left.properties.eraOrder - right.properties.eraOrder
+    || left.properties.order - right.properties.order
+    || left.properties.name.localeCompare(right.properties.name);
+}
+
 function sortJourneys(journeys: JourneyFeature[]): JourneyFeature[] {
-  return [...journeys].sort(
-    (left, right) => left.properties.eraOrder - right.properties.eraOrder
-      || left.properties.order - right.properties.order
-      || left.properties.name.localeCompare(right.properties.name),
-  );
+  return [...journeys].sort(compareJourneys);
+}
+
+/**
+ * Relevance band for a journey against a normalized query. Lower is better;
+ * `undefined` means the journey does not match.
+ */
+function journeyMatchBand(
+  normalizedQuery: string,
+  journey: JourneyFeature,
+): number | undefined {
+  const { name, stops } = journey.properties;
+  const nameOffset = matchSearchTextBand(normalizedQuery, name);
+
+  if (nameOffset !== undefined) {
+    return nameOffset;
+  }
+
+  let bestStopBand: number | undefined;
+
+  for (const stop of stops) {
+    const offset = matchSearchTextBand(normalizedQuery, stop.name);
+
+    if (offset === undefined) {
+      continue;
+    }
+
+    const band = offset === 0 ? 4 : offset === 3 ? 6 : 5;
+
+    if (bestStopBand === undefined || band < bestStopBand) {
+      bestStopBand = band;
+    }
+  }
+
+  return bestStopBand;
 }
 
 export function AtlasCommandPalette({
@@ -64,6 +103,7 @@ export function AtlasCommandPalette({
   places,
   pending,
   journeys,
+  facets,
   onSelectPlace,
   onSelectJourney,
 }: AtlasCommandPaletteProps) {
@@ -101,13 +141,25 @@ export function AtlasCommandPalette({
     onOpenChange(nextOpen);
   }
 
+  const referenceCounts = useMemo(
+    () => facets
+      ? new Map([...facets].map(
+        ([slug, facet]) => [slug, facet.referenceCount] as const,
+      ))
+      : undefined,
+    [facets],
+  );
+
   const placeResults = useMemo(() => {
     if (!hasQuery) {
       return [];
     }
 
-    return searchPlaces(deferredQuery, places?.features, pending, 8);
-  }, [deferredQuery, hasQuery, pending, places]);
+    return searchPlaces(deferredQuery, places?.features, pending, {
+      limit: 8,
+      referenceCounts,
+    });
+  }, [deferredQuery, hasQuery, pending, places, referenceCounts]);
 
   const journeyResults = useMemo(() => {
     const features = journeys?.features ?? [];
@@ -117,17 +169,30 @@ export function AtlasCommandPalette({
     }
 
     const normalizedQuery = normalizeSearchText(deferredQuery);
-    const matches = features.filter((journey) => {
-      const { name, stops } = journey.properties;
+    const matches: { journey: JourneyFeature; band: number }[] = [];
 
-      return normalizeSearchText(name).includes(normalizedQuery)
-        || stops.some(
-          (stop) => normalizeSearchText(stop.name).includes(normalizedQuery),
-        );
-    });
+    for (const journey of features) {
+      const band = journeyMatchBand(normalizedQuery, journey);
 
-    return sortJourneys(matches);
+      if (band !== undefined) {
+        matches.push({ journey, band });
+      }
+    }
+
+    return matches
+      .sort((left, right) => left.band - right.band
+        || compareJourneys(left.journey, right.journey))
+      .map(({ journey }) => journey);
   }, [deferredQuery, hasQuery, journeys]);
+
+  const namedPlaceResults = placeResults.filter(
+    (result) => !(result.kind === 'mapped' && result.matchedAlternativeName),
+  );
+  const aliasPlaceResults = placeResults.filter(
+    (result): result is Extract<PlaceSearchResult, { kind: 'mapped' }> => (
+      result.kind === 'mapped' && Boolean(result.matchedAlternativeName)
+    ),
+  );
 
   const actionLabel = activeValue.startsWith('place-')
     ? translate('openPlace')
@@ -149,6 +214,50 @@ export function AtlasCommandPalette({
     setQuery('');
     onSelectJourney(journeyId);
     handleOpenChange(false);
+  }
+
+  function renderPlaceItem(result: PlaceSearchResult) {
+    return (
+      <CommandItem
+        key={`${result.kind}-${result.slug}`}
+        value={`place-${result.kind}-${result.slug}`}
+        onSelect={() => choosePlace(result)}
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate font-medium">
+            {result.name}
+          </span>
+          {result.kind === 'mapped' && result.aliases?.length
+            ? (
+              <span className="truncate text-xs text-muted-foreground">
+                {translate('aliasSummary', {
+                  names: result.aliases.join(', '),
+                })}
+              </span>
+            )
+            : null}
+          {result.kind === 'mapped' && result.matchedAlternativeName
+            ? (
+              <span className="truncate text-xs text-muted-foreground">
+                {translate('alsoCalled', {
+                  name: result.matchedAlternativeName,
+                })}
+              </span>
+            )
+            : null}
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+          {translatePanel(`category.${result.category}`)}
+          {result.kind === 'pending'
+            ? (
+              <span className="rounded-full border border-dashed border-border px-1.5 py-0.5 text-[10px] tracking-wide uppercase">
+                {translate('unlocated')}
+              </span>
+            )
+            : null}
+        </span>
+      </CommandItem>
+    );
   }
 
   const commandProps = {
@@ -174,30 +283,18 @@ export function AtlasCommandPalette({
           )
           : null}
 
-        {placeResults.length > 0
+        {namedPlaceResults.length > 0
           ? (
             <CommandGroup heading={translate('placesGroup')}>
-              {placeResults.map((result) => (
-                <CommandItem
-                  key={`${result.kind}-${result.slug}`}
-                  value={`place-${result.kind}-${result.slug}`}
-                  onSelect={() => choosePlace(result)}
-                >
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {result.name}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-                    {translatePanel(`category.${result.category}`)}
-                    {result.kind === 'pending'
-                      ? (
-                        <span className="rounded-full border border-dashed border-border px-1.5 py-0.5 text-[10px] tracking-wide uppercase">
-                          {translate('unlocated')}
-                        </span>
-                      )
-                      : null}
-                  </span>
-                </CommandItem>
-              ))}
+              {namedPlaceResults.map((result) => renderPlaceItem(result))}
+            </CommandGroup>
+          )
+          : null}
+
+        {aliasPlaceResults.length > 0
+          ? (
+            <CommandGroup heading={translate('matchedAliasesGroup')}>
+              {aliasPlaceResults.map((result) => renderPlaceItem(result))}
             </CommandGroup>
           )
           : null}

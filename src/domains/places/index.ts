@@ -71,7 +71,7 @@ export { isPlaceDetailMap, isPlaceFeatureCollection } from './places';
 export { useReferences } from './references';
 export type { Reference } from './references';
 export { isReferenceList } from './references';
-export { normalizeSearchText, searchPlaces } from './search';
+export { matchSearchTextBand, normalizeSearchText, searchPlaces } from './search';
 export type { PlaceSearchResult } from './search';
 export { findSelectedPlace } from './selection';
 export type { SelectedPlace } from './selection';

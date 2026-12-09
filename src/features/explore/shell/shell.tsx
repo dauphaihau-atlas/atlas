@@ -99,6 +99,7 @@ function ShellContent() {
           places={placesQuery.data}
           pending={pendingQuery.data}
           journeys={journeysQuery.data}
+          facets={facets}
           onSelectPlace={selectSearchResult}
           onSelectJourney={selectJourney}
         />
