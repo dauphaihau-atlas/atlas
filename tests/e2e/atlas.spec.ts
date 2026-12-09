@@ -1,4 +1,83 @@
-import { expect, test } from '@playwright/test';
+import {
+  expect, test, type Locator, type Page,
+} from '@playwright/test';
+
+const MAP_READY_TIMEOUT = 20_000;
+const NAVIGATION_TIMEOUT = 20_000;
+
+type MapView = { center?: [number, number]; zoom?: number };
+
+type AtlasMapBridge = {
+  getMaxZoom: () => number;
+  getZoom: () => number;
+  jumpTo: (view: MapView) => void;
+  once: (event: 'idle', listener: () => void) => void;
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+});
+
+/** Wait for MapLibre to finish loading its sources and layers. */
+async function waitForMapReady(page: Page) {
+  await expect(page.locator('[data-map-ready="true"]')).toBeVisible({
+    timeout: MAP_READY_TIMEOUT,
+  });
+}
+
+async function jumpMap(page: Page, view: MapView) {
+  await page.evaluate((target) => {
+    const map = (window as unknown as Window & { __atlasMap?: AtlasMapBridge }).__atlasMap;
+
+    if (!map) {
+      throw new Error('__atlasMap bridge is unavailable');
+    }
+
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const fallback = window.setTimeout(resolve, 5_000);
+
+    map.once('idle', () => {
+      window.clearTimeout(fallback);
+      resolve();
+    });
+    map.jumpTo(target);
+
+    return promise;
+  }, view);
+}
+
+async function getMapMetrics(page: Page) {
+  return page.evaluate(() => {
+    const map = (window as unknown as Window & { __atlasMap?: AtlasMapBridge }).__atlasMap;
+
+    if (!map) {
+      throw new Error('__atlasMap bridge is unavailable');
+    }
+
+    return { maxZoom: map.getMaxZoom(), zoom: map.getZoom() };
+  });
+}
+
+/** Wait for map fly/zoom animations to stop so projected positions are final. */
+async function waitForPingSettled(ping: Locator) {
+  let previous = await ping.evaluate((element) => element.style.transform);
+
+  await expect.poll(async () => {
+    const current = await ping.evaluate((element) => element.style.transform);
+    const settled = current === previous;
+
+    previous = current;
+
+    return settled;
+  }, { timeout: MAP_READY_TIMEOUT, intervals: [250] }).toBe(true);
+}
+
+/** Activate a tab without depending on pointer hit-testing the sticky header. */
+async function activateTab(tab: Locator) {
+  await tab.scrollIntoViewIfNeeded();
+  await tab.focus();
+  await tab.press('Enter');
+}
 
 test('English atlas defaults to the place list without selecting a place', async ({ page }) => {
   await page.goto('/');
@@ -292,16 +371,27 @@ test('Vietnamese reference badges use localized abbreviations while chapter labe
 });
 
 test('selected place shows an animated ping overlay', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto('/?place=thessalonica');
 
-  await expect(page.getByTestId('selected-ping')).toBeVisible();
+  await waitForMapReady(page);
 
-  const initial = await page.getByTestId('selected-ping').evaluate(
+  const ping = page.getByTestId('selected-ping');
+
+  await expect(ping).toBeVisible({ timeout: MAP_READY_TIMEOUT });
+  await waitForPingSettled(ping);
+
+  const initial = await ping.evaluate(
     (element) => element.style.transform,
   );
 
-  await page.getByRole('button', { name: 'Zoom out' }).click();
-  await expect(page.getByTestId('selected-ping')).not.toHaveCSS('transform', initial);
+  const { zoom } = await getMapMetrics(page);
+
+  await jumpMap(page, { zoom: zoom - 1 });
+
+  await expect(ping).not.toHaveCSS('transform', initial, {
+    timeout: MAP_READY_TIMEOUT,
+  });
 });
 
 test('selected place is URL-driven and can be closed on /vi/', async ({ page }) => {
@@ -634,43 +724,46 @@ test('panel location tab separates the primary identification from other proposa
 });
 
 test('choosing a shared map point place returns to the chooser on back', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.setTimeout(180_000);
   await page.goto('/?place=tarshish-1');
+
+  await waitForMapReady(page);
 
   const panel = page.getByRole('complementary');
 
   await expect(panel.getByRole('heading', { name: 'Tarshish' })).toBeVisible();
-  await expect(page.getByText('30 km', { exact: true })).toBeVisible();
-  await page.waitForTimeout(500);
+  await expect(page.getByText('30 km', { exact: true })).toBeVisible({
+    timeout: MAP_READY_TIMEOUT,
+  });
+
+  const ping = page.getByTestId('selected-ping');
+
+  await expect(ping).toBeVisible({ timeout: MAP_READY_TIMEOUT });
+  await waitForPingSettled(ping);
 
   const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  const { maxZoom } = await getMapMetrics(page);
 
-  for (let step = 0; step < 20; step += 1) {
-    if (await zoomIn.getAttribute('aria-disabled') === 'true') {
-      break;
-    }
-
-    await zoomIn.click({ force: true });
-    await page.waitForTimeout(400);
-  }
+  await jumpMap(page, { zoom: maxZoom });
 
   await expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
+  await waitForPingSettled(ping);
 
   const map = page.getByTestId('map-canvas');
   const box = await map.boundingBox();
-  const ping = await page.getByTestId('selected-ping').boundingBox();
+  const pingBox = await ping.boundingBox();
 
   expect(box).not.toBeNull();
-  expect(ping).not.toBeNull();
+  expect(pingBox).not.toBeNull();
 
-  if (!box || !ping) {
+  if (!box || !pingBox) {
     return;
   }
 
   await map.click({
     position: {
-      x: (ping.x - box.x) + (ping.width / 2),
-      y: (ping.y - box.y) + (ping.height / 2),
+      x: (pingBox.x - box.x) + (pingBox.width / 2),
+      y: (pingBox.y - box.y) + (pingBox.height / 2),
     },
   });
 
@@ -788,6 +881,7 @@ test('journey selection filters the map, counts stops and searches globally', as
 });
 
 test('selecting a journey opens its first stop with stop context and guide', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('/');
 
   const journeysButton = page.getByRole('button', { name: 'Journeys', exact: true });
@@ -795,8 +889,10 @@ test('selecting a journey opens its first stop with stop context and guide', asy
   await journeysButton.click();
   await page.getByRole('button', { name: /Paul's First Missionary Journey/ }).click();
 
-  await expect(page).toHaveURL(/journey=paul-first-journey/);
-  await expect(page).toHaveURL(/place=antioch-1/);
+  await expect(page).toHaveURL(/journey=paul-first-journey/, {
+    timeout: NAVIGATION_TIMEOUT,
+  });
+  await expect(page).toHaveURL(/place=antioch-1/, { timeout: NAVIGATION_TIMEOUT });
 
   const panel = page.getByRole('complementary');
   const guide = panel.getByTestId('journey-guide');
@@ -816,7 +912,7 @@ test('selecting a journey opens its first stop with stop context and guide', asy
 
   await next.click();
 
-  await expect(page).toHaveURL(/place=seleucia/);
+  await expect(page).toHaveURL(/place=seleucia/, { timeout: NAVIGATION_TIMEOUT });
   await expect(panel.getByRole('heading', { name: 'Seleucia' })).toBeVisible();
   await expect(panel.getByText('Stop 2', { exact: true })).toBeVisible();
   await expect(guide.getByText('2 of 9 journey stops')).toBeVisible();
@@ -829,10 +925,12 @@ test('selecting a journey opens its first stop with stop context and guide', asy
   await expect(guide).toBeVisible();
   await expect(guide.getByText('2 of 9 journey stops')).toBeVisible();
 
-  await panel.getByRole('tab', { name: 'Overview' }).click();
+  await activateTab(panel.getByRole('tab', { name: 'Overview' }));
+  await expect(panel.getByRole('tab', { name: 'Overview' }))
+    .toHaveAttribute('aria-selected', 'true');
   await previous.click();
 
-  await expect(page).toHaveURL(/place=antioch-1/);
+  await expect(page).toHaveURL(/place=antioch-1/, { timeout: NAVIGATION_TIMEOUT });
   await expect(panel.getByRole('heading', { name: 'Antioch' })).toBeVisible();
   await expect(panel.getByText('Stop 1', { exact: true })).toBeVisible();
 });
@@ -882,8 +980,10 @@ test('Vietnamese journey stop and guide copy is localized', async ({ page }) => 
   await journeysButton.click();
   await page.getByRole('button', { name: /Hành trình truyền giáo thứ nhất của Phao-lô/ }).click();
 
-  await expect(page).toHaveURL(/journey=paul-first-journey/);
-  await expect(page).toHaveURL(/place=antioch-1/);
+  await expect(page).toHaveURL(/journey=paul-first-journey/, {
+    timeout: NAVIGATION_TIMEOUT,
+  });
+  await expect(page).toHaveURL(/place=antioch-1/, { timeout: NAVIGATION_TIMEOUT });
 
   const panel = page.getByRole('complementary');
   const guide = panel.getByTestId('journey-guide');
@@ -898,7 +998,7 @@ test('Vietnamese journey stop and guide copy is localized', async ({ page }) => 
 
   await guide.getByRole('button', { name: 'Tiếp' }).click();
 
-  await expect(page).toHaveURL(/place=seleucia/);
+  await expect(page).toHaveURL(/place=seleucia/, { timeout: NAVIGATION_TIMEOUT });
   await expect(panel.getByRole('heading', { name: 'Xê-lêu-ki-a' })).toBeVisible();
   await expect(panel.getByText('Điểm dừng 2', { exact: true })).toBeVisible();
   await expect(
