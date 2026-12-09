@@ -20,6 +20,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
+import { Empty, EmptyDescription } from '@/shared/components/ui/empty';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
 type PlaceSort = 'references' | 'name';
@@ -169,9 +170,9 @@ export function PlaceList({
           <div className="min-h-0 flex-1 overflow-y-auto">
             {sortedPlaces.length === 0
               ? (
-                <p className="px-4 py-6 text-sm text-muted-foreground">
-                  {translate('placeListEmpty')}
-                </p>
+                <Empty className="px-4 py-6">
+                  <EmptyDescription>{translate('placeListEmpty')}</EmptyDescription>
+                </Empty>
               )
               : (
                 <ul>

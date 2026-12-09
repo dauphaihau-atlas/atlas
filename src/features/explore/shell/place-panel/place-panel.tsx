@@ -12,6 +12,7 @@ import {
   useReferences,
   type BookTestament,
 } from '@/domains/places';
+import { Separator } from '@/shared/components/ui/separator';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import {
   Tabs,
@@ -221,12 +222,13 @@ export function PlacePanel({
                 )}
 
               <div data-testid="place-panel-tabs" className="sticky top-0 z-10 bg-surface">
-                <div className="mx-4 border-b border-border pt-1">
+                <div className="mx-4 pt-1">
                   <TabsList variant="line" className="w-full justify-start">
                     <TabsTrigger value="overview">{translate('tabs.overview')}</TabsTrigger>
                     <TabsTrigger value="references">{translate('tabs.references')}</TabsTrigger>
                     <TabsTrigger value="location">{translate('tabs.location')}</TabsTrigger>
                   </TabsList>
+                  <Separator />
                 </div>
               </div>
 

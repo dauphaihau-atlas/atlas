@@ -12,6 +12,8 @@ import {
   type PlaceLocale,
   type SelectedPlace,
 } from '@/domains/places';
+import { Card } from '@/shared/components/ui/card';
+import { Separator } from '@/shared/components/ui/separator';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { formatCoordinates } from './format-coordinates';
@@ -129,7 +131,7 @@ export function LocationTab({
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-2" data-testid="modern-identification">
         <SectionEyebrow>{translate('modernIdentification')}</SectionEyebrow>
-        <div className="rounded-xl border border-border bg-card p-4">
+        <Card className="gap-0 overflow-visible border border-border p-4 ring-0">
           <h3 className="font-serif text-2xl leading-tight font-medium break-words text-foreground">
             {modernSiteName ?? modernSiteFallback}
           </h3>
@@ -137,7 +139,8 @@ export function LocationTab({
             {explanation}
           </p>
 
-          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3">
+          <Separator className="mt-4" />
+          <div className="flex flex-col gap-2 pt-3">
             <div
               data-testid="location-confidence"
               className="flex items-center justify-between gap-3 text-[13px] leading-5"
@@ -159,7 +162,7 @@ export function LocationTab({
               </span>
             </div>
           </div>
-        </div>
+        </Card>
       </section>
 
       {otherProposals.length > 0
