@@ -137,7 +137,7 @@ export const MAP_COLORS = {
   selected: '#A56F4D',
   stroke: '#FFFFFF',
   label: '#394B4A',
-  labelHalo: '#F4F1E9',
+  labelHalo: 'rgba(244,241,233,0.85)',
   waterway: '#7C9FA6',
   journey: '#A56F4D',
   // Mirrors the --confidence-* tokens in src/shared/styles/globals.css.
