@@ -107,51 +107,70 @@ export function countFilterOptions(
 
   const allPlaces = places ?? [];
 
-  counts.total = selectAtlasPlaces(allPlaces, filters, context).length;
-
-  const withoutCategories: AtlasFilters = { ...filters, categories: [] };
-
-  for (const place of selectAtlasPlaces(allPlaces, withoutCategories, context)) {
-    counts.categories[place.properties.category] += 1;
-  }
-
-  const withoutConfidence: AtlasFilters = { ...filters, confidence: undefined };
-
-  for (const place of selectAtlasPlaces(allPlaces, withoutConfidence, context)) {
-    counts.confidences[place.properties.identification.confidence] += 1;
+  if (allPlaces.length === 0) {
+    return counts;
   }
 
   const facets = context.facets;
 
-  if (!facets) {
+  if (!facets && (filters.testament || filters.bookId)) {
     return counts;
   }
 
-  const withoutTestament: AtlasFilters = { ...filters, testament: undefined };
+  const categories = filters.categories.length > 0
+    ? new Set(filters.categories)
+    : undefined;
+  const journeySlugs = context.journeySlugs;
+  const query = normalizeSearchText(context.query ?? '');
 
-  for (const place of selectAtlasPlaces(allPlaces, withoutTestament, context)) {
-    const facet = facets.get(place.properties.slug);
+  for (const place of allPlaces) {
+    const properties = place.properties;
+    const categoryMatch = !categories || categories.has(properties.category);
+    const confidenceMatch = !filters.confidence
+      || properties.identification.confidence === filters.confidence;
+    const journeyMatch = !journeySlugs || journeySlugs.has(properties.slug);
+    const queryMatch = !query
+      || normalizeSearchText(properties.name).includes(query)
+      || (properties.alternativeNames ?? []).some(
+        (alternativeName) => normalizeSearchText(alternativeName).includes(query),
+      );
+
+    if (!journeyMatch || !queryMatch) {
+      continue;
+    }
+
+    const facet = facets?.get(properties.slug);
+    const testamentMatch = !filters.testament
+      || facet?.testaments.has(filters.testament) === true;
+    const bookMatch = !filters.bookId
+      || facet?.bookIds.has(filters.bookId) === true;
+
+    if (categoryMatch && confidenceMatch && testamentMatch && bookMatch) {
+      counts.total += 1;
+    }
+
+    if (confidenceMatch && testamentMatch && bookMatch) {
+      counts.categories[properties.category] += 1;
+    }
+
+    if (categoryMatch && testamentMatch && bookMatch) {
+      counts.confidences[properties.identification.confidence] += 1;
+    }
 
     if (!facet) {
       continue;
     }
 
-    for (const testament of facet.testaments) {
-      counts.testaments[testament] += 1;
-    }
-  }
-
-  const withoutBook: AtlasFilters = { ...filters, bookId: undefined };
-
-  for (const place of selectAtlasPlaces(allPlaces, withoutBook, context)) {
-    const facet = facets.get(place.properties.slug);
-
-    if (!facet) {
-      continue;
+    if (categoryMatch && confidenceMatch && bookMatch) {
+      for (const testament of facet.testaments) {
+        counts.testaments[testament] += 1;
+      }
     }
 
-    for (const bookId of facet.bookIds) {
-      counts.books[bookId] = (counts.books[bookId] ?? 0) + 1;
+    if (categoryMatch && confidenceMatch && testamentMatch) {
+      for (const bookId of facet.bookIds) {
+        counts.books[bookId] = (counts.books[bookId] ?? 0) + 1;
+      }
     }
   }
 

@@ -262,6 +262,25 @@ describe('countFilterOptions', () => {
     });
   });
 
+  test('clears only the counted dimension when every filter is active', () => {
+    const counts = countFilterOptions(places, {
+      testament: 'old',
+      bookId: 'gen',
+      confidence: 'high',
+      categories: ['city'],
+    }, { facets });
+
+    expect(counts.total).toBe(1);
+    expect(counts.categories).toEqual({
+      city: 1, region: 0, landmark: 0, waterway: 0, 
+    });
+    expect(counts.confidences).toEqual({
+      high: 1, medium: 1, low: 0, uncertain: 0,
+    });
+    expect(counts.testaments).toEqual({ old: 1, new: 0 });
+    expect(counts.books).toEqual({ gen: 1, isa: 1 });
+  });
+
   test('returns zero counts for facet sections without facets', () => {
     const counts = countFilterOptions(places, { bookId: 'mat', categories: [] });
 

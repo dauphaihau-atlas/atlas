@@ -2,7 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import {
-  useEffect, useMemo, useState,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
 } from 'react';
 
 import {
@@ -69,8 +72,9 @@ export function AtlasCommandPalette({
   const isDesktopViewport = useDesktopViewport();
   const [query, setQuery] = useState('');
   const [activeValue, setActiveValue] = useState('');
+  const deferredQuery = useDeferredValue(query);
 
-  const hasQuery = query.trim().length > 0;
+  const hasQuery = deferredQuery.trim().length > 0;
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -102,8 +106,8 @@ export function AtlasCommandPalette({
       return [];
     }
 
-    return searchPlaces(query, places?.features, pending, 8);
-  }, [hasQuery, pending, places, query]);
+    return searchPlaces(deferredQuery, places?.features, pending, 8);
+  }, [deferredQuery, hasQuery, pending, places]);
 
   const journeyResults = useMemo(() => {
     const features = journeys?.features ?? [];
@@ -112,7 +116,7 @@ export function AtlasCommandPalette({
       return sortJourneys(features);
     }
 
-    const normalizedQuery = normalizeSearchText(query);
+    const normalizedQuery = normalizeSearchText(deferredQuery);
     const matches = features.filter((journey) => {
       const { name, stops } = journey.properties;
 
@@ -123,7 +127,7 @@ export function AtlasCommandPalette({
     });
 
     return sortJourneys(matches);
-  }, [hasQuery, journeys, query]);
+  }, [deferredQuery, hasQuery, journeys]);
 
   const actionLabel = activeValue.startsWith('place-')
     ? translate('openPlace')
