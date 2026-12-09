@@ -266,6 +266,14 @@
   "ReportIssue": {
     "title": "Báo lỗi",
     "description": "Nội dung báo lỗi được tạo ngay trên máy bạn — trang này không gửi gì đi.",
+    "scopeLabel": "Phạm vi báo lỗi",
+    "scope": {
+      "place": "Về địa điểm này",
+      "app": "Về Atlas"
+    },
+    "includedLabel": "Đính kèm tự động:",
+    "optional": "tuỳ chọn",
+    "footerHint": "Sao chép chỉ cần nội dung; mở email cần thêm email.",
     "categoryLabel": "Loại vấn đề?",
     "categories": {
       "data-error": "Dữ liệu sai",

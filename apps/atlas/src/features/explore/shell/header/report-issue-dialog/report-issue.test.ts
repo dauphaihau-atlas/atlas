@@ -56,6 +56,13 @@ describe('report issue payload', () => {
     expect(body).toContain('Locale: en');
   });
 
+  test('body omits the reply address when the email is empty', () => {
+    const body = buildReportBody(makeDraft({ replyTo: '' }));
+
+    expect(body).not.toContain('Reply to:');
+    expect(body).toContain('What\'s wrong:');
+  });
+
   test('mailto encodes subject and body so specials round-trip', () => {
     const draft = makeDraft({ message: 'Am & B #1\nnext line' });
     const mailto = buildReportMailto({ ...draft, email: 'reports@example.com' });

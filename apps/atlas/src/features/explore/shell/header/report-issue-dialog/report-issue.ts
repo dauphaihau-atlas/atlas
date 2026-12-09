@@ -50,15 +50,13 @@ export function buildReportBody(draft: ReportDraft): string {
     lines.push(`Dataset: ${draft.datasetVersion}`);
   }
 
-  lines.push(
-    `Locale: ${draft.locale}`,
-    `URL: ${draft.url}`,
-    '',
-    `Reply to: ${draft.replyTo}`,
-    '',
-    'What\'s wrong:',
-    draft.message,
-  );
+  lines.push(`Locale: ${draft.locale}`, `URL: ${draft.url}`);
+
+  if (draft.replyTo) {
+    lines.push('', `Reply to: ${draft.replyTo}`);
+  }
+
+  lines.push('', 'What\'s wrong:', draft.message);
 
   return lines.join('\n');
 }

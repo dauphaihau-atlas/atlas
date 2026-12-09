@@ -266,6 +266,14 @@
   "ReportIssue": {
     "title": "Report an issue",
     "description": "Your report is prepared locally — nothing is sent from this site.",
+    "scopeLabel": "Report scope",
+    "scope": {
+      "place": "This place",
+      "app": "About Atlas"
+    },
+    "includedLabel": "Included automatically:",
+    "optional": "optional",
+    "footerHint": "Copying needs only the message. Opening your mail app also needs an email.",
     "categoryLabel": "What kind of issue?",
     "categories": {
       "data-error": "Data error",

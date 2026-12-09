@@ -3,7 +3,7 @@
 import { Flag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-  useEffect, useRef, useState, type SubmitEvent, 
+  useEffect, useRef, useState, type SubmitEvent,
 } from 'react';
 
 import { Button } from '@shared/components/ui/button';
@@ -33,12 +33,16 @@ import {
 
 import { useDataVersion } from '@/domains/places';
 import { Label } from '@/shared/ui/label';
-import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 
 import { useDesktopViewport } from '../../use-desktop-viewport';
 
 import {
-  REPORT_CATEGORIES,
+  CategoryPicker,
+  IncludedDetails,
+  ScopeSwitch,
+  type ReportScope,
+} from './report-issue-fields';
+import {
   buildReportMailto,
   buildReportText,
   readReportEmail,
@@ -62,7 +66,8 @@ export function ReportIssueDialog({ place }: ReportIssueDialogProps) {
   const datasetVersion = useDataVersion();
   const email = readReportEmail();
   const isDesktopViewport = useDesktopViewport();
-  const [category, setCategory] = useState<ReportCategory>('data-error');
+  const [scope, setScope] = useState<ReportScope | null>(null);
+  const [category, setCategory] = useState<ReportCategory | null>(null);
   const [replyTo, setReplyTo] = useState('');
   const [message, setMessage] = useState('');
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -72,16 +77,19 @@ export function ReportIssueDialog({ place }: ReportIssueDialogProps) {
     window.clearTimeout(copyTimer.current);
   }, []);
 
-  const canSubmit = replyTo.trim().length > 0 && message.trim().length > 0;
+  const activeScope: ReportScope = place ? scope ?? 'place' : 'app';
+  const activeCategory: ReportCategory = category ?? (place ? 'data-error' : 'other');
+  const canCopy = message.trim().length > 0;
+  const canEmail = canCopy && replyTo.trim().length > 0;
 
   function buildDraft() {
     return {
-      category,
+      category: activeCategory,
       message: message.trim(),
       replyTo: replyTo.trim(),
       locale,
       url: window.location.href,
-      place,
+      place: activeScope === 'place' ? place : undefined,
       datasetVersion,
     };
   }
@@ -102,7 +110,7 @@ export function ReportIssueDialog({ place }: ReportIssueDialogProps) {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (email) {
+    if (email && canEmail) {
       window.location.href = buildReportMailto({ ...buildDraft(), email });
     }
   }
@@ -119,70 +127,38 @@ export function ReportIssueDialog({ place }: ReportIssueDialogProps) {
 
   const body = (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <dl className="space-y-1 rounded-xl border border-border px-3 py-2.5 text-xs">
-        {place
-          ? (
-            <div className="flex gap-3">
-              <dt className="w-16 shrink-0 text-muted-foreground">
-                {translate('placeLabel')}
-              </dt>
-              <dd className="min-w-0 flex-1">
-                {place.name}
-                {' '}
-                <span className="font-mono text-muted-foreground">
-                  · {place.slug}
-                </span>
-              </dd>
-            </div>
-          )
-          : null}
-        <div className="flex gap-3">
-          <dt className="w-16 shrink-0 text-muted-foreground">
-            {translate('datasetLabel')}
-          </dt>
-          <dd className="font-mono">{datasetVersion ?? '—'}</dd>
-        </div>
-        <div className="flex gap-3">
-          <dt className="w-16 shrink-0 text-muted-foreground">
-            {translate('languageLabel')}
-          </dt>
-          <dd className="font-mono">{locale}</dd>
-        </div>
-      </dl>
+      {place
+        ? (
+          <ScopeSwitch
+            scope={activeScope}
+            onScopeChange={setScope}
+          />
+        )
+        : null}
+
+      <IncludedDetails
+        scope={activeScope}
+        place={place}
+        datasetVersion={datasetVersion}
+        locale={locale}
+      />
+
+      <CategoryPicker
+        category={activeCategory}
+        onCategoryChange={setCategory}
+      />
 
       <div className="space-y-1.5">
-        <p className="text-xs text-muted-foreground">
-          {translate('categoryLabel')}
-        </p>
-        <Tabs
-          value={category}
-          onValueChange={(value) => setCategory(value as ReportCategory)}
-          className="gap-4"
-        >
-          <TabsList
-            className="h-auto! flex-wrap"
-            aria-label={translate('categoryLabel')}
-          >
-            {REPORT_CATEGORIES.map((value) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="h-7 px-3 data-active:bg-card"
-              >
-                {translate(`categories.${value}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="report-email">{translate('emailLabel')}</Label>
+        <Label htmlFor="report-email">
+          {translate('emailLabel')}
+          <span className="font-normal text-muted-foreground">
+            ({translate('optional')})
+          </span>
+        </Label>
         <Input
           id="report-email"
           type="email"
           autoComplete="email"
-          required
           value={replyTo}
           placeholder={translate('emailPlaceholder')}
           onChange={(event) => setReplyTo(event.target.value)}
@@ -209,24 +185,35 @@ export function ReportIssueDialog({ place }: ReportIssueDialogProps) {
         />
       </div>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant={email ? 'outline' : 'default'}
-          disabled={!canSubmit}
-          onClick={handleCopy}
-        >
-          {copyState === 'copied'
-            ? translate('copied')
-            : translate('copyReport')}
-        </Button>
+      <div className="space-y-2">
         {email
           ? (
-            <Button type="submit" disabled={!canSubmit}>
-              {translate('openEmail')}
-            </Button>
+            <p className="text-[11px] text-muted-foreground">
+              {translate('footerHint')}
+            </p>
           )
           : null}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <Button
+            type="button"
+            variant={email ? 'outline' : 'default'}
+            disabled={!canCopy}
+            onClick={handleCopy}
+          >
+            <span aria-live="polite">
+              {copyState === 'copied'
+                ? translate('copied')
+                : translate('copyReport')}
+            </span>
+          </Button>
+          {email
+            ? (
+              <Button type="submit" disabled={!canEmail}>
+                {translate('openEmail')}
+              </Button>
+            )
+            : null}
+        </div>
       </div>
 
       {copyState === 'failed'
