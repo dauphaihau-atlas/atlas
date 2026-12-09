@@ -14,8 +14,46 @@ type AtlasMapBridge = {
   once: (event: 'idle', listener: () => void) => void;
 };
 
+/** 1×1 transparent PNG used in place of Natural Earth raster tiles. */
+const TRANSPARENT_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+/** TileJSON pointing at the stubbed endpoint; the tiles themselves are empty. */
+const EMPTY_TILEJSON = JSON.stringify({
+  tiles: ['https://tiles.openfreemap.org/backup_planet/{z}/{x}/{y}'],
+  minzoom: 0,
+  maxzoom: 22,
+});
+
+/** Zero-length Mapbox Vector Tile: valid protobuf with no layers. */
+const EMPTY_VECTOR_TILE = Buffer.alloc(0);
+
 test.beforeEach(async ({ page }) => {
-  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+  await page.route('https://tiles.openfreemap.org/natural_earth/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'image/png',
+    body: TRANSPARENT_PNG,
+  }));
+
+  await page.route('https://tiles.openfreemap.org/backup_planet**', (route) => {
+    const { pathname } = new URL(route.request().url());
+
+    if (pathname === '/backup_planet') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: EMPTY_TILEJSON,
+      });
+    }
+
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/vnd.mapbox-vector-tile',
+      body: EMPTY_VECTOR_TILE,
+    });
+  });
 });
 
 /** Wait for MapLibre to finish loading its sources and layers. */
@@ -370,7 +408,7 @@ test('Vietnamese reference badges use localized abbreviations while chapter labe
   }
 });
 
-test('selected place shows an animated ping overlay', async ({ page }) => {
+test('selected place shows an animated ping overlay @map', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto('/?place=thessalonica');
 
@@ -723,7 +761,7 @@ test('panel location tab separates the primary identification from other proposa
   await expect(proposals).toContainText('Urartu');
 });
 
-test('choosing a shared map point place returns to the chooser on back', async ({ page }) => {
+test('choosing a shared map point place returns to the chooser on back @map', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('/?place=tarshish-1');
 

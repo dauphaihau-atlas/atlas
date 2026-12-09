@@ -17,7 +17,14 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'ui',
+      grepInvert: /@map/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'map',
+      grep: /@map/,
+      workers: 1,
       use: { ...devices['Desktop Chrome'] },
     },
   ],

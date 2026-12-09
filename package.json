@@ -14,7 +14,7 @@
     "start": "next start --port 5102",
     "predev": "bun run prepare:assets",
     "prebuild": "bun run prepare:assets && bun run check:style",
-    "check": "bun run typecheck && bun run lint && bun run test",
+    "check": "bun run typecheck && bun run lint && bun run test:coverage",
     "typecheck": "tsc --noEmit",
     "typecheck:data": "tsc -p tools/data/tsconfig.json --noEmit",
     "test": "vitest run",
