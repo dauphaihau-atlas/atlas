@@ -40,6 +40,7 @@ export default defineConfig([
     ignores: [
       '**/out/**',
       '**/.next/**',
+      '**/.agents/**',
       '**/next-env.d.ts',
       // Vendored MapLibre worker copied from node_modules before dev/build.
       'public/maplibre/**',
