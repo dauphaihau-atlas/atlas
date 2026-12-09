@@ -258,7 +258,7 @@ test('Vietnamese locale renders diacritics with the local Vietnamese-first stack
   await page.goto('/vi/?place=jerusalem');
 
   const panel = page.getByRole('complementary');
-  const heading = panel.getByRole('heading', { name: 'Jerusalem' });
+  const heading = panel.getByRole('heading', { name: 'Giê-ru-sa-lem' });
 
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-family', /Literata/i);
@@ -310,7 +310,7 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   const panel = page.getByRole('complementary');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Giê-ru-sa-lem' })).toBeVisible();
   await expect(panel.getByText('Thành phố', { exact: true })).toBeVisible();
   await expect(panel.getByText('Cựu & Tân Ước', { exact: true })).toBeVisible();
   await expect(panel.getByText('Bối cảnh Kinh Thánh', { exact: true })).toBeVisible();
@@ -324,7 +324,7 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(panel.getByText('35.2342, 31.7767')).toBeVisible();
   await expect(panel.getByText('Tọa độ', { exact: true })).toBeVisible();
   await expect(panel.getByTestId('modern-identification')).toContainText('Địa danh hiện đại');
-  await expect(panel.getByTestId('modern-identification')).toContainText('Jerusalem');
+  await expect(panel.getByTestId('modern-identification')).toContainText('Giê-ru-sa-lem');
   await expect(panel.getByText('Mức độ xác định vị trí', { exact: true })).toBeVisible();
   await expect(
     panel.getByTestId('location-confidence').getByText('Chắc chắn', { exact: true }),
@@ -333,7 +333,7 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await page.getByRole('button', { name: 'Đóng' }).click();
 
   await expect(page).toHaveURL(/\/vi\/$/);
-  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Giê-ru-sa-lem' })).toBeHidden();
   await expect(
     panel.getByRole('heading', { name: 'Danh sách địa danh' }),
   ).toBeVisible();
@@ -390,10 +390,10 @@ test('search finds an English place name in the Vietnamese atlas', async ({ page
   const search = dialog.getByRole('combobox');
 
   await search.fill('jeru');
-  await dialog.getByRole('option', { name: /^Jerusalem\b/ }).click();
+  await dialog.getByRole('option', { name: /^Giê-ru-sa-lem\b/ }).click();
 
   await expect(page).toHaveURL(/place=jerusalem/);
-  await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Giê-ru-sa-lem' })).toBeVisible();
 });
 
 test('search and panel handle a pending place without a map point', async ({ page }) => {
@@ -434,7 +434,7 @@ test('command palette groups places and journeys and opens with Cmd+K', async ({
 
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText('Journeys', { exact: true })).toBeVisible();
-  await expect(dialog.getByRole('option')).toHaveCount(24);
+  await expect(dialog.getByRole('option')).toHaveCount(36);
 
   await dialog.getByRole('combobox').fill('jeru');
   await expect(dialog.getByText('Places', { exact: true })).toBeVisible();
@@ -763,7 +763,7 @@ test('journey selection filters the map, counts stops and searches globally', as
   const searchDialog = page.getByRole('dialog');
   const globalSearch = searchDialog.getByRole('combobox');
 
-  await expect(searchDialog.getByRole('option')).toHaveCount(24);
+  await expect(searchDialog.getByRole('option')).toHaveCount(36);
   await globalSearch.fill('rome');
   await expect(searchDialog.getByRole('option', { name: /^Rome\b/ })).toBeVisible();
   await globalSearch.fill('jer');
@@ -793,9 +793,9 @@ test('selecting a journey opens its first stop with stop context and guide', asy
   const journeysButton = page.getByRole('button', { name: 'Journeys', exact: true });
   await expect(journeysButton).toBeEnabled();
   await journeysButton.click();
-  await page.getByRole('button', { name: /Pauline Mission/ }).click();
+  await page.getByRole('button', { name: /Paul's First Missionary Journey/ }).click();
 
-  await expect(page).toHaveURL(/journey=pauline-mission/);
+  await expect(page).toHaveURL(/journey=paul-first-journey/);
   await expect(page).toHaveURL(/place=antioch-1/);
 
   const panel = page.getByRole('complementary');
@@ -805,8 +805,8 @@ test('selecting a journey opens its first stop with stop context and guide', asy
   await expect(panel.getByText('Stop 1', { exact: true })).toBeVisible();
   await expect(guide).toBeVisible();
   await expect(guide.getByText('Journey guide', { exact: true })).toBeVisible();
-  await expect(guide.getByText('Pauline Mission', { exact: true })).toBeVisible();
-  await expect(guide.getByText('1 of 5 journey stops')).toBeVisible();
+  await expect(guide.getByText('Paul\'s First Missionary Journey', { exact: true })).toBeVisible();
+  await expect(guide.getByText('1 of 9 journey stops')).toBeVisible();
 
   const previous = guide.getByRole('button', { name: 'Previous' });
   const next = guide.getByRole('button', { name: 'Next' });
@@ -816,18 +816,18 @@ test('selecting a journey opens its first stop with stop context and guide', asy
 
   await next.click();
 
-  await expect(page).toHaveURL(/place=ephesus/);
-  await expect(panel.getByRole('heading', { name: 'Ephesus' })).toBeVisible();
+  await expect(page).toHaveURL(/place=seleucia/);
+  await expect(panel.getByRole('heading', { name: 'Seleucia' })).toBeVisible();
   await expect(panel.getByText('Stop 2', { exact: true })).toBeVisible();
-  await expect(guide.getByText('2 of 5 journey stops')).toBeVisible();
+  await expect(guide.getByText('2 of 9 journey stops')).toBeVisible();
 
   await panel.getByRole('tab', { name: 'References' }).click();
   await expect(guide).toBeVisible();
-  await expect(guide.getByText('2 of 5 journey stops')).toBeVisible();
+  await expect(guide.getByText('2 of 9 journey stops')).toBeVisible();
 
   await panel.getByRole('tab', { name: 'Location' }).click();
   await expect(guide).toBeVisible();
-  await expect(guide.getByText('2 of 5 journey stops')).toBeVisible();
+  await expect(guide.getByText('2 of 9 journey stops')).toBeVisible();
 
   await panel.getByRole('tab', { name: 'Overview' }).click();
   await previous.click();
@@ -838,20 +838,20 @@ test('selecting a journey opens its first stop with stop context and guide', asy
 });
 
 test('journey guide disables Next at the last stop', async ({ page }) => {
-  await page.goto('/?journey=pauline-mission&place=rome');
+  await page.goto('/?journey=paul-rome&place=rome');
 
   const panel = page.getByRole('complementary');
   const guide = panel.getByTestId('journey-guide');
 
   await expect(panel.getByRole('heading', { name: 'Rome' })).toBeVisible();
-  await expect(panel.getByText('Stop 5', { exact: true })).toBeVisible();
-  await expect(guide.getByText('5 of 5 journey stops')).toBeVisible();
+  await expect(panel.getByText('Stop 8', { exact: true })).toBeVisible();
+  await expect(guide.getByText('8 of 8 journey stops')).toBeVisible();
   await expect(guide.getByRole('button', { name: 'Next' })).toBeDisabled();
   await expect(guide.getByRole('button', { name: 'Previous' })).toBeEnabled();
 });
 
 test('closing the journey from the place list clears journey and place', async ({ page }) => {
-  await page.goto('/?journey=pauline-mission&place=ephesus');
+  await page.goto('/?journey=paul-first-journey&place=seleucia');
 
   const panel = page.getByRole('complementary');
 
@@ -861,8 +861,8 @@ test('closing the journey from the place list clears journey and place', async (
   await panel.getByRole('button', { name: 'Close' }).click();
 
   await expect(page).not.toHaveURL(/place=/);
-  await expect(page).toHaveURL(/journey=pauline-mission/);
-  await expect(panel.getByRole('heading', { name: 'Pauline Mission' })).toBeVisible();
+  await expect(page).toHaveURL(/journey=paul-first-journey/);
+  await expect(panel.getByRole('heading', { name: 'Paul\'s First Missionary Journey' })).toBeVisible();
   await expect(panel.getByText('Journey', { exact: true })).toBeVisible();
   await expect(panel.getByTestId('place-list-close')).toBeVisible();
 
@@ -880,35 +880,35 @@ test('Vietnamese journey stop and guide copy is localized', async ({ page }) => 
   const journeysButton = page.getByRole('button', { name: 'Hành trình', exact: true });
   await expect(journeysButton).toBeEnabled();
   await journeysButton.click();
-  await page.getByRole('button', { name: /Hành trình thánh Phao-lô/ }).click();
+  await page.getByRole('button', { name: /Hành trình truyền giáo thứ nhất của Phao-lô/ }).click();
 
-  await expect(page).toHaveURL(/journey=pauline-mission/);
+  await expect(page).toHaveURL(/journey=paul-first-journey/);
   await expect(page).toHaveURL(/place=antioch-1/);
 
   const panel = page.getByRole('complementary');
   const guide = panel.getByTestId('journey-guide');
 
-  await expect(panel.getByRole('heading', { name: 'Antioch' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'An-ti-ô-khi-a' })).toBeVisible();
   await expect(panel.getByText('Điểm dừng 1', { exact: true })).toBeVisible();
   await expect(guide.getByText('Hướng dẫn hành trình', { exact: true })).toBeVisible();
   await expect(
-    guide.getByText('1 trong 5 điểm dừng hành trình'),
+    guide.getByText('1 trong 9 điểm dừng hành trình'),
   ).toBeVisible();
   await expect(guide.getByRole('button', { name: 'Trước' })).toBeDisabled();
 
   await guide.getByRole('button', { name: 'Tiếp' }).click();
 
-  await expect(page).toHaveURL(/place=ephesus/);
-  await expect(panel.getByRole('heading', { name: 'Ephesus' })).toBeVisible();
+  await expect(page).toHaveURL(/place=seleucia/);
+  await expect(panel.getByRole('heading', { name: 'Xê-lêu-ki-a' })).toBeVisible();
   await expect(panel.getByText('Điểm dừng 2', { exact: true })).toBeVisible();
   await expect(
-    guide.getByText('2 trong 5 điểm dừng hành trình'),
+    guide.getByText('2 trong 9 điểm dừng hành trình'),
   ).toBeVisible();
 });
 
 test('journey guide fits the mobile sheet without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?journey=pauline-mission&place=antioch-1');
+  await page.goto('/?journey=paul-first-journey&place=antioch-1');
 
   const guide = page.locator('[data-testid="journey-guide"]:visible');
 
