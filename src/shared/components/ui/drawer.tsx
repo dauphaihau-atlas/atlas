@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { use } from 'react';
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 
 import { cn } from '../../lib/utils';
@@ -17,7 +18,7 @@ type DrawerContextProps = {
 const DrawerContext = React.createContext<DrawerContextProps | null>(null);
 
 function useDrawer() {
-  const context = React.useContext(DrawerContext);
+  const context = use(DrawerContext);
 
   if (!context) {
     throw new Error('useDrawer must be used within a Drawer.');
