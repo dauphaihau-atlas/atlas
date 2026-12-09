@@ -12,6 +12,7 @@ import {
   useReferences,
   type BookTestament,
 } from '@/domains/places';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import {
   Tabs,
   TabsContent,
@@ -177,8 +178,8 @@ export function PlacePanel({
                         {referencesQuery.isLoading
                           ? (
                             <div aria-busy="true" className="space-y-2">
-                              <div className="h-9 w-16 animate-pulse rounded-md bg-muted" />
-                              <div className="h-3 w-24 animate-pulse rounded-md bg-muted" />
+                              <Skeleton className="h-9 w-16 rounded-md" />
+                              <Skeleton className="h-3 w-24 rounded-md" />
                             </div>
                           )
                           : (
@@ -200,8 +201,8 @@ export function PlacePanel({
                         {referencesQuery.isLoading
                           ? (
                             <div aria-busy="true" className="space-y-2">
-                              <div className="h-9 w-12 animate-pulse rounded-md bg-muted" />
-                              <div className="h-3 w-20 animate-pulse rounded-md bg-muted" />
+                              <Skeleton className="h-9 w-12 rounded-md" />
+                              <Skeleton className="h-3 w-20 rounded-md" />
                             </div>
                           )
                           : (

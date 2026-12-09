@@ -13,6 +13,7 @@ import {
   type Reference,
   type SelectedPlace,
 } from '@/domains/places';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { formatAbbreviatedReference } from './format-reference';
@@ -142,11 +143,11 @@ export function OverviewTab({
     return (
       <div aria-busy="true" className="space-y-6">
         <div className="space-y-2">
-          <div className="h-4 w-full animate-pulse rounded-md bg-muted" />
-          <div className="h-4 w-4/5 animate-pulse rounded-md bg-muted" />
+          <Skeleton className="h-4 w-full rounded-md" />
+          <Skeleton className="h-4 w-4/5 rounded-md" />
         </div>
-        <div className="h-12 w-full animate-pulse rounded-xl bg-muted" />
-        <div className="h-52 w-full animate-pulse rounded-xl bg-muted" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-52 w-full rounded-xl" />
       </div>
     );
   }

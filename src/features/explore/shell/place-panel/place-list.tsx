@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 
 type PlaceSort = 'references' | 'name';
 
@@ -220,10 +221,10 @@ export function PlaceList({
         )
         : (
           <div aria-busy="true" className="space-y-3 p-4">
-            <div className="h-6 w-2/3 animate-pulse rounded-md bg-muted" />
-            <div className="h-4 w-1/3 animate-pulse rounded-md bg-muted" />
-            <div className="h-6 w-1/2 animate-pulse rounded-md bg-muted" />
-            <div className="h-4 w-2/5 animate-pulse rounded-md bg-muted" />
+            <Skeleton className="h-6 w-2/3 rounded-md" />
+            <Skeleton className="h-4 w-1/3 rounded-md" />
+            <Skeleton className="h-6 w-1/2 rounded-md" />
+            <Skeleton className="h-4 w-2/5 rounded-md" />
           </div>
         )}
     </div>
