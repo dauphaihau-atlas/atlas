@@ -1,12 +1,11 @@
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
 @import "tw-animate-css";
+@import "../shared/styles/globals.css";
 
 @source "../shared";
 
 @custom-variant dark (&:is(.dark *));
-
-@import "../shared/styles/globals.css";
 
 @theme inline {
   --font-sans: var(--font-be-vietnam-pro);
