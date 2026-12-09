@@ -35,7 +35,7 @@ import {
 
 import { useDesktopViewport } from '../../use-desktop-viewport';
 import { PaypalPanel } from './paypal-panel';
-import { PAYPAL_PAYMENT_LINK } from './support-account';
+import { PAYPAL_PAYMENT_LINK, SUPPORT_ACCOUNT } from './support-account';
 import { VietQrPanel } from './viet-qr-panel';
 
 type PaymentMethod = 'vietqr' | 'paypal';
@@ -53,12 +53,17 @@ export function SupportCoffeeDialog() {
     null,
   );
 
-  const defaultMethod: PaymentMethod = PAYPAL_PAYMENT_LINK && locale !== 'vi'
-    ? 'paypal'
-    : 'vietqr';
-  const method = PAYPAL_PAYMENT_LINK
-    ? methodOverride ?? defaultMethod
-    : 'vietqr';
+  const hasVietQr = SUPPORT_ACCOUNT !== null;
+  const hasPaypal = PAYPAL_PAYMENT_LINK !== null;
+
+  if (!hasVietQr && !hasPaypal) {
+    return null;
+  }
+
+  const defaultMethod: PaymentMethod = hasVietQr && hasPaypal
+    ? (locale !== 'vi' ? 'paypal' : 'vietqr')
+    : hasPaypal ? 'paypal' : 'vietqr';
+  const method = methodOverride ?? defaultMethod;
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
@@ -84,7 +89,7 @@ export function SupportCoffeeDialog() {
       onValueChange={(value) => setMethodOverride(value as PaymentMethod)}
       className="gap-4"
     >
-      {PAYPAL_PAYMENT_LINK
+      {hasVietQr && hasPaypal
         ? (
           <TabsList aria-label={translate('methodLabel')}>
             <TabsTrigger value="vietqr" className="px-3 data-active:bg-card">
@@ -97,11 +102,15 @@ export function SupportCoffeeDialog() {
         )
         : null}
 
-      <TabsContent value="vietqr" keepMounted className="sm:min-h-[435px]">
-        <VietQrPanel />
-      </TabsContent>
+      {hasVietQr
+        ? (
+          <TabsContent value="vietqr" keepMounted className="sm:min-h-[435px]">
+            <VietQrPanel />
+          </TabsContent>
+        )
+        : null}
 
-      {PAYPAL_PAYMENT_LINK
+      {hasPaypal
         ? (
           <TabsContent
             value="paypal"

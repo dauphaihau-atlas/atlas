@@ -54,7 +54,7 @@ export function VietQrPanel() {
   const [amountInput, setAmountInput] = useState(String(DEFAULT_AMOUNT));
   const [memo, setMemo] = useState(DEFAULT_MEMO);
   const [qrSrc, setQrSrc] = useState(() =>
-    buildQrUrl(DEFAULT_AMOUNT, DEFAULT_MEMO),
+    SUPPORT_ACCOUNT ? buildQrUrl(DEFAULT_AMOUNT, DEFAULT_MEMO) : '',
   );
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -65,9 +65,10 @@ export function VietQrPanel() {
     Number.isInteger(amount) && amount > 0 && amount <= MAX_AMOUNT;
   const qrLoaded = loadedSrc === qrSrc;
   const qrFailed = failedSrc === qrSrc;
+  const supportAccount = SUPPORT_ACCOUNT;
 
   useEffect(() => {
-    if (!hasAmount) {
+    if (!supportAccount || !hasAmount) {
       return;
     }
 
@@ -76,16 +77,24 @@ export function VietQrPanel() {
     }, QR_DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [amount, hasAmount, memo]);
+  }, [amount, hasAmount, memo, supportAccount]);
 
   async function handleCopy() {
+    if (!supportAccount) {
+      return;
+    }
+
     try {
-      await navigator.clipboard.writeText(SUPPORT_ACCOUNT.accountNo);
+      await navigator.clipboard.writeText(supportAccount.accountNo);
       setCopied(true);
     }
     catch {
       toast.error(translate('copyFailed'));
     }
+  }
+
+  if (!supportAccount) {
+    return null;
   }
 
   return (
@@ -206,13 +215,13 @@ export function VietQrPanel() {
             <span aria-hidden className="h-px flex-1 bg-border" />
           </div>
           <p className="text-sm font-medium text-foreground">
-            {SUPPORT_ACCOUNT.bankName}
+            {supportAccount.bankName}
           </p>
           <p className="font-mono text-sm text-foreground select-all">
-            {formatAccountNo(SUPPORT_ACCOUNT.accountNo)}
+            {formatAccountNo(supportAccount.accountNo)}
           </p>
           <p className="text-xs leading-5 text-muted-foreground">
-            {SUPPORT_ACCOUNT.accountName}
+            {supportAccount.accountName}
           </p>
           <Button
             type="button"

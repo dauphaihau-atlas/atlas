@@ -63,23 +63,35 @@ function parsePaypalLink(value: string | undefined) {
   return url.toString();
 }
 
-// Public values: they ship in the client bundle and the QR URL either way.
-export const SUPPORT_ACCOUNT = {
-  bankId: readSupportEnv(
-    'NEXT_PUBLIC_SUPPORT_BANK_ID',
-    process.env.NEXT_PUBLIC_SUPPORT_BANK_ID,
-  ),
-  bankName: readSupportEnv(
-    'NEXT_PUBLIC_SUPPORT_BANK_NAME',
-    process.env.NEXT_PUBLIC_SUPPORT_BANK_NAME,
-  ),
-  accountNo: parseAccountNo(process.env.NEXT_PUBLIC_SUPPORT_ACCOUNT_NO),
-  accountName: readSupportEnv(
-    'NEXT_PUBLIC_SUPPORT_ACCOUNT_NAME',
-    process.env.NEXT_PUBLIC_SUPPORT_ACCOUNT_NAME,
-  ),
-  template: parseTemplate(process.env.NEXT_PUBLIC_SUPPORT_TEMPLATE),
-} as const;
+function parseSupportAccount() {
+  const values = {
+    bankId: process.env.NEXT_PUBLIC_SUPPORT_BANK_ID,
+    bankName: process.env.NEXT_PUBLIC_SUPPORT_BANK_NAME,
+    accountNo: process.env.NEXT_PUBLIC_SUPPORT_ACCOUNT_NO,
+    accountName: process.env.NEXT_PUBLIC_SUPPORT_ACCOUNT_NAME,
+  };
+  const configured = Object.values(values).some((value) => value?.trim());
+
+  // VietQR is optional; an unset account hides the option instead of failing
+  // the static export.
+  if (!configured) {
+    return null;
+  }
+
+  // Public values: they ship in the client bundle and the QR URL either way.
+  return {
+    bankId: readSupportEnv('NEXT_PUBLIC_SUPPORT_BANK_ID', values.bankId),
+    bankName: readSupportEnv('NEXT_PUBLIC_SUPPORT_BANK_NAME', values.bankName),
+    accountNo: parseAccountNo(values.accountNo),
+    accountName: readSupportEnv(
+      'NEXT_PUBLIC_SUPPORT_ACCOUNT_NAME',
+      values.accountName,
+    ),
+    template: parseTemplate(process.env.NEXT_PUBLIC_SUPPORT_TEMPLATE),
+  } as const;
+}
+
+export const SUPPORT_ACCOUNT = parseSupportAccount();
 
 // Optional: the dialog hides the PayPal option when unset.
 export const PAYPAL_PAYMENT_LINK = parsePaypalLink(
@@ -136,6 +148,10 @@ export function buildPaypalUrl(amountUsd: number) {
 }
 
 export function buildQrUrl(amount: number, memo: string) {
+  if (!SUPPORT_ACCOUNT) {
+    throw new Error('NEXT_PUBLIC_SUPPORT_* variables are not configured.');
+  }
+
   const params = new URLSearchParams({ amount: String(amount) });
 
   if (memo) {
