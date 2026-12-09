@@ -15,6 +15,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/components/ui/dialog';
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
 import {
   Sheet,
@@ -32,7 +37,6 @@ import {
 } from '@/shared/components/ui/tooltip';
 
 import { useDataVersion } from '@/domains/places';
-import { Label } from '@/shared/components/ui/label';
 
 import { useDesktopViewport } from '../../use-desktop-viewport';
 
@@ -126,103 +130,107 @@ export function ReportIssueDialog({ place }: ReportIssueDialogProps) {
   );
 
   const body = (
-    <form className="space-y-4" onSubmit={handleSubmit}>
-      {place
-        ? (
-          <ScopeSwitch
-            scope={activeScope}
-            onScopeChange={setScope}
-          />
-        )
-        : null}
-
-      <IncludedDetails
-        scope={activeScope}
-        place={place}
-        datasetVersion={datasetVersion}
-        locale={locale}
-      />
-
-      <CategoryPicker
-        category={activeCategory}
-        onCategoryChange={setCategory}
-      />
-
-      <div className="space-y-1.5">
-        <Label htmlFor="report-email">
-          {translate('emailLabel')}
-          <span className="font-normal text-muted-foreground">
-            ({translate('optional')})
-          </span>
-        </Label>
-        <Input
-          id="report-email"
-          type="email"
-          autoComplete="email"
-          value={replyTo}
-          placeholder={translate('emailPlaceholder')}
-          onChange={(event) => setReplyTo(event.target.value)}
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <Label htmlFor="report-message">{translate('messageLabel')}</Label>
-          <span className="text-[11px] text-muted-foreground" aria-hidden>
-            {message.length}
-            {' / '}
-            {MESSAGE_LIMIT}
-          </span>
-        </div>
-        <Textarea
-          id="report-message"
-          required
-          rows={4}
-          maxLength={MESSAGE_LIMIT}
-          value={message}
-          placeholder={translate('messagePlaceholder')}
-          onChange={(event) => setMessage(event.target.value)}
-        />
-      </div>
-
-      <div className="space-y-2">
-        {email
+    <form onSubmit={handleSubmit}>
+      <FieldGroup className="gap-4">
+        {place
           ? (
-            <p className="text-[11px] text-muted-foreground">
-              {translate('footerHint')}
+            <ScopeSwitch
+              scope={activeScope}
+              onScopeChange={setScope}
+            />
+          )
+          : null}
+
+        <IncludedDetails
+          scope={activeScope}
+          place={place}
+          datasetVersion={datasetVersion}
+          locale={locale}
+        />
+
+        <CategoryPicker
+          category={activeCategory}
+          onCategoryChange={setCategory}
+        />
+
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="report-email">
+            {translate('emailLabel')}
+            <span className="font-normal text-muted-foreground">
+              ({translate('optional')})
+            </span>
+          </FieldLabel>
+          <Input
+            id="report-email"
+            type="email"
+            autoComplete="email"
+            value={replyTo}
+            placeholder={translate('emailPlaceholder')}
+            onChange={(event) => setReplyTo(event.target.value)}
+          />
+        </Field>
+
+        <Field className="gap-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <FieldLabel htmlFor="report-message">
+              {translate('messageLabel')}
+            </FieldLabel>
+            <span className="text-[11px] text-muted-foreground" aria-hidden>
+              {message.length}
+              {' / '}
+              {MESSAGE_LIMIT}
+            </span>
+          </div>
+          <Textarea
+            id="report-message"
+            required
+            rows={4}
+            maxLength={MESSAGE_LIMIT}
+            value={message}
+            placeholder={translate('messagePlaceholder')}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+        </Field>
+
+        <div className="flex flex-col gap-2">
+          {email
+            ? (
+              <p className="text-[11px] text-muted-foreground">
+                {translate('footerHint')}
+              </p>
+            )
+            : null}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+            <Button
+              type="button"
+              variant={email ? 'outline' : 'default'}
+              disabled={!canCopy}
+              onClick={handleCopy}
+            >
+              <span aria-live="polite">
+                {copyState === 'copied'
+                  ? translate('copied')
+                  : translate('copyReport')}
+              </span>
+            </Button>
+            {email
+              ? (
+                <Button type="submit" disabled={!canEmail}>
+                  {translate('openEmail')}
+                </Button>
+              )
+              : null}
+          </div>
+        </div>
+
+        {copyState === 'failed'
+          ? (
+            <p role="alert" className="text-xs text-destructive">
+              {translate('copyFailed')}
             </p>
           )
           : null}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <Button
-            type="button"
-            variant={email ? 'outline' : 'default'}
-            disabled={!canCopy}
-            onClick={handleCopy}
-          >
-            <span aria-live="polite">
-              {copyState === 'copied'
-                ? translate('copied')
-                : translate('copyReport')}
-            </span>
-          </Button>
-          {email
-            ? (
-              <Button type="submit" disabled={!canEmail}>
-                {translate('openEmail')}
-              </Button>
-            )
-            : null}
-        </div>
-      </div>
-
-      {copyState === 'failed'
-        ? (
-          <p role="alert" className="text-xs text-destructive">
-            {translate('copyFailed')}
-          </p>
-        )
-        : null}
+      </FieldGroup>
     </form>
   );
 
