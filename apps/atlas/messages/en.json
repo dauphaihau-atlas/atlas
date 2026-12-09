@@ -43,7 +43,7 @@
     "allBooks": "All Bible books",
     "noBooks": "No books found",
     "countsNote": "Counts include the current view, search, and other filters.",
-    "confidence": "Confidence",
+    "confidence": "Location confidence",
     "confidenceLevels": {
       "high": "High",
       "medium": "Medium",

@@ -325,7 +325,7 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(panel.getByText('Tọa độ', { exact: true })).toBeVisible();
   await expect(panel.getByTestId('modern-identification')).toContainText('Địa danh hiện đại');
   await expect(panel.getByTestId('modern-identification')).toContainText('Jerusalem');
-  await expect(panel.getByText('Độ chắc chắn vị trí', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Mức độ xác định vị trí', { exact: true })).toBeVisible();
   await expect(
     panel.getByTestId('location-confidence').getByText('Chắc chắn', { exact: true }),
   ).toBeVisible();
@@ -952,7 +952,7 @@ test('filter panel exposes facet fields and closes with its close button', async
     await expect(chip).toHaveText(label);
   }
 
-  for (const group of ['Testament', 'Confidence', 'Place types']) {
+  for (const group of ['Testament', 'Location confidence', 'Place types']) {
     const chip = dialog
       .getByRole('group', { name: group })
       .getByRole('button', { name: 'All', exact: true });

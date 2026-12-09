@@ -43,7 +43,7 @@
     "allBooks": "Tất cả sách Kinh Thánh",
     "noBooks": "Không tìm thấy sách",
     "countsNote": "Số lượng tính theo khung nhìn, tìm kiếm và các bộ lọc khác.",
-    "confidence": "Độ tin cậy",
+    "confidence": "Mức độ xác định vị trí",
     "confidenceLevels": {
       "high": "Cao",
       "medium": "Trung bình",
@@ -73,12 +73,12 @@
     "placesLoadError": "Không tải được địa danh.",
     "mapKey": {
       "label": "Chú giải bản đồ",
-      "confidenceIntro": "Màu của mỗi điểm thể hiện độ tin cậy của vị trí.",
+      "confidenceIntro": "Màu của mỗi điểm thể hiện mức độ xác định vị trí.",
       "support": {
-        "high": "Nhận diện chắc hơn",
+        "high": "Căn cứ vững chắc",
         "medium": "Có một phần căn cứ",
         "low": "Ít căn cứ",
-        "uncertain": "Chưa xác định"
+        "uncertain": "Chưa đủ căn cứ"
       },
       "group": "Số đếm gộp các địa danh gần nhau. Chọn một nhóm để phóng to; nếu mọi địa danh trong nhóm dùng chung một tọa độ, danh sách địa danh sẽ mở.",
       "groupRing": "Vòng tròn đánh dấu nhóm đang được liệt kê trong bảng chọn cùng điểm.",
@@ -111,7 +111,7 @@
     "coordinates": "Tọa độ",
     "location": {
       "single": "Nguồn dữ liệu chỉ định vị địa danh này tại một điểm.",
-      "confidence": "Độ chắc chắn vị trí",
+      "confidence": "Mức độ xác định vị trí",
       "howChosen": "Cách xác định vị trí này",
       "identificationChain": "Chuỗi nhận diện",
       "identificationScore": "Điểm nhận diện {score}",
@@ -121,11 +121,11 @@
       "coordinatePrecision": "Độ chính xác tọa độ",
       "precisionMeters": "Khoảng {meters} m",
       "notSpecified": "Không xác định",
-      "coordinatePrecisionDescription": "Ước lượng của OpenBible cho tọa độ tham chiếu hiện đại, không phải mức chắc chắn rằng địa danh Kinh Thánh nằm ở đây.",
+      "coordinatePrecisionDescription": "Ước lượng của OpenBible cho tọa độ tham chiếu hiện đại, không phải bằng chứng rằng địa danh Kinh Thánh nằm ở đây.",
       "coordinateSource": "Nguồn tọa độ",
-      "confidenceScoring": "Cách tính độ chắc chắn",
+      "confidenceScoring": "Cách tính mức xác định",
       "mappedLocationScore": "Điểm khớp vị trí trong OpenBible",
-      "scoringExplanation": "Điểm khớp vị trí kết hợp độ chắc chắn nhận diện của OpenBible với phần điều chỉnh khi đối chiếu vị trí. Đây là chi tiết mô hình của OpenBible, không phải phiếu bầu của người dùng hay số câu Kinh Thánh.",
+      "scoringExplanation": "Điểm khớp vị trí kết hợp mức xác định của OpenBible với phần điều chỉnh khi đối chiếu vị trí. Đây là chi tiết mô hình của OpenBible, không phải phiếu bầu của người dùng hay số câu Kinh Thánh.",
       "candidateScores": "Điểm vị trí tiềm năng",
       "multiple": "Điểm cao nhất trong {count} vị trí tiềm năng.",
       "otherProposals": "Các đề xuất khác",
@@ -175,15 +175,15 @@
       "waterway": "Sông ngòi"
     },
     "confidence": {
-      "high": "Vị trí chắc chắn",
-      "medium": "Vị trí tiềm năng",
-      "low": "Vị trí phỏng đoán",
-      "uncertain": "Chưa xác định"
+      "high": "Chắc chắn",
+      "medium": "Có khả năng",
+      "low": "Ít khả năng",
+      "uncertain": "Chưa rõ"
     },
     "confidenceLevel": {
       "high": "Chắc chắn",
-      "medium": "Khá chắc chắn",
-      "low": "Ít chắc chắn",
+      "medium": "Có khả năng",
+      "low": "Ít khả năng",
       "uncertain": "Chưa rõ"
     },
     "referenceLabel": "tham chiếu"
@@ -210,7 +210,7 @@
     },
     "reading": {
       "title": "Đọc bản đồ",
-      "body": "Các điểm đánh số gộp những địa danh gần nhau; con số là số địa danh chung một vị trí. Màu điểm cho biết độ tin cậy của vị trí. Chọn một nhóm để xem gần hơn, và các địa danh cùng tọa độ sẽ mở danh sách chọn. Địa danh đang chọn vẫn được làm nổi bật khi bạn kéo bản đồ."
+      "body": "Các điểm đánh số gộp những địa danh gần nhau; con số là số địa danh chung một vị trí. Màu điểm cho biết mức độ xác định vị trí. Chọn một nhóm để xem gần hơn, và các địa danh cùng tọa độ sẽ mở danh sách chọn. Địa danh đang chọn vẫn được làm nổi bật khi bạn kéo bản đồ."
     },
     "data": {
       "title": "Dữ liệu địa danh",
