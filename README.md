@@ -1,27 +1,27 @@
 # Atlas Web
 
-Bun + Turborepo monorepo for the Atlas web client. The app is a Next.js
-**static export** (`output: 'export'`) with build-time data; there is no web
-backend in this repository.
+Bun + Next.js static export for the Atlas web client. The app is exported with
+`output: 'export'` and build-time data; there is no web backend in this
+repository.
 
-## Workspaces
+## Layout
 
-| Workspace | Package | Port (dev) | Purpose |
-| --- | --- | --- | --- |
-| `apps/atlas` | `atlas-web-app` | 5102 | Atlas application (`atlas.hau.sarl`) |
-| `packages/data` | `@atlas/data` | — | Deterministic data pipeline (manifest + GeoJSON) |
-| `packages/shared` | `@atlas/shared` | — | Shared UI primitives and utilities |
+| Path | Port (dev) | Purpose |
+| --- | --- | --- |
+| `.` | 5102 | Atlas application (`atlas.hau.sarl`), source in `src/` |
+| `tools/data` | — | Deterministic data generator (manifest + GeoJSON) |
+| `src/shared` | — | UI kit, providers, tokens, and test harness |
 
 ## Data pipeline
 
-`packages/data` generates the atlas data into `apps/atlas/public/data`:
+`tools/data` generates the atlas data into `public/data`:
 
 ```bash
 bun run generate:data   # writes the manifest and every dataset under public/data
 bun run check:data      # validates the generated output
 ```
 
-The output directory is gitignored. `apps/atlas` runs `prepare:assets`
+The output directory is gitignored. The app runs `prepare:assets`
 (`copy:worker` + `generate:data`) automatically before `dev` and `build`, so the
 generated JSON and the vendored MapLibre worker are always fresh.
 
@@ -35,7 +35,7 @@ The manifest is schema version 9 and reports `counts` (`places`, `mapped`,
 `journeys`) plus
 `referenceNumbering: { source: "osis", display: { en: "nabre", vi: "kpv" } }`.
 All geography and references are adapted from the pinned OpenBible.info Bible
-Geocoding Data snapshot (`packages/data/openbible.lock.json`); there are no
+Geocoding Data snapshot (`tools/data/openbible.lock.json`); there are no
 hand-authored place, modern-site, reference, or tradition datasets. Book names,
 journey eras, and journeys are editorial; there is no traditions dataset or
 artifact. OpenBible supplies English place names only, so the Vietnamese locale
@@ -118,7 +118,7 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
 
 ### Cloudflare Workers
 
-`apps/atlas/wrangler.jsonc` deploys the export as Workers static assets:
+`wrangler.jsonc` deploys the export as Workers static assets:
 
 ```jsonc
 "assets": {
@@ -143,8 +143,8 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
   and `public/_headers` sets the cache policy; both are copied into `out/` and
   applied by Workers.
 - Build with `bun run build`; production normally deploys through Cloudflare's
-  Git integration. `bun run deploy:cf` (or `bunx wrangler deploy` from
-  `apps/atlas`) is the manual break-glass/rollback path for when CI is unavailable
+  Git integration. `bun run deploy:cf` (or `bunx wrangler deploy --config wrangler.jsonc` from
+  `apps/web`) is the manual break-glass/rollback path for when CI is unavailable
   or a forced deployment is needed.
 
 ## Languages
@@ -153,20 +153,20 @@ The atlas app is localized with [`next-intl`](https://next-intl.dev/). English
 is the default and unprefixed (`/`, `/?place=jerusalem`); Vietnamese is prefixed
 (`/vi/`, `/vi/?place=jerusalem`).
 
-- Routing config: `apps/atlas/src/i18n/routing.ts`, request config: `apps/atlas/src/i18n/request.ts`.
-- UI copy lives in `apps/atlas/messages/{vi,en}.json`.
+- Routing config: `src/i18n/routing.ts`, request config: `src/i18n/request.ts`.
+- UI copy lives in `messages/{vi,en}.json`.
 - Navigation and links go through `src/i18n/navigation.ts`, which keeps the active locale prefix.
 - Page metadata sets `alternates.languages` (`hreflang`) through `src/i18n/metadata.ts`.
 
 ## Typography
 
 All fonts are self-hosted variable WOFF2 files in
-`apps/atlas/src/app/fonts/` and loaded with `next/font/local`; the app makes no
+`src/app/fonts/` and loaded with `next/font/local`; the app makes no
 Google Fonts request at build or runtime. Literata covers serif headings
 (`font-serif`) and reading (`font-reading`, 200–900), alongside Be Vietnam Pro
 (`font-sans`, 100–900) and Geist Mono (`font-mono`, 100–900), which is
 coordinates-only. The text families cover Vietnamese; the licenses and
-upstream sources are listed in `apps/atlas/src/app/fonts/SOURCES.md`.
+upstream sources are listed in `src/app/fonts/SOURCES.md`.
 
 ## Commands
 
@@ -179,20 +179,20 @@ bun run check:data       # validate generated atlas data
 bun run dev              # app on 5102
 
 bun run check            # typecheck + lint + unit tests
-bun run typecheck        # every workspace
+bun run typecheck        # TypeScript
 bun run test             # vitest
 bun run build            # static export for the app (out/)
 
-bun run test:e2e         # Playwright smoke suite for apps/atlas
+bun run test:e2e         # Playwright smoke suite
 ```
 
-The `apps/atlas` build writes `apps/atlas/out`. Serve that directory with any static
+The build writes `out`. Serve that directory with any static
 file server.
 
 ## Map style and labels
 
 The atlas ships its own editorial MapLibre style at
-`apps/atlas/public/styles/map.json`, served as `/styles/map.json`. It is a
+`public/styles/map.json`, served as `/styles/map.json`. It is a
 trimmed copy of [OpenFreeMap Liberty](https://openfreemap.org/): roads, water,
 boundaries, water names and airport labels stay, while POIs, road names/shields
 and modern settlement labels (towns, villages, suburbs, neighbourhoods) are
@@ -201,7 +201,7 @@ labels are capped at rank 6 and disappear by zoom 7 so they never compete with
 biblical places.
 
 The style URL is fixed to `/styles/map.json`; the app no longer reads a
-style from the environment. `apps/atlas/scripts/check-map-style.mjs` runs from
+style from the environment. `scripts/check-map-style.mjs` runs from
 `prebuild` and fails the build if the trimmed rules or map attribution drift.
 
 Biblical places carry an adapter-assigned `tier` (2 for high-score places with
@@ -214,20 +214,22 @@ second app exists.
 ## Layout
 
 ```text
-apps/atlas/src/
+src/
   app/(en)/            # English atlas at /, dev-only design gallery, not-found
   app/(vi)/vi/         # Vietnamese atlas at /vi/
   domains/places/      # typed dataset loaders, GeoJSON guards, search, selection
   features/explore/map/  # MapLibre canvas, layers, place and journey selection
   features/explore/shell/ # header search, journeys menu, tabbed place panel, not-found
-  shared/              # app-only hooks and UI primitives
+  shared/
+    components/        # UI kit and providers
+    lib/               # utilities
+    styles/            # design tokens
+    test/              # vitest test harness
 
-packages/data/src/     # deterministic manifest + GeoJSON generation and validation
-
-packages/shared/src/
-  components/ # shared UI kit and providers
-  lib/        # utilities
-  test/       # vitest test harness
+public/                # static assets, generated data, MapLibre worker
+messages/              # localized UI catalogs
+tests/                 # Playwright e2e and visual suites
+tools/data/src/        # deterministic manifest + GeoJSON generation and validation
 ```
 
 Architecture rules live in [`AGENTS.md`](./AGENTS.md) and

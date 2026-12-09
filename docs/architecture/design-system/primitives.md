@@ -5,11 +5,11 @@ Part of the [design system](./design-system.md). Colors and radius come from [To
 Primitives are vendored shadcn-style components, but the headless base is `@base-ui/react`, not Radix. They follow the same shape:
 
 - `cva` for variants
-- `cn` from `@shared/lib/utils` for class merging
+- `cn` from `@/shared/lib/utils` for class merging
 - `data-slot="<name>"` on the root element
 - named exports, including the variant function when callers need it
 
-## Shared primitives — `packages/shared/src/components/ui/`
+## Inventory — `src/shared/components/ui/`
 
 Representative entries; list the directory for the full set.
 
@@ -22,22 +22,13 @@ Representative entries; list the directory for the full set.
 | `tooltip.tsx` | `Tooltip` and parts |
 | `empty.tsx` | empty-state composition |
 | `sonner.tsx` | `Toaster` |
-
-## App primitives — `apps/atlas/src/shared/ui/`
-
-Representative entries.
-
-| File | Notable exports |
-| --- | --- |
 | `command.tsx` | `Command` and parts, `CommandDialog` |
 | `dropdown-menu.tsx` | `DropdownMenu` and parts |
 | `kbd.tsx` | `Kbd`, `KbdGroup` |
 | `label.tsx` | `Label` |
 | `tabs.tsx` | `Tabs` and parts, `tabsListVariants` |
 
-Every primitive listed here is rendered at `/design` in development (`apps/atlas/src/app/(en)/design`), which is what the [visual regression suite](./design-system.md#gallery) screenshots. Add a section there when you add a primitive so it is covered.
-
-These live in the app because they are only needed by the app. Move a primitive into `packages/shared/src/components/ui/` when a second app genuinely needs it, and update the imports in the same change.
+Every primitive listed here is rendered at `/design` in development (`src/app/(en)/design`), which is what the [visual regression suite](./design-system.md#gallery) screenshots. Add a section there when you add a primitive so it is covered.
 
 ## Variant API
 
@@ -63,24 +54,23 @@ Rules:
 
 ## Imports
 
-The app aliases `@shared/*` to `packages/shared/src/*` (`apps/atlas/tsconfig.json`); `packages/shared/tsconfig.json` maps the same alias to `./src/*` for its own tooling.
+The app maps `@/*` to `src/*` in `tsconfig.json` and `vitest.config.ts`.
 
 | What | Import |
 | --- | --- |
-| Shared primitive | `import { Button } from '@shared/components/ui/button'` |
-| App primitive | `import { Tabs } from '@/shared/ui/tabs'` |
-| Utilities | `import { cn } from '@shared/lib/utils'` |
-| Tokens | `@import "@atlas/shared/styles/globals.css"` |
+| Primitive | `import { Button } from '@/shared/components/ui/button'` |
+| Utilities | `import { cn } from '@/shared/lib/utils'` |
+| Tokens | `@import "../shared/styles/globals.css"` from `src/app/globals.css` |
 
-There is no barrel file for `components/ui`. Import the concrete module so tree-shaking and Turbo caching stay predictable.
+There is no barrel file for `components/ui`. Import the concrete module so tree-shaking stays predictable.
 
 ## Adding a primitive
 
-1. Default to `packages/shared/src/components/ui/<name>.tsx` so the app can use it. `bunx shadcn@4.12.0 add <name> --dry-run -c apps/atlas` already routes there — see [Registry CLI](./registry-cli.md).
+1. Default to `src/shared/components/ui/<name>.tsx`. Run `bunx shadcn@4.12.0 add <name> --dry-run` from the repository root and let `components.json` route the file — see [Registry CLI](./registry-cli.md).
 2. Use the shared conventions: `cva`, `cn`, `data-slot`, `@base-ui/react` primitive, token-only classes.
 3. Add it to the inventory table above.
-4. If it introduces a color or radius that tokens cannot express, add the token to `packages/shared/styles/globals.css` in both `:root` and `.dark` first.
-5. Put app-only primitives in `apps/atlas/src/shared/ui/` and keep them out of `packages/shared` until a second app needs them.
+4. If it introduces a color or radius that tokens cannot express, add the token to `src/shared/styles/globals.css` in both `:root` and `.dark` first.
+5. Add a gallery section under `src/app/(en)/design/_components/sections/` so the visual harness covers it.
 
 ---
 

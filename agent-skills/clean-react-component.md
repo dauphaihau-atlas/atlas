@@ -70,7 +70,7 @@ Preferred split:
 - local hook: hydration, derived options, normalization rules, async submit flow, query invalidation
 - local constants/module: static labels, option catalogs, formatter helpers, schema helpers
 - domain module: API requests, validation, transforms, and cross-feature business rules
-- shared module: only promote logic to `packages/shared/src/components/` or shared hooks when multiple routes actually use it
+- shared module: only promote logic to `src/shared/components/` or shared hooks when multiple routes actually use it
 
 Local file structure:
 - if a route-specific component needs support files, keep them under that route tree in `src/app/...`
@@ -78,9 +78,9 @@ Local file structure:
 - if a hook, helper, or test exists only for one component, convert that component into its own local folder instead of leaving sibling files flat
 - prefer component folders like `place-save-button/` when the component has private support files
 - inside that folder, keep the entry component as `place-save-button.tsx` and place private hooks under `_hooks/`
-- keep reusable cross-route UI in `packages/shared/src/components/`
+- keep reusable cross-route UI in `src/shared/components/`
 - do not move route-private helpers into global shared folders just to avoid creating a local folder
-- if a shared component needs several private support files, convert it into a local folder under `packages/shared/src/components/`
+- if a shared component needs several private support files, convert it into a local folder under `src/shared/components/`
 
 Example:
 

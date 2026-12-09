@@ -37,5 +37,5 @@ jobs:
           name: playwright-artifacts
           if-no-files-found: ignore
           path: |
-            apps/atlas/playwright-report
-            apps/atlas/test-results
+            playwright-report
+            test-results

@@ -2,7 +2,7 @@
 
 Part of the [design system](./design-system.md).
 
-All design tokens live in `packages/shared/styles/globals.css`. Do not declare semantic colors in an app's `globals.css`.
+All design tokens live in `src/shared/styles/globals.css`. Do not declare semantic colors in `src/app/globals.css`.
 
 ## File structure
 
@@ -47,35 +47,35 @@ Changing `--radius` rescales the whole system. Do not hardcode `rounded-[10px]`-
 
 ## Typography
 
-`--font-sans` (Be Vietnam Pro), `--font-serif` and `--font-reading` (Literata) and `--font-mono` (Geist Mono) are set by `next/font/local` from the WOFF2 files in `apps/atlas/src/app/fonts/`, and mapped in `apps/atlas/src/app/globals.css`. `--font-heading` aliases `--font-sans`. Tailwind's `font-sans`/`font-serif`/`font-reading`/`font-mono` utilities are the only supported entry points; do not name font families in components.
+`--font-sans` (Be Vietnam Pro), `--font-serif` and `--font-reading` (Literata) and `--font-mono` (Geist Mono) are set by `next/font/local` from the WOFF2 files in `src/app/fonts/`, and mapped in `src/app/globals.css`. `--font-heading` aliases `--font-sans`. Tailwind's `font-sans`/`font-serif`/`font-reading`/`font-mono` utilities are the only supported entry points; do not name font families in components.
 
-## How apps consume tokens
+## How the app consumes tokens
 
-Both apps import the shared file and add only app-specific CSS on top.
+The app imports the shared file and adds only app-specific CSS on top.
 
-`apps/atlas/src/app/globals.css`:
+`src/app/globals.css`:
 
 ```css
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
 @import "tw-animate-css";
 
-@source "../../../../packages/shared/src";
+@source "../shared";
 
 @custom-variant dark (&:is(.dark *));
 
-@import "@atlas/shared/styles/globals.css";
+@import "../shared/styles/globals.css";
 ```
 
-Order matters: Tailwind and its plugins first, then `@source` declarations so the shared package's class names are scanned, then the token file.
+Order matters: Tailwind and its plugins first, then `@source` declarations so the shared primitives' class names are scanned, then the token file.
 
-The app file additionally owns app-only CSS that must not leak to the shared package:
+The app file additionally owns app-only CSS that must not leak into the token layer:
 
 - `.app-scrollbar` — thin themed scrollbars
 - `fade-in`
 - a `prefers-reduced-motion` block that disables animation
 
-Anything reusable by both apps belongs in `packages/shared/styles/globals.css` instead.
+Anything reusable belongs in `src/shared/styles/globals.css` instead.
 
 ## Rules
 

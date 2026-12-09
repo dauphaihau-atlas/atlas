@@ -8,8 +8,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      '@': path.resolve(rootDir, 'apps/atlas/src'),
-      '@shared': path.resolve(rootDir, 'packages/shared/src'),
+      '@': path.resolve(rootDir, 'src'),
     },
   },
   test: {
@@ -20,10 +19,10 @@ export default defineConfig({
       '**/.next/**',
       '**/tests/e2e/**',
       '**/tests/visual/**',
-      // packages/data runs its own suite with `bun test` (bun:test).
-      'packages/data/**',
+      // tools/data runs its own suite with `bun test` (bun:test).
+      'tools/data/**',
     ],
     globals: true,
-    setupFiles: ['./packages/shared/src/test/setup.ts'],
+    setupFiles: ['./src/shared/test/setup.ts'],
   },
 });

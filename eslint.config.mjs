@@ -18,7 +18,7 @@ export default defineConfig([
     },
     settings: {
       next: {
-        rootDir: ['apps/atlas'],
+        rootDir: ['.'],
       },
     },
     rules: nextRules,
@@ -42,7 +42,9 @@ export default defineConfig([
       '**/.next/**',
       '**/next-env.d.ts',
       // Vendored MapLibre worker copied from node_modules before dev/build.
-      'apps/atlas/public/maplibre/**',
+      'public/maplibre/**',
+      // Pinned OpenBible snapshot cache used by tools/data.
+      'tools/data/.cache/**',
     ],
   },
 ]);

@@ -8,12 +8,12 @@ Current rules:
 
 ## Architecture
 
-This monorepo builds a statically exported Next.js app. There is no API client
-and no runtime backend.
+This repository builds a statically exported Next.js app. There is no API
+client and no runtime backend.
 
-- `apps/atlas` - atlas application; `output: 'export'`, English at `src/app/(en)` and Vietnamese under `src/app/(vi)/vi`.
-- `packages/shared` - UI kit, providers, utilities, and test harness.
-- `packages/data` - build-time data pipeline (`@atlas/data`).
+- `.` - atlas application; `output: 'export'`, English at `src/app/(en)` and Vietnamese under `src/app/(vi)/vi`.
+- `src/shared` - UI kit, providers, utilities, and test harness.
+- `tools/data` - build-time data generator.
 
 Static export means no proxy/middleware. English is the unprefixed default at
 `/`; Vietnamese lives at `/vi/`. `public/_redirects` only redirects legacy `/en`
@@ -23,9 +23,9 @@ URLs on the host.
 
 Editorial data is versioned source code; generated artifacts are not committed.
 
-- Source: `packages/data/src/sources/*.ts`, validated by Zod in `src/schema.ts`.
+- Source: `tools/data/src/sources/*.ts`, validated by Zod in `src/schema.ts`.
 - Generate: `bun run generate:data` (from `apps/web`), writes gitignored
-  `apps/atlas/public/data/` with `manifest.json` and one GeoJSON file per locale.
+  `public/data/` with `manifest.json` and one GeoJSON file per locale.
 - The app reads `manifest.json` first and fetches the versioned dataset path;
   never hardcode a JSON path or fetch an API.
 - The output is deterministic: same source, same bytes and version. Do not edit
@@ -51,15 +51,15 @@ Editorial data is versioned source code; generated artifacts are not committed.
 - The map always loads the bundled `/styles/map.json`; there is no style URL
   environment override.
 - MapLibre's worker is copied to `public/maplibre/` by
-  `apps/atlas/scripts/copy-maplibre-worker.mjs` on `predev`/`prebuild`; keep that
+  `scripts/copy-maplibre-worker.mjs` on `predev`/`prebuild`; keep that
   script and `setWorkerUrl` in place for Turbopack.
 
 ## Verification and evidence
 
 From the repository root: `./scripts/verify` runs `data` and `web`; focused
-targets include `app`, `shared`, `e2e`, `export`, `generate`.
-`packages/data` tests use `bun test`; the web monorepo uses Vitest.
+targets include `app`, `e2e`, `export`, `generate`.
+`tools/data` tests use `bun test`; the app uses Vitest.
 
 After a change verifies, capture the evidence its class requires (see
 `docs/agents/evidence.md`): a screenshot pair for UI, generator summary and
-version for `packages/data`, none for docs.
+version for `tools/data`, none for docs.
