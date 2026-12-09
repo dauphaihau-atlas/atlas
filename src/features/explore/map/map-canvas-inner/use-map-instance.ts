@@ -33,6 +33,11 @@ import { useLatestRef } from './use-latest-ref';
 
 setWorkerUrl(MAP_WORKER_URL);
 
+/** Test-only bridge: the live map instance, exposed in non-production builds. */
+export type AtlasMapBridge = {
+  __atlasMap?: MapLibreMap;
+};
+
 type MapInstanceOptions = {
   containerRef: RefObject<HTMLDivElement | null>;
   places: PlaceFeatureCollection | undefined;
@@ -94,6 +99,10 @@ export function useMapInstance({
     });
 
     mapRef.current = map;
+
+    if (process.env.NODE_ENV !== 'production') {
+      (window as unknown as AtlasMapBridge).__atlasMap = map;
+    }
 
     map.addControl(new NavigationControl(), 'top-right');
     map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
@@ -182,6 +191,14 @@ export function useMapInstance({
       map.remove();
       mapRef.current = null;
       appliedPlacesRef.current = null;
+
+      if (process.env.NODE_ENV !== 'production') {
+        const bridge = window as unknown as AtlasMapBridge;
+
+        if (bridge.__atlasMap === map) {
+          delete bridge.__atlasMap;
+        }
+      }
     };
   }, []);
 

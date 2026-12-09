@@ -98,7 +98,10 @@ export default function MapCanvasInner({
   });
 
   return (
-    <div className={cn('relative isolate h-full w-full overflow-hidden', className)}>
+    <div
+      className={cn('relative isolate h-full w-full overflow-hidden', className)}
+      data-map-ready={isMapLoaded ? 'true' : 'false'}
+    >
       <div ref={containerRef} className="h-full w-full" />
       <SelectedPing mapRef={mapRef} coordinates={ping} />
     </div>
