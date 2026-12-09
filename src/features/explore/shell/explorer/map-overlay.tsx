@@ -76,8 +76,11 @@ export function MapOverlay({
 
       {isLoading
         ? (
-          <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
-            <span role="status" className={statusClassName}>
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-3">
+            <span
+              role="status"
+              className={`${statusClassName} animate-[fade-in_200ms_ease-out_250ms_both]`}
+            >
               {translate('loadingPlaces')}
             </span>
           </div>

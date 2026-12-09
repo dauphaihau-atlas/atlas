@@ -21,7 +21,7 @@ function ShellFallback() {
   return (
     <div className="flex h-svh items-center justify-center bg-background">
       <span role="status" className="text-sm text-muted-foreground">
-        {translate('loadingPlaces')}
+        {translate('openingAtlas')}
       </span>
     </div>
   );
@@ -100,6 +100,11 @@ function ShellContent() {
           pending={pendingQuery.data}
           journeys={journeysQuery.data}
           facets={facets}
+          isIndexLoading={
+            placesQuery.isLoading
+            || pendingQuery.isLoading
+            || journeysQuery.isLoading
+          }
           onSelectPlace={selectSearchResult}
           onSelectJourney={selectJourney}
         />
@@ -147,33 +152,29 @@ function ShellContent() {
             />
           </section>
 
-          {isDesktopViewport
-            ? (
-              <aside className="hidden w-[380px] shrink-0 border-l border-border lg:block">
-                <SelectionPanel
-                  selectedPlace={selectedPlace}
-                  selectedPlaceFromSamePoint={selectedPlaceFromSamePoint}
-                  samePointPlaces={samePointPlaces}
-                  places={filteredPlaces}
-                  locale={locale}
-                  journeys={journeysQuery.data}
-                  selectedJourneyId={selectedJourneyId}
-                  selectedJourneyName={selectedJourney?.properties.name}
-                  journeyGuide={selectedJourneyGuide}
-                  focusListToken={focusListToken}
-                  backLabel={samePointBackLabel}
-                  className="h-full"
-                  onSelectPlace={selectPlace}
-                  onSelectSamePointPlace={selectPlaceFromSamePoint}
-                  onSelectJourney={selectJourney}
-                  onClearJourney={clearJourney}
-                  onBackToSamePoint={backToSamePoint}
-                  onCloseSamePoint={closeSamePointChooser}
-                  onCloseSelection={clearSelection}
-                />
-              </aside>
-            )
-            : null}
+          <aside className="hidden w-[380px] shrink-0 border-l border-border lg:block">
+            <SelectionPanel
+              selectedPlace={selectedPlace}
+              selectedPlaceFromSamePoint={selectedPlaceFromSamePoint}
+              samePointPlaces={samePointPlaces}
+              places={placesQuery.data ? filteredPlaces : undefined}
+              locale={locale}
+              journeys={journeysQuery.data}
+              selectedJourneyId={selectedJourneyId}
+              selectedJourneyName={selectedJourney?.properties.name}
+              journeyGuide={selectedJourneyGuide}
+              focusListToken={focusListToken}
+              backLabel={samePointBackLabel}
+              className="h-full"
+              onSelectPlace={selectPlace}
+              onSelectSamePointPlace={selectPlaceFromSamePoint}
+              onSelectJourney={selectJourney}
+              onClearJourney={clearJourney}
+              onBackToSamePoint={backToSamePoint}
+              onCloseSamePoint={closeSamePointChooser}
+              onCloseSelection={clearSelection}
+            />
+          </aside>
         </div>
 
         {!isDesktopViewport
@@ -184,7 +185,7 @@ function ShellContent() {
                 selectedPlace={selectedPlace}
                 selectedPlaceFromSamePoint={selectedPlaceFromSamePoint}
                 samePointPlaces={samePointPlaces}
-                places={filteredPlaces}
+                places={placesQuery.data ? filteredPlaces : undefined}
                 locale={locale}
                 journeys={journeysQuery.data}
                 selectedJourneyId={selectedJourneyId}

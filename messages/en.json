@@ -29,6 +29,7 @@
     "aliasSummary": "also {names}",
     "journeysGroup": "Journeys",
     "noCommandResults": "No places or journeys found",
+    "loadingSearch": "Loading places and journeys…",
     "openPlace": "View place",
     "openJourney": "Open journey",
     "selectAction": "Select"
@@ -73,6 +74,7 @@
     "showPlaceList": "Show place list",
     "journeyStopsCount": "{count, plural, =0 {No journey stops} one {# journey stop} other {# journey stops}}",
     "loadingPlaces": "Loading places…",
+    "openingAtlas": "Opening the atlas…",
     "placesLoadError": "Couldn't load places.",
     "mapKey": {
       "label": "Map key",

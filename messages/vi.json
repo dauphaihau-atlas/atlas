@@ -29,6 +29,7 @@
     "aliasSummary": "còn gọi là {names}",
     "journeysGroup": "Hành trình",
     "noCommandResults": "Không tìm thấy địa danh hay hành trình",
+    "loadingSearch": "Đang tải địa danh và hành trình…",
     "openPlace": "Xem địa danh",
     "openJourney": "Mở hành trình",
     "selectAction": "Chọn"
@@ -73,6 +74,7 @@
     "showPlaceList": "Hiện danh sách địa danh",
     "journeyStopsCount": "{count, plural, =0 {Chưa có điểm dừng} other {# điểm dừng hành trình}}",
     "loadingPlaces": "Đang tải địa danh…",
+    "openingAtlas": "Đang mở tập bản đồ…",
     "placesLoadError": "Không tải được địa danh.",
     "mapKey": {
       "label": "Chú giải bản đồ",

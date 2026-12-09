@@ -14,7 +14,7 @@ type SelectionPanelProps = {
   selectedPlace: SelectedPlace | undefined;
   selectedPlaceFromSamePoint: boolean;
   samePointPlaces: readonly PlaceFeature[];
-  places: readonly PlaceFeature[];
+  places: readonly PlaceFeature[] | undefined;
   locale: PlaceLocale;
   journeys: JourneyFeatureCollection | undefined;
   selectedJourneyId: string | null;

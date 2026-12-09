@@ -49,6 +49,7 @@ type AtlasCommandPaletteProps = {
   pending: PendingPlace[] | undefined;
   journeys: JourneyFeatureCollection | undefined;
   facets: PlaceFacets | undefined;
+  isIndexLoading: boolean;
   onSelectPlace: (result: PlaceSearchResult) => void;
   onSelectJourney: (journeyId: string) => void;
 };
@@ -104,6 +105,7 @@ export function AtlasCommandPalette({
   pending,
   journeys,
   facets,
+  isIndexLoading,
   onSelectPlace,
   onSelectJourney,
 }: AtlasCommandPaletteProps) {
@@ -200,7 +202,12 @@ export function AtlasCommandPalette({
       ? translate('openJourney')
       : translate('selectAction');
 
+  const showLoading = isIndexLoading
+    && placeResults.length === 0
+    && journeyResults.length === 0;
+
   const showEmpty = hasQuery
+    && !showLoading
     && placeResults.length === 0
     && journeyResults.length === 0;
 
@@ -277,6 +284,17 @@ export function AtlasCommandPalette({
         placeholder={translate('searchPalettePlaceholder')}
       />
       <CommandList>
+        {showLoading
+          ? (
+            <div
+              role="status"
+              className="flex flex-1 items-center justify-center px-4 py-6 text-center text-sm text-muted-foreground"
+            >
+              {translate('loadingSearch')}
+            </div>
+          )
+          : null}
+
         {showEmpty
           ? (
             <CommandEmpty>{translate('noCommandResults')}</CommandEmpty>
