@@ -19,7 +19,7 @@ export function JourneyList({
   const translate = useTranslations('Panel');
 
   return (
-    <section className="space-y-2">
+    <section className="flex flex-col gap-2">
       <SectionEyebrow>{translate('overview.journeys')}</SectionEyebrow>
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {journeys.map((journey) => {

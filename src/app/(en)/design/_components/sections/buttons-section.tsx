@@ -29,7 +29,7 @@ const BADGE_VARIANTS = [
 export function ButtonsSection() {
   return (
     <GallerySection title="Buttons" description="Every variant at the core sizes.">
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {BUTTON_VARIANTS.map(variant => (
           <div key={variant} className="flex flex-wrap items-center gap-2">
             <span className="w-36 shrink-0 font-mono text-xs text-muted-foreground">

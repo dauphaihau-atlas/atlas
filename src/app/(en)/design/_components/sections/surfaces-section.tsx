@@ -52,7 +52,7 @@ export function SurfacesSection() {
       </div>
       <Separator />
       <div className="grid gap-6 sm:grid-cols-2">
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-4 w-64" />
           <Skeleton className="h-4 w-52" />

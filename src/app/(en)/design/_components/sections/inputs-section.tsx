@@ -18,7 +18,7 @@ export function InputsSection() {
       description="Sizes, invalid state, group addon, textarea."
     >
       <div className="grid gap-6 sm:grid-cols-2">
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           <Label htmlFor="gallery-email">Email</Label>
           <Input
             id="gallery-email"
@@ -31,7 +31,7 @@ export function InputsSection() {
           <Input aria-invalid placeholder="invalid" defaultValue="not-an-email" />
           <Input disabled placeholder="disabled" />
         </div>
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           <InputGroup>
             <InputGroupAddon>atlas.app/</InputGroupAddon>
             <InputGroupInput placeholder="place-slug" />

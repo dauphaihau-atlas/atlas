@@ -43,8 +43,8 @@ export function LocationAccordions({
     <Accordion className="rounded-xl border border-border bg-card px-4">
       <AccordionItem value="chosen" data-testid="location-chosen">
         <AccordionTrigger>{translate('location.howChosen')}</AccordionTrigger>
-        <AccordionContent className="space-y-7">
-          <div className="space-y-0">
+        <AccordionContent className="flex flex-col gap-7">
+          <div className="flex flex-col gap-0">
             <SectionEyebrow className="leading-none">{translate('location.identificationChain')}</SectionEyebrow>
             <p className="text-[13px] leading-none font-medium text-foreground -mt-1">
               {modernSiteName}
@@ -58,7 +58,7 @@ export function LocationAccordions({
               : null}
           </div>
 
-          <div className="space-y-0">
+          <div className="flex flex-col gap-0">
             <SectionEyebrow className="leading-none">{translate('location.mapPointRole')}</SectionEyebrow>
             <p className="text-[13px] leading-none text-foreground -mt-1">
               {translate('location.mappedPoint')}
@@ -68,7 +68,7 @@ export function LocationAccordions({
             </p>
           </div>
 
-          <div className="space-y-0">
+          <div className="flex flex-col gap-0">
             <SectionEyebrow className="leading-none">{translate('location.coordinatePrecision')}</SectionEyebrow>
             <p className="text-[13px] leading-none text-foreground -mt-1">
               {precisionMeters !== undefined
@@ -82,7 +82,7 @@ export function LocationAccordions({
             </p>
           </div>
 
-          <div className="space-y-0">
+          <div className="flex flex-col gap-0">
             <SectionEyebrow className="leading-none">{translate('location.coordinateSource')}</SectionEyebrow>
             {coordinateSourceUrl
               ? (
@@ -107,8 +107,8 @@ export function LocationAccordions({
 
       <AccordionItem value="scoring" data-testid="location-scoring">
         <AccordionTrigger>{translate('location.confidenceScoring')}</AccordionTrigger>
-        <AccordionContent className="space-y-5">
-          <div className="space-y-1">
+        <AccordionContent className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
             <p className="font-serif text-3xl leading-none font-medium text-foreground">
               {primaryScore ?? '—'}
               <span className="ml-2 font-sans text-sm font-normal text-muted-foreground">
@@ -125,7 +125,7 @@ export function LocationAccordions({
 
           {scoredCandidates.length > 0
             ? (
-              <div className="space-y-1">
+              <div className="flex flex-col gap-1">
                 <SectionEyebrow className="leading-none">{translate('location.candidateScores')}</SectionEyebrow>
                 <ul className="divide-y divide-border border-t border-border">
                   {scoredCandidates.map((candidate) => (

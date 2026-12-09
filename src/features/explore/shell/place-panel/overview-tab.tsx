@@ -141,8 +141,8 @@ export function OverviewTab({
 
   if (isLoading) {
     return (
-      <div aria-busy="true" className="space-y-6">
-        <div className="space-y-2">
+      <div aria-busy="true" className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
           <Skeleton className="h-4 w-full rounded-md" />
           <Skeleton className="h-4 w-4/5 rounded-md" />
         </div>
@@ -153,7 +153,7 @@ export function OverviewTab({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {isMapped
         ? null
         : (
@@ -164,7 +164,7 @@ export function OverviewTab({
 
       {biblicalContext
         ? (
-          <section className="space-y-3">
+          <section className="flex flex-col gap-3">
             <SectionEyebrow>{translate('overview.biblicalContext')}</SectionEyebrow>
             <p className="font-reading text-[15px] leading-7 text-foreground">
               {biblicalContext}

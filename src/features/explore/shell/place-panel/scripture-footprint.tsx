@@ -24,10 +24,10 @@ export function ScriptureFootprint({
   const testamentTotal = testamentCounts.old + testamentCounts.next;
 
   return (
-    <section className="space-y-2">
+    <section className="flex flex-col gap-2">
       <SectionEyebrow>{translate('overview.footprint')}</SectionEyebrow>
-      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-        <div className="space-y-2">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
+        <div className="flex flex-col gap-2">
           <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
             {testamentCounts.old > 0
               ? (
@@ -75,13 +75,13 @@ export function ScriptureFootprint({
 
         {topBooks.length > 0
           ? (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <p className="text-[11px] leading-4 font-medium text-muted-foreground">
                 {translate('overview.topBooks')}
               </p>
-              <ul className="space-y-3">
+              <ul className="flex flex-col gap-3">
                 {topBooks.map((book) => (
-                  <li key={book.bookId} className="space-y-1.5">
+                  <li key={book.bookId} className="flex flex-col gap-1.5">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="truncate text-[13px] leading-5 text-foreground">
                         {book.bookName}

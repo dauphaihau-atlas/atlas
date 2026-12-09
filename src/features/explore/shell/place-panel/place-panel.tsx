@@ -124,7 +124,7 @@ export function PlacePanel({
                 )
                 : null}
               <div className={cn('flex items-start justify-between gap-3 px-4', backLabel ? 'pt-2' : 'pt-4')}>
-                <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                   <p className="text-[13px] leading-5 font-medium text-muted-foreground">
                     {journeyGuide
                       ? (
@@ -177,7 +177,7 @@ export function PlacePanel({
                       <div data-testid="stat-references" className="min-w-0 flex-1 py-4 pr-4">
                         {referencesQuery.isLoading
                           ? (
-                            <div aria-busy="true" className="space-y-2">
+                            <div aria-busy="true" className="flex flex-col gap-2">
                               <Skeleton className="h-9 w-16 rounded-md" />
                               <Skeleton className="h-3 w-24 rounded-md" />
                             </div>
@@ -200,7 +200,7 @@ export function PlacePanel({
                       >
                         {referencesQuery.isLoading
                           ? (
-                            <div aria-busy="true" className="space-y-2">
+                            <div aria-busy="true" className="flex flex-col gap-2">
                               <Skeleton className="h-9 w-12 rounded-md" />
                               <Skeleton className="h-3 w-20 rounded-md" />
                             </div>
@@ -260,7 +260,7 @@ export function PlacePanel({
 
               <TabsContent
                 value="references"
-                className="space-y-3 p-4"
+                className="flex flex-col gap-3 p-4"
               >
                 <ReferencesList
                   references={references}
@@ -273,7 +273,7 @@ export function PlacePanel({
 
               <TabsContent
                 value="location"
-                className="space-y-5 p-4"
+                className="flex flex-col gap-5 p-4"
               >
                 <LocationTab
                   place={place}

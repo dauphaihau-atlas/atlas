@@ -58,7 +58,7 @@ export function SamePointPanel({
       className={cn('flex h-full min-h-0 flex-col bg-surface', className)}
     >
       <div className="flex shrink-0 items-start justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="min-w-0 flex-1 flex flex-col gap-1.5">
           <p className="text-[13px] leading-5 font-medium text-muted-foreground">
             {translate('samePoint.eyebrow')}
           </p>

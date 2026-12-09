@@ -100,7 +100,7 @@ export function VietQrPanel() {
   return (
     <div className="grid gap-6 sm:grid-cols-[340px_260px] sm:justify-center">
       <div className="flex flex-col gap-5">
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <label
             htmlFor="coffee-amount"
             className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase"
@@ -141,7 +141,7 @@ export function VietQrPanel() {
           </InputGroup>
         </div>
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <label
             htmlFor="coffee-memo"
             className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase"
@@ -206,7 +206,7 @@ export function VietQrPanel() {
             )}
         </div>
 
-        <div className="mt-4 space-y-1">
+        <div className="mt-4 flex flex-col gap-1">
           <div className="flex items-center gap-3 pb-1">
             <span aria-hidden className="h-px flex-1 bg-border" />
             <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">

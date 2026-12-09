@@ -33,7 +33,7 @@ export function PaypalPanel() {
   return (
     <div className="grid gap-6 sm:grid-cols-[340px_260px] sm:justify-center">
       <div className="flex flex-col gap-5">
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <label
             htmlFor="paypal-amount"
             className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase"
@@ -119,7 +119,7 @@ export function PaypalPanel() {
               {translate('paypalAmountRequired')}
             </p>
           )}
-        <div className="mt-4 space-y-1 border-t border-border pt-3">
+        <div className="mt-4 flex flex-col gap-1 border-t border-border pt-3">
           <p className="text-xs leading-5 text-muted-foreground">
             {translate('paypalOneTime')}
           </p>

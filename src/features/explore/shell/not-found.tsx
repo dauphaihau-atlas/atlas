@@ -40,8 +40,8 @@ export default function NotFound() {
       </header>
 
       <section className="flex flex-1 items-center justify-center px-6 pb-24">
-        <div className="w-full max-w-sm space-y-5 text-center">
-          <div className="space-y-2">
+        <div className="flex w-full max-w-sm flex-col gap-5 text-center">
+          <div className="flex flex-col gap-2">
             <h1 className="text-xl font-semibold tracking-normal">
               {translate.title}
             </h1>

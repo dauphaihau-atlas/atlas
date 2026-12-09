@@ -58,9 +58,9 @@ function BookReferenceCard({
         </span>
       </button>
 
-      <div id={panelId} hidden={!isExpanded} className="space-y-4 px-4 pb-4">
+      <div id={panelId} hidden={!isExpanded} className="flex flex-col gap-4 px-4 pb-4">
         {group.chapters.map((chapter) => (
-          <div key={chapter.chapter} className="space-y-2">
+          <div key={chapter.chapter} className="flex flex-col gap-2">
             <p className="text-[13px] leading-5 font-medium text-muted-foreground">
               {chapter.label}
             </p>
@@ -166,7 +166,7 @@ export function ReferencesList({
   }
 
   return (
-    <ul className="space-y-4">
+    <ul className="flex flex-col gap-4">
       {groups.map((group) => (
         <BookReferenceCard
           key={group.bookId}

@@ -11,7 +11,7 @@ export function DesignGallery() {
       className="mx-auto w-full max-w-5xl bg-background px-6 py-10 text-foreground"
     >
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-        <div className="space-y-1">
+        <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">
             Design system gallery
           </h1>

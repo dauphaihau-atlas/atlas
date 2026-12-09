@@ -237,7 +237,7 @@ export function FilterPanel({
         </DrawerClose>
       </DrawerHeader>
 
-      <div className="flex-1 space-y-4 px-5 py-5">
+      <div className="flex-1 flex flex-col gap-4 px-5 py-5">
         <FilterField label={translate('testament')}>
           <div
             role="group"

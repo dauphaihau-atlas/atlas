@@ -126,8 +126,8 @@ export function LocationTab({
     });
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-2" data-testid="modern-identification">
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2" data-testid="modern-identification">
         <SectionEyebrow>{translate('modernIdentification')}</SectionEyebrow>
         <div className="rounded-xl border border-border bg-card p-4">
           <h3 className="font-serif text-2xl leading-tight font-medium break-words text-foreground">
@@ -137,7 +137,7 @@ export function LocationTab({
             {explanation}
           </p>
 
-          <div className="mt-4 space-y-2 border-t border-border pt-3">
+          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3">
             <div
               data-testid="location-confidence"
               className="flex items-center justify-between gap-3 text-[13px] leading-5"
@@ -164,7 +164,7 @@ export function LocationTab({
 
       {otherProposals.length > 0
         ? (
-          <section className="space-y-2" data-testid="other-proposals">
+          <section className="flex flex-col gap-2" data-testid="other-proposals">
             <div className="flex items-baseline justify-between gap-3">
               <SectionEyebrow>{translate('location.otherProposals')}</SectionEyebrow>
               <span className="text-[11px] leading-4 text-muted-foreground">
@@ -212,9 +212,9 @@ export function LocationTab({
 
       {source
         ? (
-          <section className="space-y-2" data-testid="location-source">
+          <section className="flex flex-col gap-2" data-testid="location-source">
             <SectionEyebrow>{translate('location.source')}</SectionEyebrow>
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-3">
                 {source.url
                   ? (

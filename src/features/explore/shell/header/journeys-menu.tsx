@@ -57,7 +57,7 @@ const eraLabelClassName =
   'sticky top-0 z-10 block bg-surface px-5 py-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase';
 const subscribeToNothing = () => () => {};
 const triggerClassName =
-  'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm xl:w-auto xl:px-3';
+  'inline-flex size-9 items-center justify-center gap-1.5 rounded-lg border px-0 text-xs font-medium transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm xl:w-auto xl:px-3';
 const floatingTriggerClassName =
   'inline-flex size-12 items-center justify-center rounded-full border shadow-lg shadow-foreground/10 transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 const triggerInactiveClassName =
@@ -271,7 +271,7 @@ export function JourneysMenu({
                 ? visibleGroups.map((group) => (
                   <section key={group.eraId} className="pb-4 last:pb-0">
                     <h3 className={eraLabelClassName}>{group.eraName}</h3>
-                    <div className="space-y-1 px-2">
+                    <div className="flex flex-col gap-1 px-2">
                       {group.journeys.map((journey) => {
                         const isSelected = selectedJourneyId === journey.properties.id;
 

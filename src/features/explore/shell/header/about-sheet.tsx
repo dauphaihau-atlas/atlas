@@ -56,7 +56,7 @@ export function AboutSheet() {
           </SheetTitle>
         </SheetHeader>
 
-        <div className="min-h-0 flex-1 space-y-8 overflow-y-auto px-6 pt-4 pb-8">
+        <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-6 pt-4 pb-8">
           <p className="text-sm leading-6 text-muted-foreground">
             {translate('intro')}
           </p>
@@ -65,7 +65,7 @@ export function AboutSheet() {
             <h3 className="font-serif text-2xl leading-tight font-medium tracking-tight text-foreground">
               {translate('guide.title')}
             </h3>
-            <ol className="mt-4 space-y-4">
+            <ol className="mt-4 flex flex-col gap-4">
               {STEP_KEYS.map((key, index) => (
                 <li key={key} className="flex gap-3">
                   <span
@@ -103,7 +103,7 @@ export function AboutSheet() {
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               {translate('data.body')}
             </p>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 flex flex-col gap-3">
               {SOURCE_KEYS.map((key) => (
                 <li
                   key={key}
