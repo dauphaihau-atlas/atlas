@@ -16,6 +16,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
@@ -90,7 +91,7 @@ export function PlaceList({
   return (
     <div data-testid="place-list" className="flex h-full min-h-0 flex-col">
       <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="min-w-0 flex-1 flex flex-col gap-1.5">
           {journeyName
             ? (
               <p className="text-[13px] leading-5 font-medium text-muted-foreground">
@@ -145,18 +146,20 @@ export function PlaceList({
             <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-44">
-            {sortOptions.map((option) => (
-              <DropdownMenuItem
-                key={option.value}
-                onClick={() => setSort(option.value)}
-                className="justify-between px-2 py-1.5"
-              >
-                {option.label}
-                {sort === option.value
-                  ? <Check aria-hidden className="size-4 text-foreground" />
-                  : null}
-              </DropdownMenuItem>
-            ))}
+            <DropdownMenuGroup>
+              {sortOptions.map((option) => (
+                <DropdownMenuItem
+                  key={option.value}
+                  onClick={() => setSort(option.value)}
+                  className="justify-between px-2 py-1.5"
+                >
+                  {option.label}
+                  {sort === option.value
+                    ? <Check aria-hidden className="size-4 text-foreground" />
+                    : null}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -220,7 +223,7 @@ export function PlaceList({
           </div>
         )
         : (
-          <div aria-busy="true" className="space-y-3 p-4">
+          <div aria-busy="true" className="flex flex-col gap-3 p-4">
             <Skeleton className="h-6 w-2/3 rounded-md" />
             <Skeleton className="h-4 w-1/3 rounded-md" />
             <Skeleton className="h-6 w-1/2 rounded-md" />
