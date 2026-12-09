@@ -50,7 +50,7 @@ export default function NotFound() {
             </p>
           </div>
 
-          <Button variant="outline" render={<Link href={homeHref} />}>
+          <Button render={<Link href={homeHref} />}>
             {translate.back}
           </Button>
         </div>
