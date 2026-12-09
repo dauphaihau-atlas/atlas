@@ -187,7 +187,7 @@ export function PlacePanel({
                                 {references.length}
                               </p>
                               <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
-                                {translate('stats.verseReferences')}
+                                {translate('stats.verseReferences', { count: references.length })}
                               </p>
                             </>
                           )}
@@ -210,7 +210,7 @@ export function PlacePanel({
                                 {bookCount}
                               </p>
                               <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
-                                {translate('stats.bibleBooks')}
+                                {translate('stats.bibleBooks', { count: bookCount })}
                               </p>
                             </>
                           )}

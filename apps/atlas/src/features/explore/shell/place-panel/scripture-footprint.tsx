@@ -45,12 +45,30 @@ export function ScriptureFootprint({
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-chart-1" />
               <span className="truncate">{translate('testaments.old')}</span>
-              <span className="shrink-0 font-mono">{testamentCounts.old}</span>
+              <span
+                className="shrink-0 font-mono"
+                title={translate('referencesCount', { count: testamentCounts.old })}
+              >
+                {testamentCounts.old}
+                <span className="sr-only">
+                  {' '}
+                  {translate('overview.verseUnit', { count: testamentCounts.old })}
+                </span>
+              </span>
             </span>
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-chart-2" />
               <span className="truncate">{translate('testaments.new')}</span>
-              <span className="shrink-0 font-mono">{testamentCounts.next}</span>
+              <span
+                className="shrink-0 font-mono"
+                title={translate('referencesCount', { count: testamentCounts.next })}
+              >
+                {testamentCounts.next}
+                <span className="sr-only">
+                  {' '}
+                  {translate('overview.verseUnit', { count: testamentCounts.next })}
+                </span>
+              </span>
             </span>
           </div>
         </div>

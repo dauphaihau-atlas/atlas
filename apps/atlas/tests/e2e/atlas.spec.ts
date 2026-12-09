@@ -163,8 +163,8 @@ test('English place panel shows the editorial header and stats on /', async ({ p
   const referencesStat = panel.getByTestId('stat-references');
   const booksStat = panel.getByTestId('stat-books');
 
-  await expect(referencesStat).toContainText('Verse References');
-  await expect(booksStat).toContainText('Bible Books');
+  await expect(referencesStat).toContainText('Verses referenced');
+  await expect(booksStat).toContainText('Books referenced');
 
   await expect(panel.getByText('Biblical context', { exact: true })).toBeVisible();
   await expect(
@@ -173,7 +173,7 @@ test('English place panel shows the editorial header and stats on /', async ({ p
   await expect(panel.getByRole('link', { name: /2 Sm 5:5/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: /Mt 20:17-18/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: /Acts 2:5/ })).toBeVisible();
-  await expect(panel.getByText('On the map', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Modern site', { exact: true })).toBeVisible();
   await expect(panel.getByText('Scripture footprint', { exact: true })).toBeVisible();
   await expect(panel.getByText('Most referenced books', { exact: true })).toBeVisible();
   await expect(panel.getByText('Jeremiah', { exact: true })).toBeVisible();
@@ -187,7 +187,7 @@ test('English place panel shows the editorial header and stats on /', async ({ p
 
   await expect(panel.getByText('35.2342, 31.7767')).toBeVisible();
   await expect(panel.getByText('Coordinates', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Location Confidence', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Location confidence', { exact: true })).toBeVisible();
   await expect(
     panel.getByTestId('location-confidence').getByText('High', { exact: true }),
   ).toBeVisible();
@@ -199,7 +199,7 @@ test('places without biblical context do not show the generated reference span',
 
   const panel = page.getByRole('complementary');
 
-  await expect(panel.getByText('On the map', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Modern site', { exact: true })).toBeVisible();
   await expect(panel.getByText('Biblical context', { exact: true })).toHaveCount(0);
   await expect(panel.getByText(/references across/)).toHaveCount(0);
 });
@@ -316,18 +316,18 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(panel.getByText('Bối cảnh Kinh Thánh', { exact: true })).toBeVisible();
   await expect(panel.getByRole('link', { name: /2 Sm 5:5/ })).toBeVisible();
   await expect(panel.getByText('Phân bố Kinh Thánh', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Tham chiếu Kinh Thánh', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Sách Kinh Thánh', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Số câu nhắc đến', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Số sách nhắc đến', { exact: true })).toBeVisible();
 
   await expect(panel.getByText('35.2342, 31.7767')).toHaveCount(0);
   await panel.getByRole('tab', { name: 'Vị trí' }).click();
   await expect(panel.getByText('35.2342, 31.7767')).toBeVisible();
   await expect(panel.getByText('Tọa độ', { exact: true })).toBeVisible();
-  await expect(panel.getByTestId('modern-identification')).toContainText('Nhận diện hiện đại');
+  await expect(panel.getByTestId('modern-identification')).toContainText('Địa danh hiện đại');
   await expect(panel.getByTestId('modern-identification')).toContainText('Jerusalem');
-  await expect(panel.getByText('Độ tin cậy vị trí', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Độ chắc chắn vị trí', { exact: true })).toBeVisible();
   await expect(
-    panel.getByTestId('location-confidence').getByText('Cao', { exact: true }),
+    panel.getByTestId('location-confidence').getByText('Chắc chắn', { exact: true }),
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'Đóng' }).click();
@@ -519,7 +519,7 @@ test('panel location tab lists candidates for Libnah', async ({ page }) => {
   await expect(candidates).toHaveCount(6);
 
   const modern = panel.getByTestId('modern-identification');
-  await expect(modern).toContainText('Modern Identification');
+  await expect(modern).toContainText('Modern identification');
   await expect(modern).toContainText('Tell Bornat');
   await expect(modern).toContainText('Medium');
 
@@ -558,7 +558,7 @@ test('panel location tab resolves the modern identification for Jericho', async 
   const modernIdentification = panel.getByTestId('modern-identification');
   const candidate = panel.getByTestId('candidate');
 
-  await expect(modernIdentification.getByText('Modern Identification', { exact: true })).toBeVisible();
+  await expect(modernIdentification.getByText('Modern identification', { exact: true })).toBeVisible();
   await expect(modernIdentification).toContainText('Tell es Sultan');
   await expect(modernIdentification).toContainText('High');
   await expect(candidate).toHaveCount(0);
@@ -804,7 +804,7 @@ test('selecting a journey opens its first stop with stop context and guide', asy
   await expect(panel.getByRole('heading', { name: 'Antioch' })).toBeVisible();
   await expect(panel.getByText('Stop 1', { exact: true })).toBeVisible();
   await expect(guide).toBeVisible();
-  await expect(guide.getByText('Journey Guide', { exact: true })).toBeVisible();
+  await expect(guide.getByText('Journey guide', { exact: true })).toBeVisible();
   await expect(guide.getByText('Pauline Mission', { exact: true })).toBeVisible();
   await expect(guide.getByText('1 of 5 journey stops')).toBeVisible();
 
@@ -913,7 +913,7 @@ test('journey guide fits the mobile sheet without horizontal scrolling', async (
   const guide = page.locator('[data-testid="journey-guide"]:visible');
 
   await expect(guide).toBeVisible();
-  await expect(guide.getByText('Journey Guide', { exact: true })).toBeVisible();
+  await expect(guide.getByText('Journey guide', { exact: true })).toBeVisible();
 
   const hasOverflow = await guide.evaluate(
     (element) => element.scrollWidth > element.clientWidth + 1,

@@ -104,14 +104,14 @@
     "closeJourney": "Close journey",
     "journeyEyebrow": "Journey",
     "stop": "Stop {number}",
-    "journeyGuide": "Journey Guide",
+    "journeyGuide": "Journey guide",
     "previous": "Previous",
     "next": "Next",
     "journeyStopsProgress": "{current} of {total} journey stops",
     "coordinates": "Coordinates",
     "location": {
       "single": "The source maps this place to a single location.",
-      "confidence": "Location Confidence",
+      "confidence": "Location confidence",
       "howChosen": "How this location was chosen",
       "identificationChain": "Identification chain",
       "identificationScore": "Identification score {score}",
@@ -140,8 +140,8 @@
     "referencesCount": "{count, plural, =0 {No verses} one {# verse} other {# verses}}",
     "openReference": "Open {reference} in a new tab",
     "stats": {
-      "verseReferences": "Verse References",
-      "bibleBooks": "Bible Books"
+      "verseReferences": "{count, plural, one {Verse referenced} other {Verses referenced}}",
+      "bibleBooks": "{count, plural, one {Book referenced} other {Books referenced}}"
     },
     "testaments": {
       "old": "Old Testament",
@@ -149,9 +149,9 @@
       "both": "Old & New Testament"
     },
     "candidates": "Candidates",
-    "candidatesCount": "{count, plural, =0 {No candidates} one {# candidate} other {# candidates}}",
+    "candidatesCount": "{count, plural, =0 {No candidate locations} one {# candidate location} other {# candidate locations}}",
     "primary": "Primary",
-    "modernIdentification": "Modern Identification",
+    "modernIdentification": "Modern identification",
     "tabs": {
       "overview": "Overview",
       "references": "References",
@@ -161,10 +161,11 @@
       "empty": "No verse references recorded for this place yet.",
       "footprint": "Scripture footprint",
       "biblicalContext": "Biblical context",
-      "onTheMap": "On the map",
+      "onTheMap": "Modern site",
       "topBooks": "Most referenced books",
       "browseReferences": "Browse all references",
       "journeys": "Journeys through this place",
+      "verseUnit": "{count, plural, one {verse} other {verses}}",
       "journeyStop": "Stop {current} of {total}"
     },
     "category": {

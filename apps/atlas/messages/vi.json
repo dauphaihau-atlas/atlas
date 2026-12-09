@@ -111,11 +111,11 @@
     "coordinates": "Tọa độ",
     "location": {
       "single": "Nguồn dữ liệu chỉ định vị địa danh này tại một điểm.",
-      "confidence": "Độ tin cậy vị trí",
+      "confidence": "Độ chắc chắn vị trí",
       "howChosen": "Cách xác định vị trí này",
       "identificationChain": "Chuỗi nhận diện",
       "identificationScore": "Điểm nhận diện {score}",
-      "mapPointRole": "Vai trò điểm bản đồ",
+      "mapPointRole": "Điểm này trên bản đồ",
       "mappedPoint": "Điểm đã định vị",
       "mapPointRoleDescription": "OpenBible biểu diễn ứng viên này bằng một tọa độ điểm.",
       "coordinatePrecision": "Độ chính xác tọa độ",
@@ -123,11 +123,11 @@
       "notSpecified": "Không xác định",
       "coordinatePrecisionDescription": "Ước lượng của OpenBible cho tọa độ tham chiếu hiện đại, không phải mức chắc chắn rằng địa danh Kinh Thánh nằm ở đây.",
       "coordinateSource": "Nguồn tọa độ",
-      "confidenceScoring": "Độ tin cậy & điểm nguồn",
-      "mappedLocationScore": "Điểm vị trí đã định vị trong OpenBible",
-      "scoringExplanation": "Điểm vị trí đã định vị kết hợp độ tin cậy nhận diện của OpenBible với điều chỉnh đường đi phân giải. Đây là chi tiết mô hình của OpenBible, không phải phiếu bầu của người dùng hay số câu Kinh Thánh.",
-      "candidateScores": "Điểm ứng viên",
-      "multiple": "Ứng viên có điểm cao nhất trong {count} ứng viên.",
+      "confidenceScoring": "Cách tính độ chắc chắn",
+      "mappedLocationScore": "Điểm khớp vị trí trong OpenBible",
+      "scoringExplanation": "Điểm khớp vị trí kết hợp độ chắc chắn nhận diện của OpenBible với phần điều chỉnh khi đối chiếu vị trí. Đây là chi tiết mô hình của OpenBible, không phải phiếu bầu của người dùng hay số câu Kinh Thánh.",
+      "candidateScores": "Điểm vị trí tiềm năng",
+      "multiple": "Điểm cao nhất trong {count} vị trí tiềm năng.",
       "otherProposals": "Các đề xuất khác",
       "alternatives": "{count} phương án khác",
       "source": "Nguồn",
@@ -140,18 +140,18 @@
     "referencesCount": "{count, plural, =0 {Không có câu} other {# câu}}",
     "openReference": "Mở {reference} trong tab mới",
     "stats": {
-      "verseReferences": "Tham chiếu Kinh Thánh",
-      "bibleBooks": "Sách Kinh Thánh"
+      "verseReferences": "Số câu nhắc đến",
+      "bibleBooks": "Số sách nhắc đến"
     },
     "testaments": {
       "old": "Cựu Ước",
       "new": "Tân Ước",
       "both": "Cựu & Tân Ước"
     },
-    "candidates": "Ứng viên",
-    "candidatesCount": "{count, plural, =0 {Chưa có ứng viên} other {# ứng viên}}",
+    "candidates": "Vị trí tiềm năng",
+    "candidatesCount": "{count, plural, =0 {Chưa có vị trí tiềm năng} other {# vị trí tiềm năng}}",
     "primary": "Chính",
-    "modernIdentification": "Nhận diện hiện đại",
+    "modernIdentification": "Địa danh hiện đại",
     "tabs": {
       "overview": "Tổng quan",
       "references": "Tham chiếu",
@@ -161,29 +161,30 @@
       "empty": "Chưa ghi nhận tham chiếu Kinh Thánh cho địa danh này.",
       "footprint": "Phân bố Kinh Thánh",
       "biblicalContext": "Bối cảnh Kinh Thánh",
-      "onTheMap": "Trên bản đồ",
-      "topBooks": "Sách được tham chiếu nhiều",
+      "onTheMap": "Địa danh hiện đại",
+      "topBooks": "Sách nhắc đến nhiều",
       "browseReferences": "Xem tất cả tham chiếu",
-      "journeys": "Các hành trình đi qua địa danh này",
+      "journeys": "Hành trình qua đây",
+      "verseUnit": "câu",
       "journeyStop": "Điểm dừng {current} / {total}"
     },
     "category": {
       "city": "Thành phố",
       "region": "Vùng đất",
-      "landmark": "Di tích",
+      "landmark": "Địa danh mốc",
       "waterway": "Sông ngòi"
     },
     "confidence": {
-      "high": "Độ tin cậy cao",
-      "medium": "Độ tin cậy vừa",
-      "low": "Độ tin cậy thấp",
-      "uncertain": "Chưa chắc chắn"
+      "high": "Vị trí chắc chắn",
+      "medium": "Vị trí tiềm năng",
+      "low": "Vị trí phỏng đoán",
+      "uncertain": "Chưa xác định"
     },
     "confidenceLevel": {
-      "high": "Cao",
-      "medium": "Trung bình",
-      "low": "Thấp",
-      "uncertain": "Chưa chắc chắn"
+      "high": "Chắc chắn",
+      "medium": "Khá chắc chắn",
+      "low": "Ít chắc chắn",
+      "uncertain": "Chưa rõ"
     },
     "referenceLabel": "tham chiếu"
   },
