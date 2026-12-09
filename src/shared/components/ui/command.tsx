@@ -104,7 +104,7 @@ function CommandList({
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        'app-scrollbar min-h-0 flex-1 max-h-none scroll-py-0 overflow-x-hidden overflow-y-auto px-3 pb-0 outline-none',
+        'app-scrollbar flex min-h-0 flex-1 max-h-none flex-col scroll-py-0 overflow-x-hidden overflow-y-auto px-3 pb-0 outline-none [&>[cmdk-list-sizer]]:flex [&>[cmdk-list-sizer]]:flex-1 [&>[cmdk-list-sizer]]:flex-col',
         className,
       )}
       {...props}
@@ -119,7 +119,10 @@ function CommandEmpty({
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn('py-6 text-center text-sm', className)}
+      className={cn(
+        'flex flex-1 flex-col items-center justify-center py-6 text-center text-sm',
+        className,
+      )}
       {...props}
     />
   );
