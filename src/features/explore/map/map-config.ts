@@ -179,6 +179,23 @@ export const PLACES_CLUSTER_CIRCLE_RADIUS: ExpressionSpecification = [
   50, 22,
 ];
 
+/**
+ * Pixel radius a cluster badge renders at for its point count. Mirrors
+ * {@link PLACES_CLUSTER_CIRCLE_RADIUS} so collision checks match the painted
+ * circle instead of re-deriving the step stops.
+ */
+export function clusterRadiusForCount(pointCount: number): number {
+  if (pointCount >= 50) {
+    return 22;
+  }
+
+  if (pointCount >= 10) {
+    return 18;
+  }
+
+  return 14;
+}
+
 export const PLACES_CLUSTER_ACTIVE_RING_RADIUS: ExpressionSpecification = [
   'step',
   ['get', 'point_count'],
@@ -261,6 +278,12 @@ export const PLACES_LABELS_PAINT: SymbolLayerSpecification['paint'] = {
   'text-halo-color': MAP_COLORS.labelHalo,
   'text-halo-width': 1.2,
   'text-halo-blur': 0.5,
+  'text-opacity': [
+    'case',
+    ['boolean', ['feature-state', 'clusterHidden'], false],
+    0,
+    1,
+  ] as ExpressionSpecification,
 };
 
 export const LINES_PAINT: LineLayerSpecification['paint'] = {

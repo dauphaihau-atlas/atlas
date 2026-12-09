@@ -156,6 +156,8 @@ export function addMapSourcesAndLayers(
   map.addSource(PLACES_SOURCE_ID, {
     type: 'geojson',
     data: toMapPlaces(places, activePointSlugs),
+    // Match feature-state ids to slugs so label visibility can key on a place.
+    promoteId: 'slug',
     cluster: true,
     clusterProperties: {
       activeCount: ['+', ['get', 'active']],
@@ -185,17 +187,100 @@ export function addMapSourcesAndLayers(
     type: 'geojson',
     data: buildStops(journey, places, selectedSlug),
   });
+  // Lines and individual markers sit under basemap labels; our own place labels
+  // sit above basemap labels but below cluster badges, shown at every zoom.
+  // Labels that overlap a painted cluster badge are hidden through feature
+  // state instead of a global minzoom workaround.
+  // Pick the first basemap *label* symbol (one that renders text); icon-only
+  // symbols like road arrows can come earlier and sit above bridges/buildings.
+  const firstSymbolLayerId = map
+    .getStyle()
+    .layers
+    .find((layer) => (
+      layer.type === 'symbol'
+      && (layer.layout as Record<string, unknown> | undefined)?.['text-field'] !== undefined
+    ))
+    ?.id;
+
   map.addLayer({
     id: LINES_LAYER_ID,
     type: 'line',
     source: LINES_SOURCE_ID,
     paint: LINES_PAINT,
-  });
+  }, firstSymbolLayerId);
   map.addLayer({
     id: JOURNEY_LAYER_ID,
     type: 'line',
     source: JOURNEY_SOURCE_ID,
     paint: JOURNEY_LINE_PAINT,
+  }, firstSymbolLayerId);
+  map.addLayer({
+    id: PLACES_LAYER_ID,
+    type: 'circle',
+    source: PLACES_SOURCE_ID,
+    filter: PLACES_POINT_FILTER,
+    paint: PLACES_CIRCLE_PAINT,
+  }, firstSymbolLayerId);
+  map.addLayer({
+    id: SELECTED_LAYER_ID,
+    type: 'circle',
+    source: SELECTED_SOURCE_ID,
+    filter: ['==', ['get', 'slug'], ''] as FilterSpecification,
+    paint: SELECTED_CIRCLE_PAINT,
+  }, firstSymbolLayerId);
+  map.addLayer({
+    id: PLACES_LABELS_LAYER_ID,
+    type: 'symbol',
+    source: PLACES_SOURCE_ID,
+    minzoom: 0,
+    filter: combineFilters(PLACES_LABELS_TIER_FILTER, PLACES_POINT_FILTER),
+    layout: {
+      'text-field': ['get', 'name'],
+      'text-font': PLACES_LABELS_FONT,
+      'text-size': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        0, 10,
+        4, 11,
+        7, 12,
+        9, 13,
+        12, 14,
+      ],
+      'symbol-sort-key': ['get', 'tier'],
+      'text-anchor': 'top',
+      'text-offset': [0, 0.9],
+      'text-allow-overlap': false,
+      'text-ignore-placement': false,
+    },
+    paint: PLACES_LABELS_PAINT,
+  });
+  map.addLayer({
+    id: PLACES_LABELS_MINOR_LAYER_ID,
+    type: 'symbol',
+    source: PLACES_SOURCE_ID,
+    minzoom: 0,
+    filter: combineFilters(PLACES_LABELS_MINOR_TIER_FILTER, PLACES_POINT_FILTER),
+    layout: {
+      'text-field': ['get', 'name'],
+      'text-font': PLACES_LABELS_FONT,
+      'text-size': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        0, 9,
+        4, 10,
+        8, 12,
+        10, 13,
+        12, 14,
+      ],
+      'symbol-sort-key': ['get', 'tier'],
+      'text-anchor': 'top',
+      'text-offset': [0, 0.9],
+      'text-allow-overlap': false,
+      'text-ignore-placement': false,
+    },
+    paint: PLACES_LABELS_PAINT,
   });
   map.addLayer({
     id: PLACES_CLUSTER_ACTIVE_RING_LAYER_ID,
@@ -222,71 +307,6 @@ export function addMapSourcesAndLayers(
     filter: ['has', 'point_count'] as FilterSpecification,
     layout: PLACES_CLUSTER_COUNT_LAYOUT,
     paint: PLACES_CLUSTER_COUNT_PAINT,
-  });
-  map.addLayer({
-    id: PLACES_LAYER_ID,
-    type: 'circle',
-    source: PLACES_SOURCE_ID,
-    filter: PLACES_POINT_FILTER,
-    paint: PLACES_CIRCLE_PAINT,
-  });
-  map.addLayer({
-    id: SELECTED_LAYER_ID,
-    type: 'circle',
-    source: SELECTED_SOURCE_ID,
-    filter: ['==', ['get', 'slug'], ''] as FilterSpecification,
-    paint: SELECTED_CIRCLE_PAINT,
-  });
-  map.addLayer({
-    id: PLACES_LABELS_LAYER_ID,
-    type: 'symbol',
-    source: PLACES_SOURCE_ID,
-    minzoom: 4,
-    filter: combineFilters(PLACES_LABELS_TIER_FILTER, PLACES_POINT_FILTER),
-    layout: {
-      'text-field': ['get', 'name'],
-      'text-font': PLACES_LABELS_FONT,
-      'text-size': [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        4, 11,
-        7, 12,
-        9, 13,
-        12, 14,
-      ],
-      'symbol-sort-key': ['get', 'tier'],
-      'text-anchor': 'top',
-      'text-offset': [0, 0.9],
-      'text-allow-overlap': false,
-      'text-ignore-placement': false,
-    },
-    paint: PLACES_LABELS_PAINT,
-  });
-  map.addLayer({
-    id: PLACES_LABELS_MINOR_LAYER_ID,
-    type: 'symbol',
-    source: PLACES_SOURCE_ID,
-    minzoom: 8,
-    filter: combineFilters(PLACES_LABELS_MINOR_TIER_FILTER, PLACES_POINT_FILTER),
-    layout: {
-      'text-field': ['get', 'name'],
-      'text-font': PLACES_LABELS_FONT,
-      'text-size': [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        8, 12,
-        10, 13,
-        12, 14,
-      ],
-      'symbol-sort-key': ['get', 'tier'],
-      'text-anchor': 'top',
-      'text-offset': [0, 0.9],
-      'text-allow-overlap': false,
-      'text-ignore-placement': false,
-    },
-    paint: PLACES_LABELS_PAINT,
   });
   map.addLayer({
     id: SELECTED_CLUSTER_LAYER_ID,

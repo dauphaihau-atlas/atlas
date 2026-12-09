@@ -9,6 +9,7 @@ import { cn } from '@/shared/lib/utils';
 
 import { SelectedPing } from './selected-ping';
 import type { MapCanvasProps } from './types';
+import { useClusterLabelVisibility } from './use-cluster-label-visibility';
 import { useJourneyLayer } from './use-journey-layer';
 import { useLinesSource } from './use-lines-source';
 import { useMapInstance } from './use-map-instance';
@@ -58,6 +59,8 @@ export default function MapCanvasInner({
   });
 
   useLinesSource({ mapRef, isMapLoaded, lines });
+
+  useClusterLabelVisibility({ mapRef, isMapLoaded, places });
 
   useJourneyLayer({
     mapRef,
