@@ -119,7 +119,7 @@ export function PlacePanel({
                   </div>
                 )
                 : null}
-              <div className={cn('flex items-start justify-between gap-3 px-4', backLabel ? 'pt-2' : 'pt-4')}>
+              <div className={cn('flex items-start justify-between gap-3 px-4 pb-2', backLabel ? 'pt-2' : 'pt-4')}>
                 <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                   <p className="text-[13px] leading-5 font-medium text-muted-foreground">
                     {journeyGuide
@@ -162,7 +162,7 @@ export function PlacePanel({
             </div>
 
             <div data-testid="place-panel-tabs" className="shrink-0 bg-surface">
-              <div className="mx-4 pt-3">
+              <div className="mx-4 pt-1">
                 <TabsList variant="line" className="w-full justify-start">
                   <TabsTrigger value="overview">{translate('tabs.overview')}</TabsTrigger>
                   <TabsTrigger value="references">{translate('tabs.references')}</TabsTrigger>
