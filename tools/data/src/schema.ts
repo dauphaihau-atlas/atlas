@@ -71,6 +71,17 @@ export const identificationScoreSchema = z.object({
 
 export type IdentificationScore = z.infer<typeof identificationScoreSchema>;
 
+/** Photo of a modern site, with the attribution required by its license. */
+export const modernSiteImageSchema = z.object({
+  url: z.string().url(),
+  credit: z.string().trim().min(1, 'image credit must not be empty'),
+  creditUrl: z.string().url().optional(),
+  description: z.string().optional(),
+  placeholder: z.string().optional(),
+});
+
+export type ModernSiteImage = z.infer<typeof modernSiteImageSchema>;
+
 /** A modern site: the actual point on the ground that identifications target. */
 export const modernSiteSchema = z.object({
   id: idSchema,
@@ -78,6 +89,7 @@ export const modernSiteSchema = z.object({
   coordinates: coordinatesSchema,
   precisionMeters: z.number().finite().positive().optional(),
   coordSource: z.enum(MODERN_SITE_COORD_SOURCES).optional(),
+  image: modernSiteImageSchema.optional(),
   source: placeSourceSchema.optional(),
 });
 
@@ -339,6 +351,7 @@ export interface LocalizedModernSite {
   name: string;
   precisionMeters?: number;
   coordSource?: ModernSiteCoordSource;
+  image?: ModernSiteImage;
   source?: PlaceSource;
 }
 

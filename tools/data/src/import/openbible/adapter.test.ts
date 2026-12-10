@@ -65,6 +65,16 @@ const snapshot: OpenBibleSnapshot = {
       precision: { meters: 100, type: 'settlement' },
       coordinates_source: { type: 'wikidata', id: 'Q123' },
       names: [{ name: 'Test Site', type: 'modern' }],
+      media: {
+        thumbnail: {
+          file: 'test-site.jpg',
+          image_id: '12345',
+          credit: 'Test Photographer',
+          credit_url: 'https://commons.wikimedia.org/wiki/File:Test.jpg',
+          description: 'Test Site <modern id="m000001">Test</modern>.',
+          placeholder: '#111111,#222222',
+        },
+      },
     },
   ],
   sources: [
@@ -94,6 +104,39 @@ describe('openBibleToPlacesSource', () => {
     expect(site.coordinates).toEqual([35, 31]);
     expect(site.precisionMeters).toBe(100);
     expect(site.coordSource).toBe('wikidata');
+    expect(site.image).toEqual({
+      url: 'https://a.openbible.info/geo/images/512/test-site.jpg',
+      credit: 'Test Photographer',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Test.jpg',
+      description: 'Test Site <modern id="m000001">Test</modern>.',
+      placeholder: '#111111,#222222',
+    });
+  });
+
+  test('omits the image when a modern site has no thumbnail', () => {
+    const withoutMedia: OpenBibleSnapshot = {
+      ...snapshot,
+      modern: snapshot.modern.map(({ media: _media, ...modern }) => modern),
+    };
+    const site = openBibleToPlacesSource(withoutMedia).modernSites
+      .find((entry) => entry.id === 'm000001')!;
+
+    expect(site.image).toBeUndefined();
+  });
+
+  test('omits the image when only a blank credit is available', () => {
+    const blankCredit: OpenBibleSnapshot = {
+      ...snapshot,
+      modern: snapshot.modern.map((modern) =>
+        modern.id === 'm000001' && modern.media?.thumbnail
+          ? { ...modern, media: { thumbnail: { ...modern.media.thumbnail, credit: '  ' } } }
+          : modern,
+      ),
+    };
+    const site = openBibleToPlacesSource(blankCredit).modernSites
+      .find((entry) => entry.id === 'm000001')!;
+
+    expect(site.image).toBeUndefined();
   });
 
   test('keeps a place with no modern resolution pending', () => {

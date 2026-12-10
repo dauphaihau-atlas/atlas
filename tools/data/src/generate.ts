@@ -40,7 +40,7 @@ import {
 
 const SCHEMA_VERSION = 9 as const;
 /** Bump when the artifact shape changes without a source-data change. */
-const ARTIFACT_REVISION = 3 as const;
+const ARTIFACT_REVISION = 4 as const;
 const OPENBIBLE_LICENSE = 'CC-BY-4.0';
 const OSM_LICENSE = 'ODbL-1.0';
 const EDITORIAL_LICENSE = 'proprietary';
@@ -109,6 +109,7 @@ function canonicalSharedSource(source: PlacesSource): string {
       coordinates: [site.coordinates[0], site.coordinates[1]],
       precisionMeters: site.precisionMeters,
       coordSource: site.coordSource,
+      image: site.image,
       source: site.source,
     }));
 
@@ -379,6 +380,7 @@ function buildModernSitesArtifact(
       name: site.name[locale] ?? site.name.en,
       precisionMeters: site.precisionMeters,
       coordSource: site.coordSource,
+      image: site.image,
       source: site.source,
     }));
 }

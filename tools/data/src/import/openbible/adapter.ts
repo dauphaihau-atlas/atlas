@@ -21,6 +21,7 @@ import type {
 const OPENBIBLE_LICENSE = 'CC-BY-4.0' as const;
 const OPENBIBLE_OSM_LICENSE = 'ODbL-1.0' as const;
 const OPENBIBLE_GEO = 'https://www.openbible.info/geo';
+const OPENBIBLE_THUMBNAIL_BASE = 'https://a.openbible.info/geo/images/512/';
 const ALTERNATIVE_NAME_LIMIT = 12;
 
 function slugify(value: string): string {
@@ -110,6 +111,25 @@ function modernUrl(modern: OpenBibleModern | undefined, id: string): string {
   return modern ? `${OPENBIBLE_GEO}/modern/${id}/${modern.friendly_id}` : `${OPENBIBLE_GEO}/modern/${id}`;
 }
 
+/**
+ * Map the OpenBible modern-site thumbnail when it has the fields we can
+ * attribute; partial thumbnails are dropped rather than shown uncredited.
+ */
+function modernSiteImage(modern: OpenBibleModern | undefined): ModernSite['image'] {
+  const thumbnail = modern?.media?.thumbnail;
+  const credit = thumbnail?.credit?.trim();
+  if (!thumbnail?.file || !credit) {
+    return undefined;
+  }
+  return {
+    url: `${OPENBIBLE_THUMBNAIL_BASE}${thumbnail.file}`,
+    credit,
+    creditUrl: thumbnail.credit_url,
+    description: thumbnail.description,
+    placeholder: thumbnail.placeholder,
+  };
+}
+
 function ancientSource(ancient: OpenBibleAncient): PlaceSource {
   return {
     dataset: 'openbible',
@@ -188,6 +208,7 @@ function candidateFromResolution(
     coordinates,
     precisionMeters: modern?.precision?.meters ?? resolution.precision_radius_meters ?? undefined,
     coordSource: coordinateSourceFor(modern?.coordinates_source?.type),
+    image: modernSiteImage(modern),
     source: {
       dataset: 'openbible',
       datasetRecordId: modernId,

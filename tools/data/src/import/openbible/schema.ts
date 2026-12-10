@@ -77,6 +77,21 @@ const modernNameSchema = z.object({
   url_slug: z.string().optional(),
 }).passthrough();
 
+const modernThumbnailSchema = z.object({
+  file: z.string().optional(),
+  image_id: z.string().optional(),
+  credit: z.string().optional(),
+  credit_url: z.string().url().optional(),
+  description: z.string().optional(),
+  placeholder: z.string().optional(),
+  role: z.string().optional(),
+  quality: z.string().optional(),
+}).passthrough();
+
+const modernMediaSchema = z.object({
+  thumbnail: modernThumbnailSchema.optional(),
+}).passthrough();
+
 export const openBibleModernSchema = z.object({
   id: z.string().regex(/^m[0-9a-f]+$/),
   friendly_id: z.string().min(1),
@@ -86,6 +101,7 @@ export const openBibleModernSchema = z.object({
   names: z.array(modernNameSchema).default([]),
   type: z.string().optional(),
   geometry: z.string().optional(),
+  media: modernMediaSchema.optional(),
 }).passthrough();
 
 export const openBibleSourceSchema = z.object({

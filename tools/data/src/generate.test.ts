@@ -188,6 +188,7 @@ describe('place artifacts', () => {
   });
 
   test('version changes when optional site metadata changes', () => {
+    const base = computeVersion(FIXTURE_SOURCE);
     const withSource: PlacesSource = {
       ...FIXTURE_SOURCE,
       modernSites: FIXTURE_SOURCE.modernSites.map((site) =>
@@ -195,7 +196,18 @@ describe('place artifacts', () => {
       ),
     };
 
-    expect(computeVersion(withSource)).not.toBe(computeVersion(FIXTURE_SOURCE));
+    expect(computeVersion(withSource)).not.toBe(base);
+
+    const withImage: PlacesSource = {
+      ...FIXTURE_SOURCE,
+      modernSites: FIXTURE_SOURCE.modernSites.map((site) =>
+        site.id === 'site-alpha'
+          ? { ...site, image: { ...site.image!, placeholder: '#000000,#ffffff' } }
+          : site,
+      ),
+    };
+
+    expect(computeVersion(withImage)).not.toBe(base);
   });
 
   test('version changes when place geometry, a book, a reference, a journey or a tradition changes', () => {
@@ -437,6 +449,13 @@ describe('place artifacts', () => {
       name: 'Nơi An-pha',
       precisionMeters: 100,
       coordSource: 'manual',
+      image: {
+        url: 'https://a.openbible.info/geo/images/512/example-site.jpg',
+        credit: 'Photo Author',
+        creditUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+        description: 'Example site <modern id="m-alpha">Alpha</modern> today.',
+        placeholder: '#c7d8e1,#767d7f,#5e4933',
+      },
       source: {
         dataset: 'openbible',
         datasetRecordId: 'm-alpha',
@@ -444,6 +463,14 @@ describe('place artifacts', () => {
         url: 'https://www.openbible.info/geo/modern/m-alpha',
       },
     });
+
+    for (const locale of ['vi', 'en'] as const) {
+      const sites = modernSites(out, locale);
+      expect(sites.find((site) => site.id === 'site-alpha')!.image).toEqual(
+        FIXTURE_MODERN_SITES[0]!.image,
+      );
+      expect(sites.find((site) => site.id === 'site-beta')).not.toHaveProperty('image');
+    }
   });
 
   test('the book list is ordered, localized and keeps deuterocanonical flags', () => {

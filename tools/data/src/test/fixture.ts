@@ -16,6 +16,13 @@ export const FIXTURE_MODERN_SITES: ModernSite[] = [
     coordinates: [35.2, 31.7],
     precisionMeters: 100,
     coordSource: 'manual',
+    image: {
+      url: 'https://a.openbible.info/geo/images/512/example-site.jpg',
+      credit: 'Photo Author',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+      description: 'Example site <modern id="m-alpha">Alpha</modern> today.',
+      placeholder: '#c7d8e1,#767d7f,#5e4933',
+    },
     source: {
       dataset: 'openbible',
       datasetRecordId: 'm-alpha',
