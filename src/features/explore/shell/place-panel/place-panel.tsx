@@ -174,7 +174,7 @@ export function PlacePanel({
 
             <div
               data-testid="place-panel-scroll"
-              className="app-scrollbar min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
+              className="app-scrollbar relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
             >
               {journeyGuide
                 ? (

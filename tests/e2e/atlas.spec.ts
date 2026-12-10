@@ -727,6 +727,12 @@ test('overview shows stats and the modern site photo card', async ({ page }) => 
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
   expect(order).toEqual(['stat-references', 'overview-modern-site', 'biblical-context']);
 
+  const pageScroll = await page.evaluate(() => {
+    window.scrollTo(0, 500);
+    return window.scrollY;
+  });
+  expect(pageScroll).toBe(0);
+
   await card.click();
   await expect(panel.getByRole('tab', { name: 'Location' })).toHaveAttribute(
     'aria-selected',
