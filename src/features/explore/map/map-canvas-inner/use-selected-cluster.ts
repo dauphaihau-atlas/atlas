@@ -1,7 +1,6 @@
 import type {
   GeoJSONSource,
   Map as MapLibreMap,
-  MapGeoJSONFeature,
 } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type RefObject } from 'react';
@@ -69,6 +68,10 @@ export function useSelectedCluster({
       ? [rawSelectedCoordinates[0]!, rawSelectedCoordinates[1]!] as [number, number]
       : undefined;
     let overlayKey: string | null = null;
+    let verifiedClusterId: number | null = null;
+    let lastClusterKey = '';
+    let seenClusterVersion: number | null = null;
+    let resyncScheduled = false;
     let runId = 0;
     let cancelled = false;
 
@@ -94,11 +97,9 @@ export function useSelectedCluster({
     setBaseCityLabelExclusions(map, []);
 
     const clear = () => {
-      if (overlayKey !== null) {
-        overlayKey = null;
-        setSelectedClusterData(map, null, '');
-      }
-
+      overlayKey = null;
+      verifiedClusterId = null;
+      setSelectedClusterData(map, null, '');
       setBaseCityLabelExclusions(map, []);
       updatePing(selectedCoordinates);
     };
@@ -122,6 +123,21 @@ export function useSelectedCluster({
         return;
       }
 
+      const clusterVersion = clusterIndexVersionRef.current;
+
+      if (seenClusterVersion === null) {
+        seenClusterVersion = clusterVersion;
+      }
+      else if (clusterVersion !== seenClusterVersion) {
+        // The cluster index was rebuilt (radius band change or data edit) and
+        // rendered tiles can still show the previous generation, which would
+        // make the membership check clear the overlay in error. Keep the
+        // current overlay and re-verify once the reloaded tiles render.
+        seenClusterVersion = clusterVersion;
+        scheduleResyncOnIdle();
+        return;
+      }
+
       const seen = new Set<number>();
       const clusters = map
         .queryRenderedFeatures({ layers: [PLACES_CLUSTER_LAYER_ID] })
@@ -135,8 +151,6 @@ export function useSelectedCluster({
           seen.add(clusterId);
           return true;
         });
-
-      const clusterVersion = clusterIndexVersionRef.current;
 
       void (async () => {
         try {
@@ -185,6 +199,8 @@ export function useSelectedCluster({
               setSelectedClusterData(map, cluster, label);
             }
 
+            verifiedClusterId = clusterId;
+
             return;
           }
 
@@ -204,69 +220,73 @@ export function useSelectedCluster({
       })();
     };
 
+    /** Re-verify once a pending index rebuild has rendered, not mid-reload. */
+    const scheduleResyncOnIdle = () => {
+      if (resyncScheduled || cancelled) {
+        return;
+      }
+
+      resyncScheduled = true;
+      map.once('idle', () => {
+        resyncScheduled = false;
+        if (!cancelled) {
+          sync();
+        }
+      });
+    };
+
+    /**
+     * Zooming must never promote a cluster the selected place has not been
+     * verified to belong to. The overlay and ping re-project on their own
+     * during zoom, so the fast path only keeps or drops the last cluster that
+     * passed the membership check in {@link sync}. When that cluster is gone
+     * (it broke apart or absorbed neighbours) the membership check re-runs on
+     * the spot, so the overlay hands over the frame the clusters change
+     * instead of waiting for moveend/idle.
+     */
     const fastSyncOnZoom = () => {
       if (journeyActive || !selectedSlug || !selectedCoordinates) {
         return;
       }
 
       if (map.getZoom() > PLACES_CLUSTER_MAX_ZOOM) {
-        setSelectedClusterData(map, null, '');
-        updatePing(selectedCoordinates);
+        clear();
         return;
       }
 
-      const point = map.project(selectedCoordinates);
-      const nearby = map.queryRenderedFeatures(
-        [
-          [point.x - 64, point.y - 64],
-          [point.x + 64, point.y + 64],
-        ],
-        { layers: [PLACES_CLUSTER_LAYER_ID] },
-      );
-
-      let nearest: MapGeoJSONFeature | undefined;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-
-      for (const feature of nearby) {
-        const coordinates = (feature.geometry as { coordinates?: unknown } | undefined)
-          ?.coordinates;
-
-        if (!Array.isArray(coordinates)) {
-          continue;
-        }
-
-        const projected = map.project([
-          coordinates[0] as number,
-          coordinates[1] as number,
-        ]);
-        const distance = Math.hypot(projected.x - point.x, projected.y - point.y);
-
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          nearest = feature;
-        }
-      }
-
-      if (nearest) {
-        const label = translateRef.current('selectedClusterLabel', {
-          name: selectedName,
-        });
-        const clusterCoordinates = nearest.geometry?.coordinates;
-
-        setSelectedClusterData(map, nearest, label);
-
-        if (
-          Array.isArray(clusterCoordinates)
-          && typeof clusterCoordinates[0] === 'number'
-          && typeof clusterCoordinates[1] === 'number'
-        ) {
-          updatePing([clusterCoordinates[0], clusterCoordinates[1]]);
-        }
+      if (clusterIndexVersionRef.current !== seenClusterVersion) {
+        // A rebuild is pending; rendered tiles and getClusterLeaves may belong
+        // to different generations, so hand the decision to sync, which defers
+        // to the reloaded tiles instead of clearing in error.
+        sync();
         return;
       }
 
-      setSelectedClusterData(map, null, '');
-      updatePing(selectedCoordinates);
+      const rendered = map.queryRenderedFeatures({
+        layers: [PLACES_CLUSTER_LAYER_ID],
+      });
+      const clusterKey = rendered
+        .map((feature) => String(feature.properties?.['cluster_id']))
+        .sort()
+        .join(',');
+      const clustersChanged = clusterKey !== lastClusterKey;
+      lastClusterKey = clusterKey;
+
+      if (verifiedClusterId !== null) {
+        const stillClustered = rendered.some(
+          (feature) => feature.properties?.['cluster_id'] === verifiedClusterId,
+        );
+
+        if (stillClustered) {
+          return;
+        }
+
+        clear();
+      }
+
+      if (clustersChanged) {
+        sync();
+      }
     };
 
     sync();
