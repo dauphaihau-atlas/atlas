@@ -136,7 +136,9 @@
       "otherProposals": "Other proposals",
       "alternatives": "{count} alternatives",
       "source": "Source",
-      "openSourceRecord": "Open source record"
+      "openSourceRecord": "Open source record",
+      "photoAlt": "Photo of {place}",
+      "photoCredit": "Photo: {credit}"
     },
     "loading": "Loading…",
     "loadError": "Couldn't load this data.",
@@ -167,6 +169,7 @@
       "footprint": "Scripture footprint",
       "biblicalContext": "Biblical context",
       "onTheMap": "Modern site",
+      "openModernSite": "Open {name} in the Location tab",
       "topBooks": "Most referenced books",
       "browseReferences": "Browse all references",
       "journeys": "Journeys through this place",

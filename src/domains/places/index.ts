@@ -43,7 +43,7 @@ export type {
 } from './lines';
 export { isLineFeatureCollection } from './lines';
 export { useModernSites } from './modern-sites';
-export type { ModernSite, ModernSiteCoordSource } from './modern-sites';
+export type { ModernSite, ModernSiteCoordSource, ModernSiteImage } from './modern-sites';
 export { isModernSiteList } from './modern-sites';
 export { usePendingPlaces } from './pending';
 export type { PendingPlace } from './pending';

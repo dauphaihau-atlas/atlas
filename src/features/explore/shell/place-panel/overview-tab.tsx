@@ -13,13 +13,15 @@ import {
   type Reference,
   type SelectedPlace,
 } from '@/domains/places';
+import { Card } from '@/shared/components/ui/card';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { formatAbbreviatedReference } from './format-reference';
 import { groupReferencesByBook } from './group-references';
 import { JourneyList } from './journey-list';
-import { SectionEyebrow, sectionEyebrowClassName } from './section-eyebrow';
+import { ModernSitePhoto, ModernSitePhotoCredit } from './modern-site-photo';
+import { SectionEyebrow } from './section-eyebrow';
 import { ScriptureFootprint } from './scripture-footprint';
 import { buildVerseUrl } from './verse-url';
 
@@ -61,9 +63,9 @@ export function OverviewTab({
     () => new Map(books.map((book) => [book.id, book])),
     [books],
   );
-  const modernSiteNames = useMemo(
+  const modernSitesById = useMemo(
     () => new Map(
-      (modernSitesQuery.data ?? []).map((site) => [site.id, site.name]),
+      (modernSitesQuery.data ?? []).map((site) => [site.id, site]),
     ),
     [modernSitesQuery.data],
   );
@@ -95,6 +97,10 @@ export function OverviewTab({
     return { old, next };
   }, [booksById, references]);
   const testamentTotal = testamentCounts.old + testamentCounts.next;
+  const bookCount = useMemo(
+    () => new Set(references.map((reference) => reference.bookId)).size,
+    [references],
+  );
   const slug = place.kind === 'mapped'
     ? place.feature.properties.slug
     : place.place.slug;
@@ -116,9 +122,10 @@ export function OverviewTab({
   const fallbackSiteName = isMapped
     ? place.feature.properties.name
     : place.place.name;
-  const modernSiteName = identification
-    ? modernSiteNames.get(identification.modernSiteId)
+  const primarySite = identification
+    ? modernSitesById.get(identification.modernSiteId)
     : undefined;
+  const modernSiteName = primarySite?.name;
   const keyReferences = useMemo(() => {
     if (place.kind !== 'mapped') {
       return [];
@@ -162,9 +169,79 @@ export function OverviewTab({
           </p>
         )}
 
+      <div className="-mt-2 border-b border-border">
+        <div className="flex">
+          <div data-testid="stat-references" className="min-w-0 flex-1 pt-2 pb-4 pr-4">
+            <p className="font-serif text-4xl leading-none tracking-tight text-foreground">
+              {references.length}
+            </p>
+            <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
+              {translate('stats.verseReferences', { count: references.length })}
+            </p>
+          </div>
+          <div aria-hidden className="my-3 w-px shrink-0 bg-border" />
+          <div data-testid="stat-books" className="min-w-0 flex-1 pt-2 pb-4 pl-4">
+            <p className="font-serif text-4xl leading-none tracking-tight text-foreground">
+              {bookCount}
+            </p>
+            <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
+              {translate('stats.bibleBooks', { count: bookCount })}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {identification
+        ? (
+          <section className="flex flex-col gap-2" data-testid="overview-modern-site">
+            <SectionEyebrow>{translate('overview.onTheMap')}</SectionEyebrow>
+            <Card className="group relative gap-0 overflow-hidden border border-border p-0 ring-0 transition-colors hover:bg-muted">
+              <button
+                type="button"
+                onClick={onShowLocation}
+                aria-label={translate('overview.openModernSite', {
+                  name: modernSiteName ?? fallbackSiteName,
+                })}
+                className="absolute inset-0 z-20 rounded-xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset focus-visible:outline-none"
+              />
+              <ModernSitePhoto
+                image={primarySite?.image}
+                placeName={modernSiteName ?? fallbackSiteName}
+                locale={locale}
+                isLoading={modernSitesQuery.isLoading}
+              />
+              <div className="pointer-events-none relative z-30 flex flex-col gap-1 p-4">
+                {primarySite?.image
+                  ? (
+                    <ModernSitePhotoCredit
+                      image={primarySite.image}
+                      className="pointer-events-auto mb-2"
+                    />
+                  )
+                  : null}
+                <span className="block font-serif text-2xl leading-tight font-medium break-words text-foreground">
+                  {modernSiteName ??
+                    (modernSitesQuery.isLoading ? translate('loading') : fallbackSiteName)}
+                </span>
+                <span className="mt-2 flex items-center gap-2">
+                  <ConfidenceBadge confidence={identification.confidence} />
+                  <span className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground">
+                    {translate('candidatesCount', { count: identificationCount })}
+                  </span>
+                  <ChevronRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
+              </div>
+            </Card>
+          </section>
+        )
+        : null}
+
       {biblicalContext
         ? (
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-3" data-testid="biblical-context">
             <SectionEyebrow>{translate('overview.biblicalContext')}</SectionEyebrow>
             <p className="font-reading text-[15px] leading-7 text-foreground">
               {biblicalContext}
@@ -210,34 +287,6 @@ export function OverviewTab({
             </p>
           )
           : null}
-
-      {identification
-        ? (
-          <button
-            type="button"
-            onClick={onShowLocation}
-            className="group block w-full rounded-xl border border-border bg-card p-4 text-left transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            <span className={sectionEyebrowClassName}>
-              {translate('overview.onTheMap')}
-            </span>
-            <span className="mt-1 block font-serif text-2xl leading-tight font-medium break-words text-foreground">
-              {modernSiteName ??
-                (modernSitesQuery.isLoading ? translate('loading') : fallbackSiteName)}
-            </span>
-            <span className="mt-3 flex items-center gap-2">
-              <ConfidenceBadge confidence={identification.confidence} />
-              <span className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground">
-                {translate('candidatesCount', { count: identificationCount })}
-              </span>
-              <ChevronRight
-                aria-hidden
-                className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-              />
-            </span>
-          </button>
-        )
-        : null}
 
       {isMapped && testamentTotal > 0
         ? (

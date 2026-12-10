@@ -13,7 +13,6 @@ import {
   type BookTestament,
 } from '@/domains/places';
 import { Separator } from '@/shared/components/ui/separator';
-import { Skeleton } from '@/shared/components/ui/skeleton';
 import {
   Tabs,
   TabsContent,
@@ -68,10 +67,6 @@ export function PlacePanel({
   const booksById = useMemo(
     () => new Map((booksQuery.data ?? []).map((book) => [book.id, book])),
     [booksQuery.data],
-  );
-  const bookCount = useMemo(
-    () => new Set(references.map((reference) => reference.bookId)).size,
-    [references],
   );
   const testaments = useMemo(() => {
     const covered = new Set<BookTestament>();
@@ -166,72 +161,21 @@ export function PlacePanel({
               </div>
             </div>
 
+            <div data-testid="place-panel-tabs" className="shrink-0 bg-surface">
+              <div className="mx-4 pt-3">
+                <TabsList variant="line" className="w-full justify-start">
+                  <TabsTrigger value="overview">{translate('tabs.overview')}</TabsTrigger>
+                  <TabsTrigger value="references">{translate('tabs.references')}</TabsTrigger>
+                  <TabsTrigger value="location">{translate('tabs.location')}</TabsTrigger>
+                </TabsList>
+                <Separator />
+              </div>
+            </div>
+
             <div
               data-testid="place-panel-scroll"
               className="app-scrollbar min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
             >
-              {referencesQuery.isError
-                ? null
-                : (
-                  <div className="mx-4 mt-4 border-y border-border">
-                    <div className="flex">
-                      <div data-testid="stat-references" className="min-w-0 flex-1 py-4 pr-4">
-                        {referencesQuery.isLoading
-                          ? (
-                            <div aria-busy="true" className="flex flex-col gap-2">
-                              <Skeleton className="h-9 w-16 rounded-md" />
-                              <Skeleton className="h-3 w-24 rounded-md" />
-                            </div>
-                          )
-                          : (
-                            <>
-                              <p className="font-serif text-4xl leading-none tracking-tight text-foreground">
-                                {references.length}
-                              </p>
-                              <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
-                                {translate('stats.verseReferences', { count: references.length })}
-                              </p>
-                            </>
-                          )}
-                      </div>
-                      <div aria-hidden className="my-5 w-px shrink-0 bg-border" />
-                      <div
-                        data-testid="stat-books"
-                        className="min-w-0 flex-1 py-4 pl-4"
-                      >
-                        {referencesQuery.isLoading
-                          ? (
-                            <div aria-busy="true" className="flex flex-col gap-2">
-                              <Skeleton className="h-9 w-12 rounded-md" />
-                              <Skeleton className="h-3 w-20 rounded-md" />
-                            </div>
-                          )
-                          : (
-                            <>
-                              <p className="font-serif text-4xl leading-none tracking-tight text-foreground">
-                                {bookCount}
-                              </p>
-                              <p className="mt-2 text-[13px] leading-5 font-medium text-muted-foreground">
-                                {translate('stats.bibleBooks', { count: bookCount })}
-                              </p>
-                            </>
-                          )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-              <div data-testid="place-panel-tabs" className="sticky top-0 z-10 bg-surface">
-                <div className="mx-4 pt-1">
-                  <TabsList variant="line" className="w-full justify-start">
-                    <TabsTrigger value="overview">{translate('tabs.overview')}</TabsTrigger>
-                    <TabsTrigger value="references">{translate('tabs.references')}</TabsTrigger>
-                    <TabsTrigger value="location">{translate('tabs.location')}</TabsTrigger>
-                  </TabsList>
-                  <Separator />
-                </div>
-              </div>
-
               {journeyGuide
                 ? (
                   <div className="px-4 pt-4 pb-1">

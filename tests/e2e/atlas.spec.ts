@@ -300,7 +300,7 @@ test('English place panel shows the editorial header and stats on /', async ({ p
   await expect(panel.getByText('35.2342, 31.7767')).toHaveCount(0);
   await expect(panel.getByText('Coordinates', { exact: true })).toHaveCount(0);
 
-  await panel.getByRole('button', { name: /1 candidate/ }).click();
+  await panel.getByTestId('overview-modern-site').getByRole('button').click();
 
   await expect(panel.getByText('35.2342, 31.7767')).toBeVisible();
   await expect(panel.getByText('Coordinates', { exact: true })).toBeVisible();
@@ -689,6 +689,8 @@ test('panel location tab resolves the modern identification for Jericho', async 
   await expect(modernIdentification.getByText('Modern site', { exact: true })).toBeVisible();
   await expect(modernIdentification).toContainText('Tell es Sultan');
   await expect(modernIdentification).toContainText('High');
+  await expect(modernIdentification.getByTestId('modern-photo')).toHaveCount(0);
+
   await expect(candidate).toHaveCount(0);
   await expect(panel.getByText('Other proposals', { exact: true })).toHaveCount(0);
 
@@ -699,6 +701,41 @@ test('panel location tab resolves the modern identification for Jericho', async 
   expect(sectionOrder).toEqual(['location-confidence', 'location-coordinates']);
 });
 
+test('overview shows stats and the modern site photo card', async ({ page }) => {
+  await page.goto('/?place=jericho-1');
+
+  const panel = page.getByRole('complementary');
+  const card = panel.getByTestId('overview-modern-site');
+
+  await expect(card).toBeVisible();
+  await expect(panel.getByTestId('stat-references')).toContainText('Verses referenced');
+  await expect(panel.getByTestId('stat-books')).toContainText('Books referenced');
+  await expect(card.getByTestId('modern-photo').locator('img')).toHaveAttribute(
+    'src',
+    /geo\/images\/512\//u,
+  );
+  await expect(card).toContainText('Modern site');
+  await expect(card).toContainText('Tell es Sultan');
+  await expect(card).toContainText('High confidence');
+  await expect(card.getByRole('link', { name: /Wikimedia Commons/u })).toHaveAttribute(
+    'href',
+    /commons\.wikimedia\.org/u,
+  );
+
+  const order = await panel
+    .locator('[data-testid="stat-references"], [data-testid="overview-modern-site"], [data-testid="biblical-context"]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
+  expect(order).toEqual(['stat-references', 'overview-modern-site', 'biblical-context']);
+
+  await card.click();
+  await expect(panel.getByRole('tab', { name: 'Location' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(panel.getByTestId('modern-identification')).toBeVisible();
+  await expect(panel.getByTestId('stat-references')).toHaveCount(0);
+});
+
 test('panel location tab exposes identification and scoring accordions', async ({ page }) => {
   await page.goto('/?place=ur-1');
 
@@ -707,11 +744,12 @@ test('panel location tab exposes identification and scoring accordions', async (
   await panel.getByRole('tab', { name: 'Location' }).click();
 
   const scrollArea = panel.getByTestId('place-panel-scroll');
-  const stickyTabs = panel.getByTestId('place-panel-tabs');
+  const tabs = panel.getByTestId('place-panel-tabs');
   const widthBefore = await scrollArea.evaluate((element) => element.clientWidth);
   await expect(scrollArea).toHaveCSS('scrollbar-gutter', 'stable');
-  await expect(scrollArea.getByTestId('stat-references')).toBeVisible();
-  await expect(stickyTabs).toHaveCSS('position', 'sticky');
+  await expect(scrollArea.getByTestId('stat-references')).toHaveCount(0);
+  await expect(tabs).toBeVisible();
+  await expect(scrollArea.getByTestId('place-panel-tabs')).toHaveCount(0);
 
   const chosenTrigger = panel.getByRole('button', {
     name: 'How this location was chosen',

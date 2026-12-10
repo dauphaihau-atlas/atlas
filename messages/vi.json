@@ -136,7 +136,9 @@
       "otherProposals": "Các đề xuất khác",
       "alternatives": "{count} phương án khác",
       "source": "Nguồn",
-      "openSourceRecord": "Mở bản ghi nguồn"
+      "openSourceRecord": "Mở bản ghi nguồn",
+      "photoAlt": "Ảnh của {place}",
+      "photoCredit": "Ảnh: {credit}"
     },
     "loading": "Đang tải…",
     "loadError": "Không tải được dữ liệu này.",
@@ -167,6 +169,7 @@
       "footprint": "Phân bố Kinh Thánh",
       "biblicalContext": "Bối cảnh Kinh Thánh",
       "onTheMap": "Địa danh hiện đại",
+      "openModernSite": "Mở {name} trong tab Vị trí",
       "topBooks": "Sách nhắc đến nhiều",
       "browseReferences": "Xem tất cả tham chiếu",
       "journeys": "Hành trình qua đây",
