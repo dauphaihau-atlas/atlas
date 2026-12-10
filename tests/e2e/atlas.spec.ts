@@ -647,7 +647,7 @@ test('panel location tab lists candidates for Libnah', async ({ page }) => {
   await expect(candidates).toHaveCount(6);
 
   const modern = panel.getByTestId('modern-identification');
-  await expect(modern).toContainText('Modern identification');
+  await expect(modern).toContainText('Modern site');
   await expect(modern).toContainText('Tell Bornat');
   await expect(modern).toContainText('Medium');
 
@@ -686,7 +686,7 @@ test('panel location tab resolves the modern identification for Jericho', async 
   const modernIdentification = panel.getByTestId('modern-identification');
   const candidate = panel.getByTestId('candidate');
 
-  await expect(modernIdentification.getByText('Modern identification', { exact: true })).toBeVisible();
+  await expect(modernIdentification.getByText('Modern site', { exact: true })).toBeVisible();
   await expect(modernIdentification).toContainText('Tell es Sultan');
   await expect(modernIdentification).toContainText('High');
   await expect(candidate).toHaveCount(0);

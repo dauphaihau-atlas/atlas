@@ -156,7 +156,7 @@
     "candidates": "Candidates",
     "candidatesCount": "{count, plural, =0 {No candidate locations} one {# candidate location} other {# candidate locations}}",
     "primary": "Primary",
-    "modernIdentification": "Modern identification",
+    "modernIdentification": "Modern site",
     "tabs": {
       "overview": "Overview",
       "references": "References",
