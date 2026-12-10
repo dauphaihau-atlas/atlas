@@ -47,7 +47,7 @@
     "allBooks": "Tất cả sách Kinh Thánh",
     "noBooks": "Không tìm thấy sách",
     "countsNote": "Số lượng tính theo khung nhìn, tìm kiếm và các bộ lọc khác.",
-    "confidence": "Mức độ xác định vị trí",
+    "confidence": "Độ tin cậy của vị trí",
     "confidenceLevels": {
       "high": "Cao",
       "medium": "Trung bình",
@@ -78,7 +78,7 @@
     "placesLoadError": "Không tải được địa danh.",
     "mapKey": {
       "label": "Chú giải bản đồ",
-      "confidenceIntro": "Màu của mỗi điểm thể hiện mức độ xác định vị trí.",
+      "confidenceIntro": "Màu của mỗi điểm thể hiện độ tin cậy của vị trí.",
       "support": {
         "high": "Căn cứ vững chắc",
         "medium": "Có một phần căn cứ",
@@ -116,8 +116,8 @@
     "coordinates": "Tọa độ",
     "location": {
       "single": "Nguồn dữ liệu chỉ định vị địa danh này tại một điểm.",
-      "confidence": "Mức độ xác định vị trí",
-      "howChosen": "Cách xác định vị trí này",
+      "confidence": "Độ tin cậy của vị trí",
+      "howChosen": "Cơ sở định vị địa danh này",
       "identificationChain": "Chuỗi nhận diện",
       "identificationScore": "Điểm nhận diện {score}",
       "mapPointRole": "Điểm này trên bản đồ",
@@ -125,12 +125,12 @@
       "mapPointRoleDescription": "OpenBible biểu diễn ứng viên này bằng một tọa độ điểm.",
       "coordinatePrecision": "Độ chính xác tọa độ",
       "precisionMeters": "Khoảng {meters} m",
-      "notSpecified": "Không xác định",
+      "notSpecified": "Không rõ",
       "coordinatePrecisionDescription": "Ước lượng của OpenBible cho tọa độ tham chiếu hiện đại, không phải bằng chứng rằng địa danh Kinh Thánh nằm ở đây.",
       "coordinateSource": "Nguồn tọa độ",
-      "confidenceScoring": "Cách tính mức xác định",
+      "confidenceScoring": "Cách tính độ tin cậy và nguồn",
       "mappedLocationScore": "Điểm khớp vị trí trong OpenBible",
-      "scoringExplanation": "Điểm khớp vị trí kết hợp mức xác định của OpenBible với phần điều chỉnh khi đối chiếu vị trí. Đây là chi tiết mô hình của OpenBible, không phải phiếu bầu của người dùng hay số câu Kinh Thánh.",
+      "scoringExplanation": "Điểm khớp vị trí kết hợp độ tin cậy của OpenBible với phần điều chỉnh khi đối chiếu vị trí. Đây là chi tiết mô hình của OpenBible, không phải phiếu bầu của người dùng hay số câu Kinh Thánh.",
       "candidateScores": "Điểm vị trí tiềm năng",
       "multiple": "Điểm cao nhất trong {count} vị trí tiềm năng.",
       "otherProposals": "Các đề xuất khác",
@@ -218,7 +218,7 @@
     },
     "reading": {
       "title": "Đọc bản đồ",
-      "body": "Các điểm đánh số gộp những địa danh gần nhau; con số là số địa danh chung một vị trí. Màu điểm cho biết mức độ xác định vị trí. Chọn một nhóm để xem gần hơn, và các địa danh cùng tọa độ sẽ mở danh sách chọn. Địa danh đang chọn vẫn được làm nổi bật khi bạn kéo bản đồ."
+      "body": "Các điểm đánh số gộp những địa danh gần nhau; con số là số địa danh chung một vị trí. Màu điểm cho biết độ tin cậy của vị trí. Chọn một nhóm để xem gần hơn, và các địa danh cùng tọa độ sẽ mở danh sách chọn. Địa danh đang chọn vẫn được làm nổi bật khi bạn kéo bản đồ."
     },
     "data": {
       "title": "Dữ liệu địa danh",
