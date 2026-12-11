@@ -146,7 +146,7 @@ export function PlacePanel({
                         </>
                       )
                       : null}
-                    {typeLabels.length > 0
+                    {typeLabels.length > 2
                       ? (
                         <Tooltip>
                           <TooltipTrigger
@@ -168,7 +168,7 @@ export function PlacePanel({
                           <TooltipContent side="top">{typeLabelFull}</TooltipContent>
                         </Tooltip>
                       )
-                      : <span>{placeTypeLabel(translateType, 'unknown')}</span>}
+                      : <span>{typeLabels.length > 0 ? typeLabelVisible : placeTypeLabel(translateType, 'unknown')}</span>}
                     {testament && !booksQuery.isLoading && !referencesQuery.isLoading
                       ? (
                         <>

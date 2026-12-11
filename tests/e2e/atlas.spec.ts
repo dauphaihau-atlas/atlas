@@ -299,6 +299,19 @@ test('place header caps types at two and reveals the rest on hover', async ({ pa
   await expect(page.getByRole('tooltip')).toHaveText('Settlement / Region / River');
 });
 
+test('place header shows up to two types without a tooltip', async ({ page }) => {
+  await page.goto('/?place=atharim');
+
+  const panel = page.getByRole('complementary');
+  const label = panel.getByText('Settlement/Road', { exact: true });
+
+  await expect(label).toBeVisible();
+
+  await label.hover();
+
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+});
+
 test.describe('touch tooltip', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
