@@ -67,6 +67,51 @@ function categoryFor(types: readonly string[]): PlaceCategory {
   return 'landmark';
 }
 
+const PLACE_TYPE_PRECEDENCE = [
+  'settlement',
+  'region',
+  'district in settlement',
+  'people group',
+  'mountain range',
+  'body of water',
+  'river',
+  'wadi',
+  'spring',
+  'well',
+  'pool',
+  'ford',
+  'canal',
+  'mountain',
+  'mountain ridge',
+  'mountain pass',
+  'valley',
+  'hill',
+  'island',
+  'natural area',
+  'forest',
+  'garden',
+  'field',
+  'promontory',
+  'cliff',
+  'rock',
+  'tree',
+  'gate',
+  'road',
+  'fortification',
+  'structure',
+  'hall',
+  'room',
+  'altar',
+  'campsite',
+  'mine',
+  'stone heap',
+  'special',
+] as const;
+
+function primaryTypeFor(types: readonly string[]): string {
+  return PLACE_TYPE_PRECEDENCE.find((type) => types.includes(type)) ?? types[0]!;
+}
+
 function confidenceFor(score: number): IdentificationConfidence {
   if (score >= 500) {
     return 'high';
@@ -295,6 +340,8 @@ function placeFromAncient(
       name: { en: name },
       alternativeNames: alternativeNamesFor(ancient, name),
       category: categoryFor(ancient.types),
+      types: [...ancient.types],
+      primaryType: primaryTypeFor(ancient.types),
       tier,
       identifications: candidates.map((candidate) => candidate.identification),
       externalIds: hasExternalIds ? externalIds : undefined,

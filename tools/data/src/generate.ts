@@ -76,6 +76,8 @@ function canonicalSharedSource(source: PlacesSource): string {
       slug: place.slug,
       name: place.name,
       category: place.category,
+      types: place.types,
+      primaryType: place.primaryType,
       tier: place.tier,
       externalIds: place.externalIds,
       alternativeNames: place.alternativeNames ?? [],
@@ -230,6 +232,8 @@ function buildFeatureCollection(
           name,
           alternativeNames,
           category: place.category,
+          types: place.types,
+          primaryType: place.primaryType,
           tier: place.tier,
           identification: {
             id: identification.id,
@@ -340,6 +344,8 @@ function buildPendingArtifact(
       slug: place.slug,
       name: place.name[locale] ?? place.name.en,
       category: place.category,
+      types: place.types,
+      primaryType: place.primaryType,
       tier: place.tier,
     }));
 }

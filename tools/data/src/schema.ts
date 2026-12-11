@@ -4,6 +4,48 @@ import { z } from 'zod';
 export const PLACE_CATEGORIES = ['city', 'region', 'landmark', 'waterway'] as const;
 export type PlaceCategory = (typeof PLACE_CATEGORIES)[number];
 
+/** Raw OpenBible type tokens a place can carry, alphabetical. */
+export const PLACE_TYPES = [
+  'altar',
+  'body of water',
+  'campsite',
+  'canal',
+  'cliff',
+  'district in settlement',
+  'field',
+  'ford',
+  'forest',
+  'fortification',
+  'garden',
+  'gate',
+  'hall',
+  'hill',
+  'island',
+  'mine',
+  'mountain',
+  'mountain pass',
+  'mountain range',
+  'mountain ridge',
+  'natural area',
+  'people group',
+  'pool',
+  'promontory',
+  'region',
+  'river',
+  'road',
+  'rock',
+  'room',
+  'settlement',
+  'special',
+  'spring',
+  'stone heap',
+  'structure',
+  'tree',
+  'valley',
+  'wadi',
+  'well',
+] as const;
+
 /** How certain the identification of a modern site is. */
 export const IDENTIFICATION_CONFIDENCES = ['high', 'medium', 'low', 'uncertain'] as const;
 export type IdentificationConfidence = (typeof IDENTIFICATION_CONFIDENCES)[number];
@@ -132,6 +174,8 @@ export const placeRecordSchema = z.object({
   biblicalContext: placeContextSchema.optional(),
   keyReferenceIds: z.array(idSchema).optional(),
   category: z.enum(PLACE_CATEGORIES),
+  types: z.array(z.string().trim().min(1)).min(1),
+  primaryType: z.string().trim().min(1),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   geometry: placeGeometrySchema.optional(),
   identifications: z.array(identificationSchema),
@@ -263,6 +307,8 @@ export interface PlaceFeatureProperties {
   name: string;
   alternativeNames: string[];
   category: PlaceCategory;
+  types: string[];
+  primaryType: string;
   tier: PlaceTier;
   identification: PlaceFeatureIdentification;
 }
@@ -315,6 +361,8 @@ export interface PendingPlaceProperties {
   slug: string;
   name: string;
   category: PlaceCategory;
+  types: string[];
+  primaryType: string;
   tier: PlaceTier;
 }
 

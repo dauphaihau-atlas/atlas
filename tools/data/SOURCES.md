@@ -26,6 +26,11 @@ sources the import pipeline and the editorial files draw on.
   references and maps them to the NABRE and KPV display editions. OpenBible
   supplies no deuterocanonical references, and no editorial reference set
   remains, so those references are absent.
+- OpenBible's multi-valued `types` list is imported verbatim on every place.
+  `primaryType` is the first listed token in the adapter's precedence order, and
+  `category` (`city`, `region`, `landmark`, `waterway`) is derived from it for
+  display compatibility; filters use the raw tokens. OpenBible's `special`
+  marker is kept in `types` but is never offered as a filter.
 - The imported places carry English names only. Vietnamese display names come
   from the editorial overlay in `src/sources/place-names.vi.ts`, keyed by
   imported slug and modern-site id; unlisted records fall back to English.

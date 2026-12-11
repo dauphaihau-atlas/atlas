@@ -90,6 +90,8 @@ describe('openBibleToPlacesSource', () => {
     expect(place.name.en).toBe('Testville');
     expect(place.alternativeNames).toEqual(['Test Town']);
     expect(place.category).toBe('city');
+    expect(place.types).toEqual(['settlement']);
+    expect(place.primaryType).toBe('settlement');
     expect(place.externalIds).toEqual({
       openbible: 'a000001',
       wikidata: 'Q123',
@@ -144,6 +146,40 @@ describe('openBibleToPlacesSource', () => {
     const place = source.places.find((entry) => entry.slug === 'lost-place')!;
     expect(place.identifications).toEqual([]);
     expect(place.category).toBe('region');
+    expect(place.types).toEqual(['region']);
+    expect(place.primaryType).toBe('region');
+  });
+
+  test('derives primaryType from the type precedence and keeps the raw types', () => {
+    const typed: OpenBibleSnapshot = {
+      ...snapshot,
+      ancient: snapshot.ancient.map((ancient) => (
+        ancient.id === 'a000001'
+          ? { ...ancient, types: ['region', 'river', 'settlement', 'special'] }
+          : ancient
+      )),
+    };
+    const place = openBibleToPlacesSource(typed).places
+      .find((entry) => entry.slug === 'testville-1')!;
+
+    expect(place.types).toEqual(['region', 'river', 'settlement', 'special']);
+    expect(place.primaryType).toBe('settlement');
+    expect(place.category).toBe('city');
+  });
+
+  test('keeps a place whose only type is outside the vocabulary', () => {
+    const typed: OpenBibleSnapshot = {
+      ...snapshot,
+      ancient: snapshot.ancient.map((ancient) => (
+        ancient.id === 'a000001' ? { ...ancient, types: ['cave'] } : ancient
+      )),
+    };
+    const place = openBibleToPlacesSource(typed).places
+      .find((entry) => entry.slug === 'testville-1')!;
+
+    expect(place.types).toEqual(['cave']);
+    expect(place.primaryType).toBe('cave');
+    expect(place.category).toBe('landmark');
   });
 
   test('builds one reference per OSIS verse with mapped places', () => {

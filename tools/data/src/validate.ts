@@ -1,5 +1,6 @@
 import {
   PLACE_LOCALES,
+  PLACE_TYPES,
   placesSourceSchema,
   type Book,
   type Journey,
@@ -252,6 +253,23 @@ export function validateSource(input: unknown): ValidatedPlacesSource {
     throw new Error(`Invalid place source:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
   }
 
+  const knownTypes = new Set<string>(PLACE_TYPES);
+  const unknownTypes: string[] = [];
+  for (const place of places) {
+    for (const type of place.types) {
+      if (!knownTypes.has(type)) {
+        unknownTypes.push(`places (${place.slug}).types: unknown type "${type}"`);
+      }
+    }
+  }
+  if (unknownTypes.length > 0) {
+    console.warn(
+      `Warning: place types outside the OpenBible vocabulary:\n${
+        unknownTypes.map((warning) => `  - ${warning}`).join('\n')
+      }`,
+    );
+  }
+
   return {
     modernSites, places, books, references, journeyEras, journeys,
   };
@@ -282,6 +300,7 @@ export function summarizeSource(source: PlacesSource): string {
   const byConfidence = {
     high: 0, medium: 0, low: 0, uncertain: 0,
   };
+  const byPrimaryType = new Map<string, number>();
   let mapped = 0;
   let pending = 0;
   let lines = 0;
@@ -289,6 +308,7 @@ export function summarizeSource(source: PlacesSource): string {
 
   for (const place of source.places) {
     byCategory[place.category] += 1;
+    byPrimaryType.set(place.primaryType, (byPrimaryType.get(place.primaryType) ?? 0) + 1);
     identifications += place.identifications.length;
     if (isMappedPlace(place)) {
       mapped += 1;
@@ -306,7 +326,15 @@ export function summarizeSource(source: PlacesSource): string {
 
   const categories = `cities ${byCategory.city}, regions ${byCategory.region}, landmarks ${byCategory.landmark}, waterways ${byCategory.waterway}`;
   const confidences = `high ${byConfidence.high}, medium ${byConfidence.medium}, low ${byConfidence.low}, uncertain ${byConfidence.uncertain}`;
-  return `${source.places.length} places (${mapped} mapped, ${pending} pending, ${lines} lines), ${identifications} identifications, ${source.modernSites.length} modern sites; ${categories}; confidence: ${confidences}; ${source.books.length} books, ${source.references.length} references, ${source.journeys.length} journeys`;
+  const knownTypeSet = new Set<string>(PLACE_TYPES);
+  const orderedTypes = [
+    ...PLACE_TYPES.filter((type) => byPrimaryType.has(type)),
+    ...[...byPrimaryType.keys()].filter((type) => !knownTypeSet.has(type)).sort(),
+  ];
+  const types = orderedTypes.length > 0
+    ? orderedTypes.map((type) => `${type} ${byPrimaryType.get(type)!}`).join(', ')
+    : 'none';
+  return `${source.places.length} places (${mapped} mapped, ${pending} pending, ${lines} lines), ${identifications} identifications, ${source.modernSites.length} modern sites; ${categories}; types: ${types}; confidence: ${confidences}; ${source.books.length} books, ${source.references.length} references, ${source.journeys.length} journeys`;
 }
 
 if (import.meta.main) {

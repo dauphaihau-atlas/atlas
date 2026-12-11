@@ -359,13 +359,17 @@ describe('place artifacts', () => {
       status: 'identified',
       confidence: 'medium',
     });
+    expect(feature.properties.types).toEqual(['region']);
+    expect(feature.properties.primaryType).toBe('region');
     expect(Object.keys(feature.properties).sort()).toEqual([
       'alternativeNames',
       'category',
       'identification',
       'name',
+      'primaryType',
       'slug',
       'tier',
+      'types',
     ]);
 
     const detail = details(out, 'en')['beta']!;
@@ -411,7 +415,12 @@ describe('place artifacts', () => {
     expect(out.manifest.counts.pending).toBe(1);
     expect(pending(out, 'en')).toEqual([
       {
-        slug: 'gamma', name: 'Gamma', category: 'landmark', tier: 3,
+        slug: 'gamma',
+        name: 'Gamma',
+        category: 'landmark',
+        types: ['cliff'],
+        primaryType: 'cliff',
+        tier: 3,
       },
     ]);
     expect(pending(out, 'vi')[0]!.name).toBe('Ga-ma');

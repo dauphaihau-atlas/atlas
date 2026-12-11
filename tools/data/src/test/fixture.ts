@@ -48,6 +48,8 @@ export const FIXTURE_PLACES: PlaceRecord[] = [
     },
     keyReferenceIds: ['ref-alpha'],
     category: 'city',
+    types: ['settlement'],
+    primaryType: 'settlement',
     tier: 1,
     identifications: [
       {
@@ -71,6 +73,8 @@ export const FIXTURE_PLACES: PlaceRecord[] = [
     slug: 'beta',
     name: { en: 'Beta' },
     category: 'region',
+    types: ['region'],
+    primaryType: 'region',
     tier: 2,
     identifications: [
       {
@@ -93,6 +97,8 @@ export const FIXTURE_PLACES: PlaceRecord[] = [
     slug: 'gamma',
     name: { vi: 'Ga-ma', en: 'Gamma' },
     category: 'landmark',
+    types: ['cliff'],
+    primaryType: 'cliff',
     tier: 3,
     identifications: [],
   },
@@ -100,6 +106,8 @@ export const FIXTURE_PLACES: PlaceRecord[] = [
     slug: 'river',
     name: { vi: 'Sông', en: 'River' },
     category: 'waterway',
+    types: ['river'],
+    primaryType: 'river',
     tier: 2,
     geometry: { type: 'LineString', coordinates: [[35.4, 31], [35.5, 32]] },
     identifications: [],

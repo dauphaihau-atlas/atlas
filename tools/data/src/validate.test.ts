@@ -1,4 +1,6 @@
-import { describe, expect, test } from 'bun:test';
+import {
+  describe, expect, spyOn, test,
+} from 'bun:test';
 
 import {
   bookSchema,
@@ -38,6 +40,8 @@ const validPlace: PlaceRecord = {
   slug: 'test-place',
   name: { vi: 'Nơi thử', en: 'Test place' },
   category: 'city',
+  types: ['settlement'],
+  primaryType: 'settlement',
   tier: 1,
   identifications: [identification],
 };
@@ -157,6 +161,16 @@ describe('placeRecordSchema', () => {
     expect(placeRecordSchema.safeParse({ ...validPlace, tier: 0 }).success).toBe(false);
     expect(placeRecordSchema.safeParse({ ...validPlace, tier: 4 }).success).toBe(false);
     expect(placeRecordSchema.safeParse({ ...validPlace, tier: 1.5 }).success).toBe(false);
+  });
+
+  test('requires at least one non-empty type and a primary type', () => {
+    expect(placeRecordSchema.safeParse({ ...validPlace, types: [] }).success).toBe(false);
+    expect(placeRecordSchema.safeParse({ ...validPlace, types: ['  '] }).success).toBe(false);
+    expect(placeRecordSchema.safeParse({ ...validPlace, types: undefined }).success).toBe(false);
+    expect(placeRecordSchema.safeParse({ ...validPlace, primaryType: '' }).success).toBe(false);
+    expect(placeRecordSchema.safeParse({ ...validPlace, primaryType: undefined }).success).toBe(
+      false,
+    );
   });
 
   test('rejects a missing or empty locale name', () => {
@@ -325,6 +339,26 @@ describe('validateSource', () => {
     expect(summarizeSource(withPending)).toContain(
       '5 places (2 mapped, 2 pending, 1 lines), 3 identifications, 2 modern sites',
     );
+    expect(summarizeSource(FIXTURE_SOURCE)).toContain(
+      'types: cliff 1, region 1, river 1, settlement 1',
+    );
+  });
+
+  test('warns about a type outside the vocabulary without failing', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const source = validateSource({
+        modernSites: [modernSite],
+        places: [{ ...validPlace, types: ['cave'], primaryType: 'cave' }],
+      });
+
+      expect(source.places).toHaveLength(1);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('unknown type "cave"'));
+      expect(summarizeSource(source)).toContain('types: cave 1');
+    }
+    finally {
+      warn.mockRestore();
+    }
   });
 
   test('accepts a place with no identifications as pending and geometry without identifications', () => {
