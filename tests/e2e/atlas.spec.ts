@@ -117,6 +117,25 @@ async function activateTab(tab: Locator) {
   await tab.press('Enter');
 }
 
+/**
+ * Select place types in the filter panel. Each selection keeps the popup open,
+ * so every label is applied before the popup is dismissed.
+ */
+async function selectPlaceTypes(dialog: Locator, ...labels: string[]) {
+  const combobox = dialog.getByRole('combobox', { name: 'Place types' });
+
+  await combobox.click();
+
+  for (const label of labels) {
+    await dialog
+      .page()
+      .getByRole('option', { name: new RegExp(`^${label}\\b`) })
+      .click();
+  }
+
+  await combobox.press('Escape');
+}
+
 test('English atlas defaults to the place list without selecting a place', async ({ page }) => {
   await page.goto('/');
 
@@ -267,6 +286,42 @@ test('atlas hydrates without hydration warnings', async ({ page }) => {
   expect(hydrationErrors).toEqual([]);
 });
 
+test('place header caps types at two and reveals the rest on hover', async ({ page }) => {
+  await page.goto('/?place=migron-1');
+
+  const panel = page.getByRole('complementary');
+  const label = panel.getByText('Settlement/Region/...', { exact: true });
+
+  await expect(label).toBeVisible();
+
+  await label.hover();
+
+  await expect(page.getByRole('tooltip')).toHaveText('Settlement / Region / River');
+});
+
+test.describe('touch tooltip', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('tapping the type badge opens its tooltip', async ({ page }) => {
+    await page.goto('/?place=migron-1');
+
+    const label = page
+      .getByText('Settlement/Region/...', { exact: true })
+      .filter({ visible: true });
+
+    await expect(label).toBeVisible();
+
+    const box = await label.boundingBox();
+    const centerX = (box?.x ?? 0) + ((box?.width ?? 0) / 2);
+    const centerY = (box?.y ?? 0) + ((box?.height ?? 0) / 2);
+
+    await page.touchscreen.tap(centerX, centerY);
+
+    await expect(page.getByRole('tooltip').filter({ visible: true }))
+      .toHaveText('Settlement / Region / River');
+  });
+});
+
 test('English place panel shows the editorial header and stats on /', async ({ page }) => {
   await page.goto('/?place=jerusalem');
 
@@ -275,7 +330,7 @@ test('English place panel shows the editorial header and stats on /', async ({ p
 
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-family', /Literata|literata/i);
-  await expect(panel.getByText('City', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Settlement', { exact: true })).toBeVisible();
   await expect(panel.getByText('Old & New Testament', { exact: true })).toBeVisible();
 
   const referencesStat = panel.getByTestId('stat-references');
@@ -380,7 +435,7 @@ test('Vietnamese locale renders diacritics with the local Vietnamese-first stack
 
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-family', /Literata/i);
-  await expect(panel.getByText('Thành phố', { exact: true })).toHaveCSS(
+  await expect(panel.getByText('Khu định cư', { exact: true })).toHaveCSS(
     'font-family',
     /Be Vietnam Pro|beVietnamPro|be-vietnam-pro/i,
   );
@@ -440,7 +495,7 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.getByRole('heading', { name: 'Giê-ru-sa-lem' })).toBeVisible();
-  await expect(panel.getByText('Thành phố', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Khu định cư', { exact: true })).toBeVisible();
   await expect(panel.getByText('Cựu & Tân Ước', { exact: true })).toBeVisible();
   await expect(panel.getByText('Bối cảnh Kinh Thánh', { exact: true })).toBeVisible();
   await expect(panel.getByRole('link', { name: /2 Sm 5:5/ })).toBeVisible();
@@ -1120,10 +1175,6 @@ test('filter panel exposes facet fields and closes with its close button', async
   const buttons = dialog.getByRole('button');
 
   for (const label of [
-    'Settlement',
-    'Region',
-    'Other feature',
-    'Waterway',
     'High',
     'Medium',
     'Low',
@@ -1137,7 +1188,7 @@ test('filter panel exposes facet fields and closes with its close button', async
     await expect(chip).toHaveText(label);
   }
 
-  for (const group of ['Testament', 'Location confidence', 'Place types']) {
+  for (const group of ['Testament', 'Location confidence']) {
     const chip = dialog
       .getByRole('group', { name: group })
       .getByRole('button', { name: 'All', exact: true });
@@ -1145,6 +1196,14 @@ test('filter panel exposes facet fields and closes with its close button', async
     await expect(chip).toBeVisible();
     await expect(chip).toHaveText('All');
   }
+
+  const placeTypes = dialog.getByRole('combobox', { name: 'Place types' });
+  await expect(placeTypes).toBeVisible();
+  await expect(placeTypes).toHaveAttribute('placeholder', 'All');
+  await placeTypes.click();
+  await expect(page.getByRole('option', { name: /^Settlement 920 places/ })).toBeVisible();
+  await expect(page.getByRole('option', { name: /^Gate 26 places/ })).toBeVisible();
+  await placeTypes.press('Escape');
 
   await expect(dialog.getByRole('button', { name: /^Show 1,335 places/ })).toBeVisible();
 
@@ -1168,23 +1227,23 @@ test('applying a category filters the map and shows a removable chip', async ({ 
   const dialog = page.getByRole('dialog', { name: 'Filters' });
   await expect(dialog).toBeVisible();
 
-  await dialog.getByRole('button', { name: /^Other feature/ }).click();
+  await selectPlaceTypes(dialog, 'Gate');
 
-  const showButton = dialog.getByRole('button', { name: /^Show 199 places/ });
+  const showButton = dialog.getByRole('button', { name: /^Show 26 places/ });
   await expect(showButton).toBeEnabled();
   await showButton.click();
 
-  await expect(page).toHaveURL(/type=landmark/);
+  await expect(page).toHaveURL(/type=gate/);
   await expect(dialog).toBeHidden();
 
   const chips = page.getByRole('group', { name: 'Active filters' });
   await expect(chips).toBeVisible();
   await expect(chips.getByTestId('filter-chip')).toHaveCount(1);
-  await expect(chips.getByTestId('filter-chip')).toContainText('Other feature');
+  await expect(chips.getByTestId('filter-chip')).toContainText('Gate');
   await expect(chips.getByTestId('filter-chip')).toContainText('Place types');
   await expect(filtersButton).toHaveAccessibleName(/^Filters\b.*\b1\b/);
 
-  await chips.getByRole('button', { name: 'Remove Other feature' }).click();
+  await chips.getByRole('button', { name: 'Remove Place types' }).click();
 
   await expect(page).not.toHaveURL(/type=/);
   await expect(chips).toHaveCount(0);
@@ -1203,14 +1262,14 @@ test('applying a category and confidence combines both filters', async ({ page }
   const dialog = page.getByRole('dialog', { name: 'Filters' });
   await expect(dialog).toBeVisible();
 
-  await dialog.getByRole('button', { name: /^Settlement/ }).click();
+  await selectPlaceTypes(dialog, 'Settlement');
   await dialog.getByRole('button', { name: /^Medium/ }).click();
 
   const showButton = dialog.getByRole('button', { name: /^Show 291 places/ });
   await expect(showButton).toBeEnabled();
   await showButton.click();
 
-  await expect(page).toHaveURL(/type=city/);
+  await expect(page).toHaveURL(/type=settlement/);
   await expect(page).toHaveURL(/confidence=medium/);
   await expect(dialog).toBeHidden();
 
@@ -1266,22 +1325,22 @@ test('testament and category filters combine into a single place result', async 
   await expect(dialog).toBeVisible();
 
   await dialog.getByRole('button', { name: /^Old Testament/ }).click();
-  await dialog.getByRole('button', { name: /^Other feature/ }).click();
+  await selectPlaceTypes(dialog, 'Gate');
 
-  const showButton = dialog.getByRole('button', { name: /^Show 181 places/ });
+  const showButton = dialog.getByRole('button', { name: /^Show 25 places/ });
   await expect(showButton).toBeEnabled();
   await showButton.click();
 
   await expect(page).toHaveURL(/testament=old/);
-  await expect(page).toHaveURL(/type=landmark/);
+  await expect(page).toHaveURL(/type=gate/);
   await expect(dialog).toBeHidden();
 
   const chips = page.getByRole('group', { name: 'Active filters' });
   await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Old Testament' })).toBeVisible();
-  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Other feature' })).toBeVisible();
+  await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Gate' })).toBeVisible();
 
   const mapCount = page.getByTestId('map-count');
-  await expect(mapCount).toHaveText('181 places');
+  await expect(mapCount).toHaveText('25 places');
 });
 
 test('applying filters clears a selected place that no longer matches', async ({ page }) => {
@@ -1296,9 +1355,9 @@ test('applying filters clears a selected place that no longer matches', async ({
   const dialog = page.getByRole('dialog', { name: 'Filters' });
   await expect(dialog).toBeVisible();
 
-  await dialog.getByRole('button', { name: /^Region/ }).click();
+  await selectPlaceTypes(dialog, 'Region');
 
-  const showButton = dialog.getByRole('button', { name: /^Show 156 places/ });
+  const showButton = dialog.getByRole('button', { name: /^Show 186 places/ });
   await expect(showButton).toBeEnabled();
   await showButton.click();
 
@@ -1309,14 +1368,14 @@ test('applying filters clears a selected place that no longer matches', async ({
   await expect(chips.getByTestId('filter-chip').filter({ hasText: 'Region' })).toBeVisible();
 
   const mapCount = page.getByTestId('map-count');
-  await expect(mapCount).toHaveText('156 places');
+  await expect(mapCount).toHaveText('186 places');
 });
 
 test('filter panel reset only clears the draft until Show is pressed', async ({ page }) => {
-  await page.goto('/?type=landmark');
+  await page.goto('/?type=gate');
 
   const mapCount = page.getByTestId('map-count');
-  await expect(mapCount).toHaveText('199 places');
+  await expect(mapCount).toHaveText('26 places');
 
   const filtersButton = page.getByRole('button', { name: /^Filters/ });
   await expect(filtersButton).toBeEnabled();
@@ -1325,19 +1384,15 @@ test('filter panel reset only clears the draft until Show is pressed', async ({ 
   const dialog = page.getByRole('dialog', { name: 'Filters' });
   await expect(dialog).toBeVisible();
 
+  const typeChips = dialog.locator('[data-slot="combobox-chip"]');
+  await expect(typeChips).toHaveCount(1);
+
   await dialog.getByRole('button', { name: 'Reset filters' }).click();
 
   await expect(dialog).toBeVisible();
-  await expect(
-    dialog
-      .getByRole('group', { name: 'Place types' })
-      .getByRole('button', { name: 'All', exact: true }),
-  ).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page).toHaveURL(/type=landmark/);
-  await expect(mapCount).toHaveText('199 places');
+  await expect(typeChips).toHaveCount(0);
+  await expect(page).toHaveURL(/type=gate/);
+  await expect(mapCount).toHaveText('26 places');
 
   const showButton = dialog.getByRole('button', { name: /^Show 1,335 places/ });
   await expect(showButton).toBeEnabled();
