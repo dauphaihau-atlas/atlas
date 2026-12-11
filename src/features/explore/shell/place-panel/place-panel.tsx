@@ -7,12 +7,19 @@ import { useMemo, useState } from 'react';
 import { cn } from '@/shared/lib/utils';
 
 import {
+  orderPlaceTypes,
+  placeTypeLabel,
   useBooks,
   usePlaceDetails,
   useReferences,
   type BookTestament,
 } from '@/domains/places';
 import { Separator } from '@/shared/components/ui/separator';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/shared/components/ui/tooltip';
 import {
   Tabs,
   TabsContent,
@@ -45,6 +52,7 @@ export function PlacePanel({
   activeJourneyId,
 }: PlacePanelProps) {
   const translate = useTranslations('Panel');
+  const translateType = useTranslations('PlaceTypes');
   const [tab, setTab] = useState('overview');
   const isOpen = Boolean(place);
   const isMapped = place?.kind === 'mapped';
@@ -88,11 +96,17 @@ export function PlacePanel({
       : testaments.has('new')
         ? 'new'
         : undefined;
-  const category = place
-    ? place.kind === 'mapped'
-      ? place.feature.properties.category
-      : place.place.category
-    : undefined;
+  const typeLabels = place
+    ? orderPlaceTypes(
+      place.kind === 'mapped' ? place.feature.properties.types : place.place.types,
+    )
+      .filter((type) => type !== 'special')
+      .map((type) => placeTypeLabel(translateType, type))
+    : [];
+  const typeLabelFull = typeLabels.join(' / ');
+  const typeLabelVisible = typeLabels.length > 2
+    ? `${typeLabels[0]}/${typeLabels[1]}/...`
+    : typeLabels.join('/');
   const name = place
     ? place.kind === 'mapped'
       ? place.feature.properties.name
@@ -132,7 +146,29 @@ export function PlacePanel({
                         </>
                       )
                       : null}
-                    <span>{translate(`category.${category}`)}</span>
+                    {typeLabels.length > 0
+                      ? (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={(
+                              <span
+                                tabIndex={0}
+                                className="cursor-help"
+                                onPointerUp={(event) => {
+                                  if (event.pointerType !== 'mouse') {
+                                    event.currentTarget.focus();
+                                  }
+                                }}
+                              />
+                            )}
+                            aria-label={typeLabelFull}
+                          >
+                            {typeLabelVisible}
+                          </TooltipTrigger>
+                          <TooltipContent side="top">{typeLabelFull}</TooltipContent>
+                        </Tooltip>
+                      )
+                      : <span>{placeTypeLabel(translateType, 'unknown')}</span>}
                     {testament && !booksQuery.isLoading && !referencesQuery.isLoading
                       ? (
                         <>

@@ -34,6 +34,7 @@ import { useVisualViewportHeight } from '@/features/explore/shell/use-visual-vie
 import {
   matchSearchTextBand,
   normalizeSearchText,
+  placeTypeLabel,
   searchPlaces,
   type JourneyFeature,
   type JourneyFeatureCollection,
@@ -111,7 +112,7 @@ export function AtlasCommandPalette({
   onSelectJourney,
 }: AtlasCommandPaletteProps) {
   const translate = useTranslations('Header');
-  const translatePanel = useTranslations('Panel');
+  const translateType = useTranslations('PlaceTypes');
   const isDesktopViewport = useDesktopViewport();
   const visualViewportHeight = useVisualViewportHeight();
   const [query, setQuery] = useState('');
@@ -256,7 +257,7 @@ export function AtlasCommandPalette({
             : null}
         </span>
         <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-          {translatePanel(`category.${result.category}`)}
+          {placeTypeLabel(translateType, result.primaryType)}
           {result.kind === 'pending'
             ? (
               <span className="rounded-full border border-dashed border-border px-1.5 py-0.5 text-[10px] tracking-wide uppercase">

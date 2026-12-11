@@ -6,9 +6,9 @@ import { useMemo } from 'react';
 
 import {
   hasActiveFilters,
+  placeTypeLabel,
   type AtlasFilters,
   type Book,
-  type PlaceCategory,
 } from '@/domains/places';
 
 export type ActiveFilterChipsProps = {
@@ -18,12 +18,11 @@ export type ActiveFilterChipsProps = {
   onReset: () => void;
 };
 
-const CATEGORY_ORDER: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
-
 type ActiveChip = {
   key: string;
   label: string;
   value: string;
+  removeLabel?: string;
   remove: () => void;
 };
 
@@ -34,6 +33,7 @@ export function ActiveFilterChips({
   onReset,
 }: ActiveFilterChipsProps) {
   const translate = useTranslations('Filters');
+  const translateType = useTranslations('PlaceTypes');
 
   const bookName = useMemo(() => {
     if (!filters.bookId) {
@@ -88,19 +88,23 @@ export function ActiveFilterChips({
     });
   }
 
-  for (const category of CATEGORY_ORDER) {
-    if (!filters.categories.includes(category)) {
-      continue;
-    }
+  if (filters.types.length > 0) {
+    const labels = filters.types.map((type) => placeTypeLabel(translateType, type));
 
     chips.push({
-      key: `category-${category}`,
+      key: 'types',
       label: translate('placeTypes'),
-      value: translate(`types.${category}`),
-      remove: () => onChange({
-        ...filters,
-        categories: filters.categories.filter((value) => value !== category),
-      }),
+      removeLabel: translate('placeTypes'),
+      value: labels.length === 1
+        ? labels[0]!
+        : labels.length === 2
+          ? translate('typesSummaryPair', { first: labels[0], second: labels[1] })
+          : translate('typesSummaryMore', {
+            first: labels[0],
+            second: labels[1],
+            count: labels.length - 2,
+          }),
+      remove: () => onChange({ ...filters, types: [] }),
     });
   }
 
@@ -125,7 +129,7 @@ export function ActiveFilterChips({
           <button
             type="button"
             onClick={chip.remove}
-            aria-label={translate('removeFilter', { filter: chip.value })}
+            aria-label={translate('removeFilter', { filter: chip.removeLabel ?? chip.value })}
             className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X aria-hidden="true" className="size-3" />

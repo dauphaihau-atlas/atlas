@@ -1,13 +1,16 @@
 'use client';
 
 import { X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   useEffect, useMemo, useRef, useState, type ReactNode,
 } from 'react';
 
 import {
   Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
@@ -30,9 +33,11 @@ import { cn } from '@/shared/lib/utils';
 import {
   countFilterOptions,
   EMPTY_FILTERS,
+  normalizeSearchText,
+  PLACE_TYPE_ORDER,
+  placeTypeLabel,
   type AtlasFilters,
   type Book,
-  type PlaceCategory,
   type PlaceFacets,
   type PlaceFeature,
 } from '@/domains/places';
@@ -60,8 +65,6 @@ const CONFIDENCES = [
   { value: 'uncertain', label: 'confidenceLevels.uncertain' },
 ] as const;
 
-const CATEGORIES: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
-
 const sectionLabelClassName =
   'text-[13px] leading-5 font-medium text-muted-foreground';
 
@@ -70,6 +73,17 @@ type BookOption = {
   label: string;
   count: number;
 };
+
+type PlaceTypeOption = {
+  value: string;
+  label: string;
+  count: number;
+};
+
+function matchesTypeQuery(option: PlaceTypeOption, query: string) {
+  return normalizeSearchText(option.label).includes(query)
+    || normalizeSearchText(option.value).includes(query);
+}
 
 function optionClassName(pressed: boolean) {
   return cn(
@@ -110,13 +124,18 @@ export function FilterPanel({
   onApply,
 }: FilterPanelProps) {
   const translate = useTranslations('Filters');
+  const translateType = useTranslations('PlaceTypes');
+  const locale = useLocale();
   const [draft, setDraft] = useState<AtlasFilters>(appliedFilters);
+  const [typeQuery, setTypeQuery] = useState('');
   const previouslyOpen = useRef(false);
   const bookAnchor = useComboboxAnchor();
+  const typeAnchor = useComboboxAnchor();
 
   useEffect(() => {
     if (open && !previouslyOpen.current) {
       setDraft(appliedFilters);
+      setTypeQuery('');
     }
 
     previouslyOpen.current = open;
@@ -152,6 +171,46 @@ export function FilterPanel({
     ],
     [counts, sortedBooks, translate],
   );
+
+  const typeOptions = useMemo<PlaceTypeOption[]>(() => {
+    const typeCounts = counts.types;
+    const tokens = [
+      ...PLACE_TYPE_ORDER,
+      ...Object.keys(typeCounts).filter((type) => !PLACE_TYPE_ORDER.includes(type)),
+    ];
+    const collator = new Intl.Collator(locale, { sensitivity: 'base' });
+
+    return tokens
+      .map((type) => ({
+        value: type,
+        label: placeTypeLabel(translateType, type),
+        count: typeCounts[type] ?? 0,
+      }))
+      .sort(
+        (left, right) => right.count - left.count || collator.compare(left.label, right.label),
+      );
+  }, [counts, locale, translateType]);
+
+  const selectedTypeOptions = useMemo(() => {
+    const optionsByValue = new Map(typeOptions.map((option) => [option.value, option]));
+
+    return draft.types.map((type) => optionsByValue.get(type) ?? {
+      value: type,
+      label: placeTypeLabel(translateType, type),
+      count: counts.types[type] ?? 0,
+    });
+  }, [counts.types, draft.types, translateType, typeOptions]);
+
+  const visibleTypeOptions = useMemo(() => {
+    const selectedValues = new Set(draft.types);
+    const query = normalizeSearchText(typeQuery);
+
+    return typeOptions.filter((option) => (option.value !== 'special'
+      || selectedValues.has(option.value))
+      && (option.count > 0
+        || selectedValues.has(option.value)
+        || (query.length > 0 && matchesTypeQuery(option, query))));
+  }, [draft.types, typeOptions, typeQuery]);
 
   if (!open) {
     return null;
@@ -206,21 +265,16 @@ export function FilterPanel({
     });
   };
 
-  const toggleCategory = (category: PlaceCategory) => {
+  const setTypes = (options: readonly PlaceTypeOption[]) => {
     setDraft((previous) => ({
       ...previous,
-      categories: previous.categories.includes(category)
-        ? previous.categories.filter((value) => value !== category)
-        : [...previous.categories, category],
+      types: options.map((option) => option.value),
     }));
-  };
-
-  const clearCategories = () => {
-    setDraft((previous) => ({ ...previous, categories: [] }));
   };
 
   const resetDraft = () => {
     setDraft(EMPTY_FILTERS);
+    setTypeQuery('');
   };
 
   return (
@@ -342,35 +396,66 @@ export function FilterPanel({
         </FilterField>
 
         <FilterField label={translate('placeTypes')}>
-          <div
-            role="group"
-            aria-label={translate('placeTypes')}
-            className="flex flex-wrap gap-2"
-          >
-            <button
-              type="button"
-              aria-pressed={draft.categories.length === 0}
-              onClick={clearCategories}
-              className={optionClassName(draft.categories.length === 0)}
-            >
-              <span>{translate('all')}</span>
-            </button>
-            {CATEGORIES.map((category) => {
-              const pressed = draft.categories.includes(category);
+          <Combobox
+            multiple
+            items={visibleTypeOptions}
+            value={selectedTypeOptions}
+            onValueChange={setTypes}
+            isItemEqualToValue={(item, value) => item.value === value.value}
+            itemToStringLabel={(item) => item.label}
+            filter={(option, query) => {
+              const normalized = normalizeSearchText(query);
 
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={pressed}
-                  onClick={() => toggleCategory(category)}
-                  className={optionClassName(pressed)}
+              return normalized.length === 0 || matchesTypeQuery(option, normalized);
+            }}
+            onInputValueChange={setTypeQuery}
+            onOpenChange={(nextOpen, eventDetails) => {
+              if (nextOpen) {
+                return;
+              }
+
+              if (eventDetails.reason === 'item-press') {
+                eventDetails.cancel();
+                return;
+              }
+
+              setTypeQuery('');
+            }}
+            autoHighlight
+          >
+            <ComboboxChips
+              ref={typeAnchor}
+              aria-label={translate('placeTypes')}
+            >
+              {selectedTypeOptions.map((option) => (
+                <ComboboxChip
+                  key={option.value}
+                  removeLabel={translate('removeFilter', { filter: option.label })}
                 >
-                  <span>{translate(`types.${category}`)}</span>
-                </button>
-              );
-            })}
-          </div>
+                  {option.label}
+                </ComboboxChip>
+              ))}
+              <ComboboxChipsInput
+                aria-label={translate('placeTypes')}
+                placeholder={selectedTypeOptions.length === 0 ? translate('all') : undefined}
+              />
+            </ComboboxChips>
+            <ComboboxContent anchor={typeAnchor} align="start">
+              <ComboboxList>
+                {(option: PlaceTypeOption) => (
+                  <ComboboxItem key={option.value} value={option}>
+                    <span className="flex-1 truncate">{option.label}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {translate('optionCount', { count: option.count })}
+                    </span>
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+              <ComboboxEmpty className="[&:empty]:py-0">
+                {translate('noTypes')}
+              </ComboboxEmpty>
+            </ComboboxContent>
+          </Combobox>
         </FilterField>
       </div>
 

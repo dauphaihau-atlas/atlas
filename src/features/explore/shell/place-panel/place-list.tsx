@@ -9,6 +9,7 @@ import {
 import { cn } from '@/shared/lib/utils';
 
 import {
+  placeTypeLabel,
   useFacets,
   type PlaceFeature,
   type PlaceLocale,
@@ -54,6 +55,7 @@ export function PlaceList({
   onClearJourney,
 }: PlaceListProps) {
   const translate = useTranslations('Panel');
+  const translateType = useTranslations('PlaceTypes');
   const facets = useFacets().data;
   const [sort, setSort] = useState<PlaceSort>('references');
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -178,7 +180,7 @@ export function PlaceList({
                 <ul>
                   {sortedPlaces.map((feature) => {
                     const {
-                      slug, name, category, identification,
+                      slug, name, primaryType, identification,
                     } = feature.properties;
                     const referenceCount = facets?.get(slug)?.referenceCount ?? 0;
 
@@ -196,7 +198,7 @@ export function PlaceList({
                               {name}
                             </span>
                             <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                              {translate(`category.${category}`)}
+                              {placeTypeLabel(translateType, primaryType)}
                               <span aria-hidden className="mx-1.5">·</span>
                               {translate(`confidence.${identification.confidence}`)}
                             </span>
