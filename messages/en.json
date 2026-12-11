@@ -13,6 +13,7 @@
     "journeyClear": "Clear journey",
     "chooseJourney": "Choose a journey",
     "closeJourneys": "Close journeys",
+    "closeSearch": "Close search",
     "journeyStops": "{count, plural, =0 {No stops} one {# stop} other {# stops}}",
     "searchJourneys": "Search journeys…",
     "noJourneys": "No journeys found",

@@ -13,6 +13,7 @@
     "journeyClear": "Bỏ chọn hành trình",
     "chooseJourney": "Chọn hành trình",
     "closeJourneys": "Đóng hành trình",
+    "closeSearch": "Đóng tìm kiếm",
     "journeyStops": "{count, plural, =0 {Không có điểm dừng} other {# điểm dừng}}",
     "searchJourneys": "Tìm hành trình…",
     "noJourneys": "Không tìm thấy hành trình",

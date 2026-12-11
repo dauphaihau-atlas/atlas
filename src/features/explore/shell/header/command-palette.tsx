@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   useDeferredValue,
@@ -10,8 +11,10 @@ import {
 
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
+  DrawerHeader,
   DrawerTitle,
 } from '@/shared/components/ui/drawer';
 
@@ -387,9 +390,17 @@ export function AtlasCommandPalette({
               : undefined
           }
         >
-          <DrawerTitle className="sr-only">
-            {translate('commandTitle')}
-          </DrawerTitle>
+          <DrawerHeader className="flex h-16 shrink-0 flex-row items-center justify-between gap-3 border-b border-border px-5 py-0 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+            <DrawerTitle className="font-serif text-2xl leading-tight font-medium tracking-tight text-foreground">
+              {translate('commandTitle')}
+            </DrawerTitle>
+            <DrawerClose
+              aria-label={translate('closeSearch')}
+              className="-mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </DrawerClose>
+          </DrawerHeader>
           <DrawerDescription className="sr-only">
             {translate('commandDescription')}
           </DrawerDescription>
