@@ -53,6 +53,8 @@ function place(slug: string, confidence: PlaceConfidence): PlaceFeature {
       slug,
       name: slug,
       category: 'city',
+      types: ['settlement'],
+      primaryType: 'settlement',
       tier: 1,
       identification: {
         id: `identification-${slug}`,

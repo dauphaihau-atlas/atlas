@@ -1,6 +1,5 @@
 import type { BookTestament } from '../books/books-types';
 import type {
-  PlaceCategory,
   PlaceConfidence,
   PlaceFeature,
 } from '../places/places-types';
@@ -16,7 +15,7 @@ export type FilterContext = {
 
 export type FilterCounts = {
   total: number;
-  categories: Record<PlaceCategory, number>;
+  types: Record<string, number>;
   confidences: Record<PlaceConfidence, number>;
   testaments: Record<BookTestament, number>;
   books: Record<string, number>;
@@ -37,8 +36,8 @@ export function selectAtlasPlaces(
     return [];
   }
 
-  const categories = filters.categories.length > 0
-    ? new Set(filters.categories)
+  const types = filters.types.length > 0
+    ? new Set(filters.types)
     : undefined;
   const journeySlugs = context.journeySlugs;
   const query = normalizeSearchText(context.query ?? '');
@@ -46,7 +45,10 @@ export function selectAtlasPlaces(
   return places.filter((place) => {
     const properties = place.properties;
 
-    if (categories && !categories.has(properties.category)) {
+    if (
+      types
+      && !properties.types.some((type) => types.has(type))
+    ) {
       return false;
     }
 
@@ -95,11 +97,9 @@ export function countFilterOptions(
 ): FilterCounts {
   const counts: FilterCounts = {
     total: 0,
-    categories: {
-      city: 0, region: 0, landmark: 0, waterway: 0,
-    },
+    types: {},
     confidences: {
-      high: 0, medium: 0, low: 0, uncertain: 0, 
+      high: 0, medium: 0, low: 0, uncertain: 0,
     },
     testaments: { old: 0, new: 0 },
     books: {},
@@ -111,21 +111,27 @@ export function countFilterOptions(
     return counts;
   }
 
+  for (const place of allPlaces) {
+    for (const type of place.properties.types) {
+      counts.types[type] ??= 0;
+    }
+  }
+
   const facets = context.facets;
 
   if (!facets && (filters.testament || filters.bookId)) {
     return counts;
   }
 
-  const categories = filters.categories.length > 0
-    ? new Set(filters.categories)
+  const types = filters.types.length > 0
+    ? new Set(filters.types)
     : undefined;
   const journeySlugs = context.journeySlugs;
   const query = normalizeSearchText(context.query ?? '');
 
   for (const place of allPlaces) {
     const properties = place.properties;
-    const categoryMatch = !categories || categories.has(properties.category);
+    const typeMatch = !types || properties.types.some((type) => types.has(type));
     const confidenceMatch = !filters.confidence
       || properties.identification.confidence === filters.confidence;
     const journeyMatch = !journeySlugs || journeySlugs.has(properties.slug);
@@ -145,15 +151,17 @@ export function countFilterOptions(
     const bookMatch = !filters.bookId
       || facet?.bookIds.has(filters.bookId) === true;
 
-    if (categoryMatch && confidenceMatch && testamentMatch && bookMatch) {
+    if (typeMatch && confidenceMatch && testamentMatch && bookMatch) {
       counts.total += 1;
     }
 
     if (confidenceMatch && testamentMatch && bookMatch) {
-      counts.categories[properties.category] += 1;
+      for (const type of properties.types) {
+        counts.types[type] += 1;
+      }
     }
 
-    if (categoryMatch && testamentMatch && bookMatch) {
+    if (typeMatch && testamentMatch && bookMatch) {
       counts.confidences[properties.identification.confidence] += 1;
     }
 
@@ -161,13 +169,13 @@ export function countFilterOptions(
       continue;
     }
 
-    if (categoryMatch && confidenceMatch && bookMatch) {
+    if (typeMatch && confidenceMatch && bookMatch) {
       for (const testament of facet.testaments) {
         counts.testaments[testament] += 1;
       }
     }
 
-    if (categoryMatch && confidenceMatch && testamentMatch) {
+    if (typeMatch && confidenceMatch && testamentMatch) {
       for (const bookId of facet.bookIds) {
         counts.books[bookId] = (counts.books[bookId] ?? 0) + 1;
       }

@@ -33,6 +33,8 @@ function place(
       slug,
       name,
       category,
+      types: [category === 'city' ? 'settlement' : category],
+      primaryType: category === 'city' ? 'settlement' : category,
       tier,
       identification: {
         id: `identification-${slug}`,
@@ -63,7 +65,7 @@ const places = [
 
 const pending: PendingPlace[] = [
   {
-    slug: 'eden', name: 'Ê-đen', category: 'region', tier: 3,
+    slug: 'eden', name: 'Ê-đen', category: 'region', types: ['region'], primaryType: 'region', tier: 3,
   },
 ];
 
@@ -199,6 +201,7 @@ describe('searchPlaces', () => {
     const result = expectMapped(searchPlaces('JERU', [david], [])[0]);
 
     expect(result.slug).toBe('city-of-david');
+    expect(result.primaryType).toBe('settlement');
     expect(result.matchedAlternativeName).toBe('Jerusalem');
     expect(result.aliases).toBeUndefined();
   });

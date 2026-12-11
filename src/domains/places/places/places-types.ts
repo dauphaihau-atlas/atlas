@@ -2,6 +2,103 @@ export type PlaceLocale = 'vi' | 'en';
 
 export type PlaceCategory = 'city' | 'region' | 'landmark' | 'waterway';
 
+export type PlaceType = string;
+
+export const PLACE_TYPE_ORDER: readonly PlaceType[] = [
+  'altar',
+  'body of water',
+  'campsite',
+  'canal',
+  'cliff',
+  'district in settlement',
+  'field',
+  'ford',
+  'forest',
+  'fortification',
+  'garden',
+  'gate',
+  'hall',
+  'hill',
+  'island',
+  'mine',
+  'mountain',
+  'mountain pass',
+  'mountain range',
+  'mountain ridge',
+  'natural area',
+  'people group',
+  'pool',
+  'promontory',
+  'region',
+  'river',
+  'road',
+  'rock',
+  'room',
+  'settlement',
+  'special',
+  'spring',
+  'stone heap',
+  'structure',
+  'tree',
+  'valley',
+  'wadi',
+  'well',
+];
+
+/** Display precedence for a place's types; mirrors the import adapter's list. */
+export const PLACE_TYPE_PRECEDENCE: readonly PlaceType[] = [
+  'settlement',
+  'region',
+  'district in settlement',
+  'people group',
+  'mountain range',
+  'body of water',
+  'river',
+  'wadi',
+  'spring',
+  'well',
+  'pool',
+  'ford',
+  'canal',
+  'mountain',
+  'mountain ridge',
+  'mountain pass',
+  'valley',
+  'hill',
+  'island',
+  'natural area',
+  'forest',
+  'garden',
+  'field',
+  'promontory',
+  'cliff',
+  'rock',
+  'tree',
+  'gate',
+  'road',
+  'fortification',
+  'structure',
+  'hall',
+  'room',
+  'altar',
+  'campsite',
+  'mine',
+  'stone heap',
+  'special',
+];
+
+/** Types in precedence order, unknown tokens after the known ones. */
+export function orderPlaceTypes(types: readonly PlaceType[]): PlaceType[] {
+  return [...new Set(types)].sort((left, right) => {
+    const leftRank = PLACE_TYPE_PRECEDENCE.indexOf(left);
+    const rightRank = PLACE_TYPE_PRECEDENCE.indexOf(right);
+    const leftIndex = leftRank === -1 ? PLACE_TYPE_PRECEDENCE.length : leftRank;
+    const rightIndex = rightRank === -1 ? PLACE_TYPE_PRECEDENCE.length : rightRank;
+
+    return leftIndex - rightIndex || left.localeCompare(right);
+  });
+}
+
 export type PlaceIdentificationStatus = 'identified' | 'proposed' | 'pending';
 
 export type PlaceConfidence = 'high' | 'medium' | 'low' | 'uncertain';
@@ -45,6 +142,8 @@ export type PlaceFeatureProperties = {
   slug: string;
   name: string;
   category: PlaceCategory;
+  types: PlaceType[];
+  primaryType: PlaceType;
   tier: PlaceTier;
   identification: PlaceIdentification;
   alternativeNames?: string[];
@@ -193,6 +292,8 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     slug,
     name,
     category,
+    types,
+    primaryType,
     tier,
     identification,
     alternativeNames,
@@ -200,6 +301,8 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     slug?: unknown;
     name?: unknown;
     category?: unknown;
+    types?: unknown;
+    primaryType?: unknown;
     tier?: unknown;
     identification?: unknown;
     alternativeNames?: unknown;
@@ -209,6 +312,9 @@ function isPlaceFeature(value: unknown): value is PlaceFeature {
     typeof slug === 'string'
     && typeof name === 'string'
     && PLACE_CATEGORIES.includes(category as PlaceCategory)
+    && Array.isArray(types)
+    && types.every((type) => typeof type === 'string')
+    && typeof primaryType === 'string'
     && PLACE_TIERS.includes(tier as PlaceTier)
     && isPlaceIdentification(identification)
     && (

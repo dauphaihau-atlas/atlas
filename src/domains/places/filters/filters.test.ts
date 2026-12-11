@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 
-import type { PlaceCategory, PlaceConfidence, PlaceFeature } from '../places/places-types';
+import type {
+  PlaceCategory,
+  PlaceConfidence,
+  PlaceFeature,
+} from '../places/places-types';
 import { isPlaceFacetsRecord, toPlaceFacets } from './facets';
 import {
   activeFilterCount,
@@ -11,12 +15,31 @@ import {
 import { EMPTY_FILTERS, type AtlasFilters } from './filters-types';
 import { countFilterOptions, selectAtlasPlaces } from './select-places';
 
+type PlaceOptions = {
+  confidence?: PlaceConfidence;
+  types?: string[];
+  primaryType?: string;
+};
+
+const DEFAULT_TYPES: Record<PlaceCategory, string[]> = {
+  city: ['settlement'],
+  region: ['region'],
+  landmark: ['structure'],
+  waterway: ['river'],
+};
+
 function place(
   slug: string,
   name: string,
   category: PlaceCategory,
-  confidence: PlaceConfidence = 'high',
+  options: PlaceOptions = {},
 ): PlaceFeature {
+  const {
+    confidence = 'high',
+    types = DEFAULT_TYPES[category],
+    primaryType = types[0] ?? 'special',
+  } = options;
+
   return {
     type: 'Feature',
     id: slug,
@@ -25,6 +48,8 @@ function place(
       slug,
       name,
       category,
+      types,
+      primaryType,
       tier: 1,
       identification: {
         id: `identification-${slug}`,
@@ -37,11 +62,14 @@ function place(
 }
 
 const places: PlaceFeature[] = [
-  place('jerusalem', 'Giê-ru-sa-lem', 'city', 'high'),
-  place('jericho', 'Giê-ri-cô', 'city', 'medium'),
-  place('nazareth', 'Na-xa-rét', 'city', 'high'),
-  place('caesarea', 'Sê-sa-rê', 'landmark', 'low'),
-  place('eden', 'Ê-đen', 'region', 'uncertain'),
+  place('jerusalem', 'Giê-ru-sa-lem', 'city'),
+  place('jericho', 'Giê-ri-cô', 'city', { confidence: 'medium' }),
+  place('nazareth', 'Na-xa-rét', 'city'),
+  place('caesarea', 'Sê-sa-rê', 'landmark', {
+    confidence: 'low',
+    types: ['fortification'],
+  }),
+  place('eden', 'Ê-đen', 'region', { confidence: 'uncertain' }),
 ];
 
 const facets = toPlaceFacets({
@@ -52,38 +80,47 @@ const facets = toPlaceFacets({
 });
 
 describe('parseFilters', () => {
-  test('returns empty categories when no params are present', () => {
-    expect(parseFilters(new URLSearchParams())).toEqual({ categories: [] });
+  test('returns empty types when no params are present', () => {
+    expect(parseFilters(new URLSearchParams())).toEqual({ types: [] });
   });
 
-  test('ignores invalid and unknown values', () => {
+  test('ignores invalid dimension values but keeps unknown types', () => {
     const parsed = parseFilters(new URLSearchParams(
       'testament=ancient&book=&confidence=certain&type=bogus&unknown=1',
     ));
 
-    expect(parsed).toEqual({ categories: [] });
+    expect(parsed).toEqual({ types: ['bogus'] });
   });
 
-  test('dedupes categories into canonical order', () => {
+  test('dedupes repeated types', () => {
     const parsed = parseFilters(new URLSearchParams(
-      'type=landmark,city,region,city,city',
+      'type=settlement,spring,settlement',
     ));
 
-    expect(parsed.categories).toEqual(['city', 'region', 'landmark']);
+    expect(parsed.types).toEqual(['settlement', 'spring']);
+  });
+
+  test('round trips canonical raw types', () => {
+    expect(parseFilters(new URLSearchParams('type=settlement,spring')).types)
+      .toEqual(['settlement', 'spring']);
+  });
+
+  test('keeps an unknown raw type', () => {
+    expect(parseFilters(new URLSearchParams('type=cave')).types).toEqual(['cave']);
   });
 });
 
 describe('serializeFilters', () => {
-  test('emits only the four filter keys with categories in canonical order', () => {
+  test('emits only the four filter keys with types sorted alphabetically', () => {
     const filters: AtlasFilters = {
       testament: 'new',
       bookId: 'mat',
       confidence: 'low',
-      categories: ['landmark', 'city'],
+      types: ['spring', 'settlement'],
     };
 
     expect(serializeFilters(filters).toString())
-      .toBe('testament=new&book=mat&confidence=low&type=city%2Clandmark');
+      .toBe('testament=new&book=mat&confidence=low&type=settlement%2Cspring');
   });
 
   test('omits unset dimensions', () => {
@@ -95,7 +132,7 @@ describe('serializeFilters', () => {
       testament: 'old',
       bookId: 'gen',
       confidence: 'high',
-      categories: ['region', 'landmark'],
+      types: ['region', 'spring'],
     };
     const serialized = serializeFilters(filters);
 
@@ -109,11 +146,11 @@ describe('filter activity', () => {
     expect(activeFilterCount(EMPTY_FILTERS)).toBe(0);
   });
 
-  test('counts dimensions, not category values', () => {
+  test('counts dimensions, not type values', () => {
     const filters: AtlasFilters = {
       testament: 'old',
       confidence: 'high',
-      categories: ['city', 'region'],
+      types: ['settlement', 'region'],
     };
 
     expect(hasActiveFilters(filters)).toBe(true);
@@ -164,37 +201,48 @@ describe('selectAtlasPlaces', () => {
     expect(selectAtlasPlaces([], EMPTY_FILTERS)).toEqual([]);
   });
 
-  test('ORs categories and preserves input order', () => {
+  test('ORs raw types and preserves input order', () => {
     const selected = selectAtlasPlaces(places, {
-      categories: ['landmark', 'region'],
+      types: ['fortification', 'region'],
     }, { facets });
 
     expect(selected.map((feature) => feature.properties.slug))
       .toEqual(['caesarea', 'eden']);
   });
 
-  test('ANDs categories with confidence', () => {
+  test('ANDs types with confidence', () => {
     const selected = selectAtlasPlaces(places, {
       confidence: 'medium',
-      categories: ['city'],
+      types: ['settlement'],
     }, { facets });
 
     expect(selected.map((feature) => feature.properties.slug)).toEqual(['jericho']);
   });
 
+  test('matches when any of a place\'s types is selected', () => {
+    const mixed = place('mixed', 'Mixed', 'city', {
+      types: ['settlement', 'special'],
+      primaryType: 'settlement',
+    });
+
+    expect(selectAtlasPlaces([mixed], { types: ['spring', 'settlement'] })
+      .map((feature) => feature.properties.slug)).toEqual(['mixed']);
+    expect(selectAtlasPlaces([mixed], { types: ['spring'] })).toEqual([]);
+  });
+
   test('requires facet membership for testament and book filters', () => {
-    expect(selectAtlasPlaces(places, { testament: 'old', categories: ['city'] }, { facets })
+    expect(selectAtlasPlaces(places, { testament: 'old', types: ['settlement'] }, { facets })
       .map((feature) => feature.properties.slug)).toEqual(['jerusalem', 'jericho']);
-    expect(selectAtlasPlaces(places, { bookId: 'mat', categories: [] }, { facets })
+    expect(selectAtlasPlaces(places, { bookId: 'mat', types: [] }, { facets })
       .map((feature) => feature.properties.slug)).toEqual(['nazareth']);
   });
 
   test('returns nothing for facet filters without facets', () => {
-    expect(selectAtlasPlaces(places, { testament: 'old', categories: [] })).toEqual([]);
+    expect(selectAtlasPlaces(places, { testament: 'old', types: [] })).toEqual([]);
   });
 
   test('composes journey and query filters', () => {
-    const selected = selectAtlasPlaces(places, { categories: ['city'] }, {
+    const selected = selectAtlasPlaces(places, { types: ['settlement'] }, {
       facets,
       journeySlugs: new Set(['jerusalem', 'caesarea']),
       query: '  GIE-RU ',
@@ -203,18 +251,18 @@ describe('selectAtlasPlaces', () => {
     expect(selected.map((feature) => feature.properties.slug)).toEqual(['jerusalem']);
   });
 
-  test('filters waterway places', () => {
-    const jordan = place('jordan', 'Jordan', 'waterway');
+  test('filters waterway places by raw type', () => {
+    const jordan = place('jordan', 'Jordan', 'waterway', { types: ['river'] });
 
     const selected = selectAtlasPlaces([...places, jordan], {
-      categories: ['waterway'],
+      types: ['river'],
     });
 
     expect(selected.map((feature) => feature.properties.slug)).toEqual(['jordan']);
   });
 
   test('query matches alternative names', () => {
-    const jordan = place('jordan', 'Jordan', 'waterway');
+    const jordan = place('jordan', 'Jordan', 'waterway', { types: ['river'] });
     jordan.properties.alternativeNames = ['Yarden'];
 
     const selected = selectAtlasPlaces([jordan], EMPTY_FILTERS, { query: 'yarden' });
@@ -228,13 +276,15 @@ describe('countFilterOptions', () => {
     const filters: AtlasFilters = {
       testament: 'old',
       confidence: 'high',
-      categories: ['city'],
+      types: ['settlement'],
     };
     const counts = countFilterOptions(places, filters, { facets });
 
     expect(counts.total).toBe(1);
-    expect(counts.categories).toEqual({
-      city: 1, region: 0, landmark: 0, waterway: 0, 
+    expect(counts.types).toEqual({
+      settlement: 1,
+      fortification: 0,
+      region: 0,
     });
     expect(counts.confidences).toEqual({
       high: 1,
@@ -246,12 +296,29 @@ describe('countFilterOptions', () => {
     expect(counts.books).toEqual({ gen: 1, isa: 1 });
   });
 
+  test('ignores the type filter when counting other types', () => {
+    const counts = countFilterOptions(places, {
+      testament: 'old',
+      confidence: 'high',
+      types: ['fortification'],
+    }, { facets });
+
+    expect(counts.total).toBe(0);
+    expect(counts.types.settlement).toBe(1);
+    expect(counts.types.fortification).toBe(0);
+  });
+
   test('clears the book selection for book counts', () => {
-    const counts = countFilterOptions(places, { bookId: 'mat', categories: [] }, { facets });
+    const counts = countFilterOptions(places, { bookId: 'mat', types: [] }, { facets });
 
     expect(counts.total).toBe(1);
-    expect(counts.categories).toEqual({
-      city: 1, region: 0, landmark: 0, waterway: 0, 
+    expect(counts.types).toEqual({
+      settlement: 1,
+      fortification: 0,
+      region: 0,
+    });
+    expect(counts.confidences).toEqual({
+      high: 1, medium: 0, low: 0, uncertain: 0,
     });
     expect(counts.testaments).toEqual({ old: 0, new: 1 });
     expect(counts.books).toEqual({
@@ -267,12 +334,14 @@ describe('countFilterOptions', () => {
       testament: 'old',
       bookId: 'gen',
       confidence: 'high',
-      categories: ['city'],
+      types: ['settlement'],
     }, { facets });
 
     expect(counts.total).toBe(1);
-    expect(counts.categories).toEqual({
-      city: 1, region: 0, landmark: 0, waterway: 0, 
+    expect(counts.types).toEqual({
+      settlement: 1,
+      fortification: 0,
+      region: 0,
     });
     expect(counts.confidences).toEqual({
       high: 1, medium: 1, low: 0, uncertain: 0,
@@ -282,11 +351,13 @@ describe('countFilterOptions', () => {
   });
 
   test('returns zero counts for facet sections without facets', () => {
-    const counts = countFilterOptions(places, { bookId: 'mat', categories: [] });
+    const counts = countFilterOptions(places, { bookId: 'mat', types: [] });
 
     expect(counts.total).toBe(0);
-    expect(counts.categories).toEqual({
-      city: 0, region: 0, landmark: 0, waterway: 0, 
+    expect(counts.types).toEqual({
+      settlement: 0,
+      fortification: 0,
+      region: 0,
     });
     expect(counts.confidences).toEqual({
       high: 0,
@@ -302,8 +373,6 @@ describe('countFilterOptions', () => {
     const counts = countFilterOptions(undefined, EMPTY_FILTERS);
 
     expect(counts.total).toBe(0);
-    expect(counts.categories).toEqual({
-      city: 0, region: 0, landmark: 0, waterway: 0, 
-    });
+    expect(counts.types).toEqual({});
   });
 });

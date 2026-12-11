@@ -1,9 +1,11 @@
-import type { PlaceCategory, PlaceTier } from '../places/places-types';
+import type { PlaceCategory, PlaceTier, PlaceType } from '../places/places-types';
 
 export type PendingPlace = {
   slug: string;
   name: string;
   category: PlaceCategory;
+  types: PlaceType[];
+  primaryType: PlaceType;
   tier: PlaceTier;
 };
 
@@ -22,11 +24,13 @@ export function isPendingPlaceList(value: unknown): value is PendingPlace[] {
     }
 
     const {
-      slug, name, category, tier,
+      slug, name, category, types, primaryType, tier,
     } = entry as {
       slug?: unknown;
       name?: unknown;
       category?: unknown;
+      types?: unknown;
+      primaryType?: unknown;
       tier?: unknown;
     };
 
@@ -34,6 +38,9 @@ export function isPendingPlaceList(value: unknown): value is PendingPlace[] {
       typeof slug === 'string'
       && typeof name === 'string'
       && PLACE_CATEGORIES.includes(category as PlaceCategory)
+      && Array.isArray(types)
+      && types.every((type) => typeof type === 'string')
+      && typeof primaryType === 'string'
       && PLACE_TIERS.includes(tier as PlaceTier)
     );
   });

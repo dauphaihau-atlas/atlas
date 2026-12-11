@@ -3,7 +3,6 @@ export { useBooks } from './books';
 export type { Book, BookTestament } from './books';
 export { isBookList } from './books';
 export {
-  CATEGORY_ORDER,
   CONFIDENCE_ORDER,
   EMPTY_FILTERS,
   FILTER_PARAM_KEYS,
@@ -50,6 +49,9 @@ export type { PendingPlace } from './pending';
 export { isPendingPlaceList } from './pending';
 export { usePlaceDetails, usePlaces } from './places';
 export type { PlaceDetailsState, PlacesState } from './places';
+export { orderPlaceTypes, PLACE_TYPE_ORDER } from './places/places-types';
+export type { PlaceType } from './places/places-types';
+export { placeTypeLabel } from './places/place-type-label';
 export type {
   PlaceCategory,
   PlaceConfidence,

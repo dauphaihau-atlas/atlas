@@ -1,7 +1,6 @@
 import type { BookTestament } from '../books/books-types';
-import type { PlaceCategory, PlaceConfidence } from '../places/places-types';
+import type { PlaceConfidence } from '../places/places-types';
 import {
-  CATEGORY_ORDER,
   CONFIDENCE_ORDER,
   TESTAMENT_ORDER,
   type AtlasFilters,
@@ -17,14 +16,22 @@ function isPlaceConfidence(value: string): value is PlaceConfidence {
   return CONFIDENCE_ORDER.some((confidence) => confidence === value);
 }
 
-function canonicalizeCategories(values: Iterable<string>): PlaceCategory[] {
-  const selected = new Set(values);
+function canonicalizeTypes(values: Iterable<string>): string[] {
+  const selected = new Set<string>();
 
-  return CATEGORY_ORDER.filter((category) => selected.has(category));
+  for (const value of values) {
+    const token = value.trim();
+
+    if (token) {
+      selected.add(token);
+    }
+  }
+
+  return [...selected].sort();
 }
 
 export function parseFilters(params: URLSearchParams): AtlasFilters {
-  const filters: AtlasFilters = { categories: [] };
+  const filters: AtlasFilters = { types: [] };
 
   const testament = params.get('testament');
 
@@ -47,7 +54,7 @@ export function parseFilters(params: URLSearchParams): AtlasFilters {
   const type = params.get('type');
 
   if (type) {
-    filters.categories = canonicalizeCategories(type.split(','));
+    filters.types = canonicalizeTypes(type.split(','));
   }
 
   return filters;
@@ -68,10 +75,10 @@ export function serializeFilters(filters: AtlasFilters): URLSearchParams {
     params.set('confidence', filters.confidence);
   }
 
-  const categories = canonicalizeCategories(filters.categories);
+  const types = canonicalizeTypes(filters.types);
 
-  if (categories.length > 0) {
-    params.set('type', categories.join(','));
+  if (types.length > 0) {
+    params.set('type', types.join(','));
   }
 
   return params;
@@ -82,7 +89,7 @@ export function hasActiveFilters(filters: AtlasFilters): boolean {
     filters.testament
     || filters.bookId
     || filters.confidence
-    || filters.categories.length > 0,
+    || filters.types.length > 0,
   );
 }
 
@@ -101,7 +108,7 @@ export function activeFilterCount(filters: AtlasFilters): number {
     count += 1;
   }
 
-  if (filters.categories.length > 0) {
+  if (filters.types.length > 0) {
     count += 1;
   }
 

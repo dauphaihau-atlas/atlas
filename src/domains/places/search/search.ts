@@ -10,6 +10,7 @@ type MappedPlaceSearchResult = {
   slug: string;
   name: string;
   category: PlaceCategory;
+  primaryType: string;
   feature: PlaceFeature;
   matchedAlternativeName?: string;
   aliases?: string[];
@@ -20,6 +21,7 @@ type PendingPlaceSearchResult = {
   slug: string;
   name: string;
   category: PlaceCategory;
+  primaryType: string;
   place: PendingPlace;
 };
 
@@ -296,6 +298,7 @@ function buildMappedCandidates(
       slug: properties.slug,
       name: properties.name,
       category: properties.category,
+      primaryType: properties.primaryType,
       feature,
       ...(matchedAlternativeName === undefined ? {} : { matchedAlternativeName }),
     };
@@ -340,6 +343,7 @@ function buildPendingCandidates(
         slug: place.slug,
         name: place.name,
         category: place.category,
+        primaryType: place.primaryType,
         place,
       },
       band: PRIMARY_BAND_OFFSET + offset,

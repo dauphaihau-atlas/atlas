@@ -1,16 +1,14 @@
 import type { BookTestament } from '../books/books-types';
-import type { PlaceCategory, PlaceConfidence } from '../places/places-types';
+import type { PlaceConfidence, PlaceType } from '../places/places-types';
 
 export type AtlasFilters = {
   testament?: BookTestament;
   bookId?: string;
   confidence?: PlaceConfidence;
-  categories: PlaceCategory[];
+  types: PlaceType[];
 };
 
-export const EMPTY_FILTERS: AtlasFilters = { categories: [] };
-
-export const CATEGORY_ORDER: readonly PlaceCategory[] = ['city', 'region', 'landmark', 'waterway'];
+export const EMPTY_FILTERS: AtlasFilters = { types: [] };
 
 export const CONFIDENCE_ORDER: readonly PlaceConfidence[] = [
   'high',
