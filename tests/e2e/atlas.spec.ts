@@ -235,17 +235,18 @@ test('mobile badge opens the place list and a row opens details', async ({ page 
   await expect(sheet).toHaveCount(0);
 });
 
-test('only the active viewport mounts a place panel', async ({ page }) => {
+test('only the active viewport shows a place panel', async ({ page }) => {
   await page.goto('/?place=rome');
 
   const sheet = page.locator('div.fixed.inset-x-0.bottom-0');
 
   await expect(page.getByRole('complementary')).toHaveCount(1);
+  await expect(page.locator('aside')).toBeVisible();
   await expect(sheet).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
 
-  await expect(page.locator('aside')).toHaveCount(0);
+  await expect(page.locator('aside')).toBeHidden();
   await expect(sheet).toHaveCount(1);
   await expect(sheet.getByRole('heading', { name: 'Rome' })).toBeVisible();
 });
@@ -453,7 +454,9 @@ test('selected place is URL-driven and can be closed on /vi/', async ({ page }) 
   await expect(panel.getByText('Tọa độ', { exact: true })).toBeVisible();
   await expect(panel.getByTestId('modern-identification')).toContainText('Địa danh hiện đại');
   await expect(panel.getByTestId('modern-identification')).toContainText('Giê-ru-sa-lem');
-  await expect(panel.getByText('Mức độ xác định vị trí', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByText('Độ tin cậy của vị trí', { exact: true }),
+  ).toBeVisible();
   await expect(
     panel.getByTestId('location-confidence').getByText('Chắc chắn', { exact: true }),
   ).toBeVisible();
