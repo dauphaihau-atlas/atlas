@@ -5,6 +5,8 @@ import { layoutMetadata } from '@/i18n/metadata';
 
 import '../globals.css';
 
+export { layoutViewport as viewport } from '@/i18n/metadata';
+
 export function generateMetadata() {
   return layoutMetadata('vi');
 }

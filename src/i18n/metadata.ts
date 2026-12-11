@@ -1,7 +1,12 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { routing } from './routing';
+
+/** Shrinks the layout viewport for the mobile keyboard so bottom sheets stay above it. */
+export const layoutViewport: Viewport = {
+  interactiveWidget: 'resizes-content',
+};
 
 function localePath(locale: string, path: string) {
   const suffix = path === '/' ? '' : `${path.replace(/^\/+|\/+$/g, '')}/`;

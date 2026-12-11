@@ -29,6 +29,7 @@ import {
 import { Kbd } from '@/shared/components/ui/kbd';
 
 import { useDesktopViewport } from '@/features/explore/shell/use-desktop-viewport';
+import { useVisualViewportHeight } from '@/features/explore/shell/use-visual-viewport-height';
 
 import {
   matchSearchTextBand,
@@ -112,6 +113,7 @@ export function AtlasCommandPalette({
   const translate = useTranslations('Header');
   const translatePanel = useTranslations('Panel');
   const isDesktopViewport = useDesktopViewport();
+  const visualViewportHeight = useVisualViewportHeight();
   const [query, setQuery] = useState('');
   const [activeValue, setActiveValue] = useState('');
   const deferredQuery = useDeferredValue(query);
@@ -357,11 +359,14 @@ export function AtlasCommandPalette({
           )
           : null}
       </CommandList>
-      <CommandFooter>
-        <Kbd>↵</Kbd>
-        <span>{actionLabel}</span>
-      </CommandFooter>
     </>
+  );
+
+  const commandFooter = (
+    <CommandFooter>
+      <Kbd>↵</Kbd>
+      <span>{actionLabel}</span>
+    </CommandFooter>
   );
 
   if (!isDesktopViewport) {
@@ -374,7 +379,12 @@ export function AtlasCommandPalette({
       >
         <DrawerContent
           data-testid="search-sheet"
-          className="h-[min(85svh,40rem)] bg-popover"
+          className="bg-popover"
+          style={
+            visualViewportHeight > 0
+              ? { maxHeight: `calc(${visualViewportHeight}px - 6rem)` }
+              : undefined
+          }
         >
           <DrawerTitle className="sr-only">
             {translate('commandTitle')}
@@ -402,6 +412,7 @@ export function AtlasCommandPalette({
       commandProps={commandProps}
     >
       {commandBody}
+      {commandFooter}
     </CommandDialog>
   );
 }
