@@ -240,9 +240,11 @@ function ComboboxChip({
   className,
   children,
   showRemove = true,
+  removeLabel = 'Remove item',
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean;
+  removeLabel?: string;
 }) {
   return (
     <ComboboxPrimitive.Chip
@@ -256,12 +258,12 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
-          aria-label="Remove item"
+          render={<Button variant="ghost" size="icon-xs" className="size-5" />}
+          aria-label={removeLabel}
           className="text-muted-foreground"
           data-slot="combobox-chip-remove"
         >
-          <X className="pointer-events-none" />
+          <X className="pointer-events-none size-3" />
         </ComboboxPrimitive.ChipRemove>
       )}
     </ComboboxPrimitive.Chip>
