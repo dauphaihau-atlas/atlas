@@ -24,8 +24,8 @@ URLs on the host.
 Editorial data is versioned source code; generated artifacts are not committed.
 
 - Source: `tools/data/src/sources/*.ts`, validated by Zod in `src/schema.ts`.
-- Generate: `bun run generate:data` (from `apps/web`), writes gitignored
-  `public/data/` with `manifest.json` and one GeoJSON file per locale.
+- Generate: `bun run generate:data`, writes gitignored `public/data/` with
+  `manifest.json` and one GeoJSON file per locale.
 - The app reads `manifest.json` first and fetches the versioned dataset path;
   never hardcode a JSON path or fetch an API.
 - The output is deterministic: same source, same bytes and version. Do not edit
@@ -56,10 +56,9 @@ Editorial data is versioned source code; generated artifacts are not committed.
 
 ## Verification and evidence
 
-From the repository root: `./scripts/verify` runs `data` and `web`; focused
-targets include `app`, `e2e`, `export`, `generate`.
-`tools/data` tests use `bun test`; the app uses Vitest.
+From the repository root, `bun run check` runs typecheck, lint, and unit tests;
+`bun run test:data` runs generator tests. Focused scripts include `typecheck`,
+`test`, `test:e2e`, `generate:data`, and `build`.
 
-After a change verifies, capture the evidence its class requires (see
-`docs/agents/evidence.md`): a screenshot pair for UI, generator summary and
-version for `tools/data`, none for docs.
+After a change verifies, capture the evidence its class requires: a screenshot
+pair for UI, generator summary and version for `tools/data`, none for docs.

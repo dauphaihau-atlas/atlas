@@ -4,6 +4,10 @@ Bun + Next.js static export for the Atlas web client. The app is exported with
 `output: 'export'` and build-time data; there is no web backend in this
 repository.
 
+- [Local setup](./docs/operations/local-setup.md)
+- [Web ADRs](./docs/adr/)
+- [Agent notes](./AGENTS.md)
+
 ## Layout
 
 | Path | Port (dev) | Purpose |
@@ -38,8 +42,8 @@ All geography and references are adapted from the pinned OpenBible.info Bible
 Geocoding Data snapshot (`tools/data/openbible.lock.json`); there are no
 hand-authored place, modern-site, reference, or tradition datasets. Book names,
 journey eras, and journeys are editorial; there is no traditions dataset or
-artifact. OpenBible supplies English place names only, so the Vietnamese locale
-falls back to the English name. The manifest carries per-dataset license and
+artifact. OpenBible supplies English place names only; an editorial Vietnamese overlay
+covers display names, with English as the fallback. The manifest carries per-dataset license and
 attribution plus the pinned `sources`.
 `datasets.places` is the app-facing catalog; the other entries feed the app
 surfaces and validators:
@@ -143,8 +147,8 @@ Vietnamese at `/vi/` directly. The redirect only applies on the static host.
   and `public/_headers` sets the cache policy; both are copied into `out/` and
   applied by Workers.
 - Build with `bun run build`; production normally deploys through Cloudflare's
-  Git integration. `bun run deploy:cf` (or `bunx wrangler deploy --config wrangler.jsonc` from
-  `apps/web`) is the manual break-glass/rollback path for when CI is unavailable
+  Git integration. `bun run deploy:cf` (or `bunx wrangler deploy --config wrangler.jsonc` from the
+  repository root) is the manual break-glass/rollback path for when CI is unavailable
   or a forced deployment is needed.
 
 ## Languages
@@ -234,3 +238,53 @@ tools/data/src/        # deterministic manifest + GeoJSON generation and validat
 
 Architecture rules live in [`AGENTS.md`](./AGENTS.md) and
 [`agent-skills/`](./agent-skills/).
+
+## Tech stack
+
+- [Next.js](https://nextjs.org/) - React framework, statically exported
+- [React](https://react.dev/) - UI library
+- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
+- [shadcn/ui](https://ui.shadcn.com/) - Reusable component patterns adapted for this project's Tailwind CSS and Base UI setup
+- [next-intl](https://next-intl.dev/) - Locale routing, message catalogs, and formatting
+- [MapLibre GL JS](https://maplibre.org/) - Interactive vector maps
+- [Zod](https://zod.dev/) - Schema validation
+- [TypeScript](https://www.typescriptlang.org/) - Static type checking
+- [Bun](https://bun.sh/) - Runtime, package manager, and test runner for the data generator
+
+## Data and sources
+
+- Every mapped place stores identification confidence and links its sources;
+  uncertain identifications are labeled rather than hidden.
+- Pending places are catalogued and searchable but intentionally carry no
+  coordinates, confidence, or sources.
+- Alternative names are kept separate from the primary name.
+- Editorial content (place, journey, and Bible book names/descriptions) is
+  localized per locale in the generated artifacts; UI chrome lives in the web
+  message catalogs.
+- Content and counts shown during design previews are illustrative; the shipped
+  dataset is built from traceable sources.
+
+## CI
+
+- `.github/workflows/ci.yml` runs typecheck, lint, and unit tests.
+- `.github/workflows/e2e.yml` runs the Playwright suite.
+- `.github/workflows/visual.yml` runs visual checks.
+
+Run `bun run check` locally before pushing.
+
+## Design system
+
+| Token | Value |
+| --- | --- |
+| Deep teal | `#172B32` |
+| Sand gold | `#D7B77B` |
+| Parchment | `#F4F1E9` |
+| Olive | `#667A69` |
+| Charcoal | `#394B4A` |
+| Sage | `#A9B9B0` |
+| Terracotta | `#A56F4D` |
+
+- Headings: Literata; body: Be Vietnam Pro; Scripture and historical quotations:
+  Literata.
+- Rounded corners of 10-14px, subtle borders instead of heavy shadows, minimal
+  icons, and spacious warm neutral layouts.
