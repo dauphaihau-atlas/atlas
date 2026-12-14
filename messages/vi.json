@@ -113,7 +113,7 @@
     "showPlaceList": "Hiện danh sách địa danh",
     "journeyStopsCount": "{count, plural, =0 {Chưa có điểm dừng} other {# điểm dừng hành trình}}",
     "loadingPlaces": "Đang tải địa danh…",
-    "openingAtlas": "Đang mở tập bản đồ…",
+    "openingAtlas": "Đang mở bản đồ…",
     "placesLoadError": "Không tải được địa danh.",
     "mapKey": {
       "label": "Chú giải bản đồ",
@@ -231,7 +231,7 @@
   },
   "About": {
     "title": "Giới thiệu Atlas",
-    "intro": "Atlas là tập bản đồ thực địa để đọc Kinh Thánh. Khám phá các địa danh cổ trên bản đồ, theo một hành trình, và mở những đoạn Kinh Thánh nhắc đến địa danh đó.",
+    "intro": "Atlas là cẩm nang thực địa để đọc Kinh Thánh. Khám phá các địa danh cổ trên bản đồ, theo một hành trình, và mở những đoạn Kinh Thánh nhắc đến địa danh đó.",
     "guide": {
       "title": "Sử dụng Atlas",
       "steps": {
