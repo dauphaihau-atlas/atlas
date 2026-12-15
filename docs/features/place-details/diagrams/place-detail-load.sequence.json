@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Open a place: ?place= slug to lazy detail tabs",
+    "locale": "en",
+    "output": "place-detail-load.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "resolve",
+        "label": "Resolve place",
+        "focus": [
+          "shell",
+          "panel"
+        ],
+        "note": "?place= slug resolves to a mapped feature or pending place and opens PlacePanel."
+      },
+      {
+        "id": "load",
+        "label": "Lazy datasets",
+        "focus": [
+          "panel",
+          "hooks",
+          "loader"
+        ],
+        "note": "Opening the panel enables references, books and mapped place details."
+      },
+      {
+        "id": "tabs",
+        "label": "Tabs and links",
+        "focus": [
+          "panel",
+          "tabs",
+          "bible"
+        ],
+        "note": "Overview, Location and References share detail data; verses open outbound links."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "Atlas shell",
+      "sublabel": "useAtlasExplorer",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 62,
+          "end_line": 109,
+          "label": "read ?place= slug and call findSelectedPlace"
+        },
+        {
+          "path": "src/domains/places/selection/selected-place.ts",
+          "line": 8,
+          "end_line": 27,
+          "label": "mapped feature or pending place lookup"
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "type": "frontend",
+      "label": "PlacePanel",
+      "sublabel": "tabs · lazy hooks",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 56,
+          "end_line": 74,
+          "label": "open state, detail gate and filtered references"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 215,
+          "end_line": 221,
+          "label": "journey guide card slot"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "type": "frontend",
+      "label": "Detail hooks",
+      "sublabel": "detail/refs/books",
+      "sources": [
+        {
+          "path": "src/domains/places/places/places-data.ts",
+          "line": 20,
+          "end_line": 25,
+          "label": "usePlaceDetails enabled gate"
+        },
+        {
+          "path": "src/domains/places/references/references-data.ts",
+          "line": 6,
+          "end_line": 8,
+          "label": "useReferences shared dataset"
+        },
+        {
+          "path": "src/domains/places/books/books-data.ts",
+          "line": 7,
+          "end_line": 12,
+          "label": "useBooks localized dataset"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Dataset loader",
+      "sublabel": "cache + fetch",
+      "sources": [
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 127,
+          "end_line": 186,
+          "label": "cached deduped dataset fetch"
+        },
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 202,
+          "end_line": 260,
+          "label": "enabled-gated hook snapshot"
+        },
+        {
+          "path": "public/_headers",
+          "line": 7,
+          "end_line": 12,
+          "label": "immutable data, revalidating manifest"
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "type": "frontend",
+      "label": "Detail tabs",
+      "sublabel": "place tabs",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/overview-tab.tsx",
+          "line": 104,
+          "end_line": 139,
+          "label": "stats, modern site and key references"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/location-tab.tsx",
+          "line": 65,
+          "end_line": 128,
+          "label": "identifications, modern sites and confidence"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/references-list.tsx",
+          "line": 70,
+          "end_line": 89,
+          "label": "per-verse outbound link"
+        }
+      ]
+    },
+    {
+      "id": "bible",
+      "type": "external",
+      "label": "Bible edition",
+      "sublabel": "verse links",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/verse-url.ts",
+          "line": 106,
+          "end_line": 140,
+          "label": "Bible Gateway NABRE or i-catholic KPV URL"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 195,
+      "label": "Resolve + open"
+    },
+    {
+      "from": 205,
+      "to": 365,
+      "label": "Lazy data load"
+    },
+    {
+      "from": 380,
+      "to": 545,
+      "label": "Tabs + references"
+    }
+  ],
+  "messages": [
+    {
+      "id": "open-panel",
+      "from": "shell",
+      "to": "panel",
+      "y": 160,
+      "label": "render PlacePanel(selectedPlace)",
+      "variant": "emphasis",
+      "note": "findSelectedPlace; journeyGuide if stop"
+    },
+    {
+      "id": "enable-hooks",
+      "from": "panel",
+      "to": "hooks",
+      "y": 220,
+      "label": "useReferences · useBooks · usePlaceDetails",
+      "note": "isOpen gates all; details only for mapped"
+    },
+    {
+      "id": "load",
+      "from": "hooks",
+      "to": "loader",
+      "y": 285,
+      "label": "load dataset(locale, enabled)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "resolved-data",
+      "from": "loader",
+      "to": "hooks",
+      "y": 320,
+      "label": "detail · references · books",
+      "variant": "return"
+    },
+    {
+      "id": "panel-data",
+      "from": "hooks",
+      "to": "panel",
+      "y": 355,
+      "label": "detail · references · books",
+      "variant": "return"
+    },
+    {
+      "id": "overview",
+      "from": "panel",
+      "to": "tabs",
+      "y": 390,
+      "label": "Overview: stats, modern site, journey list"
+    },
+    {
+      "id": "location",
+      "from": "panel",
+      "to": "tabs",
+      "y": 425,
+      "label": "Location: identifications, confidence, source",
+      "note": "pending shows pendingLocation"
+    },
+    {
+      "id": "references",
+      "from": "panel",
+      "to": "tabs",
+      "y": 480,
+      "label": "References: grouped by book"
+    },
+    {
+      "id": "open-verse",
+      "from": "tabs",
+      "to": "bible",
+      "y": 515,
+      "label": "open verse link",
+      "note": "buildVerseUrl: NABRE (en) / KPV (vi)",
+      "variant": "default"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "shell",
+      "from": 155,
+      "to": 175,
+      "type": "frontend"
+    },
+    {
+      "participant": "panel",
+      "from": 155,
+      "to": 525,
+      "type": "frontend"
+    },
+    {
+      "participant": "hooks",
+      "from": 215,
+      "to": 360,
+      "type": "frontend"
+    },
+    {
+      "participant": "loader",
+      "from": 280,
+      "to": 325,
+      "type": "backend"
+    },
+    {
+      "participant": "tabs",
+      "from": 385,
+      "to": 520,
+      "type": "frontend"
+    },
+    {
+      "participant": "bible",
+      "from": 510,
+      "to": 530,
+      "type": "external"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Resolve the slug",
+      "items": [
+        "?place= is resolved by findSelectedPlace against the places dataset first, then pending places.",
+        "A mapped feature and a pending place are kept as distinct SelectedPlace kinds.",
+        "Without a matching slug no panel place is shown and the place list renders instead."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Lazy panel data",
+      "items": [
+        "PlacePanel enables references, books and place details only while a place is open.",
+        "usePlaceDetails is additionally gated on place.kind === 'mapped'; pending places skip it.",
+        "The loader caches each dataset per locale, dedupes in-flight requests and fetches immutable /data files."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Tabs and outbound links",
+      "items": [
+        "Overview shows reference counts, the modern site card, biblical context and matching journeys.",
+        "Location shows identifications with confidence, modern site names and source links.",
+        "References groups verses by book; buildVerseUrl picks Bible Gateway NABRE for en or i-catholic KPV for vi.",
+        "JourneyGuideCard renders above the tabs only when the place is a stop of the selected journey."
+      ]
+    }
+  ]
+}

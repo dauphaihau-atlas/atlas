@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Same-point group chooser for overlapping places",
+    "subtitle": "One map point with several places opens SamePointPanel ordered by reference count",
+    "locale": "en",
+    "output": "same-point.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "detect",
+        "label": "Detect a co-located group",
+        "focus": [
+          "user",
+          "map",
+          "state"
+        ],
+        "note": "Map clicks or cluster leaves collect unique slugs at one coordinate."
+      },
+      {
+        "id": "choose",
+        "label": "Pick from the group",
+        "focus": [
+          "state",
+          "panel",
+          "chooser",
+          "place"
+        ],
+        "note": "SamePointPanel lists places; picking opens PlacePanel with a back label."
+      },
+      {
+        "id": "close",
+        "label": "Return and close",
+        "focus": [
+          "user",
+          "state",
+          "panel",
+          "map"
+        ],
+        "note": "Back returns to the chooser; close clears the group and selection."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "browser"
+    },
+    {
+      "id": "map",
+      "type": "frontend",
+      "label": "MapCanvasInner",
+      "sublabel": "clicks \u00b7 source \u00b7 active flags",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/map-interactions.ts",
+          "line": 33,
+          "end_line": 111,
+          "label": "marker + cluster click handlers"
+        },
+        {
+          "path": "src/features/explore/map/map-canvas-inner/same-point.ts",
+          "line": 45,
+          "end_line": 94,
+          "label": "samePointSlugs collection"
+        },
+        {
+          "path": "src/features/explore/map/map-canvas-inner/use-map-instance.ts",
+          "line": 150,
+          "end_line": 154,
+          "label": "bindMapInteractions"
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "type": "frontend",
+      "label": "useAtlasExplorer",
+      "sublabel": "openSamePoint \u00b7 back \u00b7 close",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 58,
+          "end_line": 58,
+          "label": "samePointSlugs state"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 84,
+          "end_line": 92,
+          "label": "samePointPlaces derived"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 179,
+          "end_line": 237,
+          "label": "selectPlaceFromSamePoint \u00b7 back/close"
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "type": "frontend",
+      "label": "SelectionPanel",
+      "sublabel": "panel dispatcher",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/selection-panel.tsx",
+          "line": 57,
+          "end_line": 110,
+          "label": "PlacePanel / SamePointPanel branching"
+        }
+      ]
+    },
+    {
+      "id": "chooser",
+      "type": "frontend",
+      "label": "SamePointPanel",
+      "sublabel": "sort \u00b7 pick \u00b7 close",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/same-point-panel.tsx",
+          "line": 33,
+          "end_line": 52,
+          "label": "sort by facets referenceCount"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/same-point-panel.tsx",
+          "line": 55,
+          "end_line": 140,
+          "label": "rows + close button"
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "type": "frontend",
+      "label": "PlacePanel",
+      "sublabel": "back label to group",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 116,
+          "end_line": 135,
+          "label": "back-to-group button"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 185,
+          "end_line": 196,
+          "label": "close button when no back label"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "click-marker",
+      "from": "user",
+      "to": "map",
+      "y": 160,
+      "label": "click a place marker with stacked places",
+      "note": "or cluster leaves at one coordinate"
+    },
+    {
+      "id": "collect-slugs",
+      "from": "map",
+      "to": "state",
+      "y": 218,
+      "label": "samePointSlugs(candidates) length > 1 \u2192 onSelectPointGroup(slugs)",
+      "variant": "emphasis",
+      "note": "click: rendered features; cluster: leaves"
+    },
+    {
+      "id": "open-group",
+      "from": "state",
+      "to": "map",
+      "y": 276,
+      "label": "openSamePoint(slugs): setSamePointSlugs(slugs)",
+      "note": "clears place; closes mobile list"
+    },
+    {
+      "id": "highlight-group",
+      "from": "state",
+      "to": "map",
+      "y": 334,
+      "label": "activePointSlugs = samePointSlugs",
+      "note": "active:1 + cluster activeCount ring"
+    },
+    {
+      "id": "derive-places",
+      "from": "state",
+      "to": "panel",
+      "y": 392,
+      "label": "samePointPlaces = filteredPlaces \u2229 slugs"
+    },
+    {
+      "id": "show-chooser",
+      "from": "panel",
+      "to": "chooser",
+      "y": 450,
+      "label": "samePointPlaces.length > 1 \u2192 SamePointPanel",
+      "variant": "emphasis",
+      "note": "referenceCount desc, then name"
+    },
+    {
+      "id": "pick-row",
+      "from": "user",
+      "to": "chooser",
+      "y": 508,
+      "label": "pick a place row"
+    },
+    {
+      "id": "same-point-select",
+      "from": "chooser",
+      "to": "state",
+      "y": 566,
+      "label": "onSelectPlace(slug) \u2192 selectPlaceFromSamePoint(slug)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "write-selected",
+      "from": "state",
+      "to": "panel",
+      "y": 624,
+      "label": "updateParams({ place: slug }), keeps samePointSlugs",
+      "note": "URL ?place=slug; group kept"
+    },
+    {
+      "id": "show-place",
+      "from": "panel",
+      "to": "place",
+      "y": 682,
+      "label": "PlacePanel with backLabel 'Back to group (N)'",
+      "note": "onClose goes back to chooser"
+    },
+    {
+      "id": "back-click",
+      "from": "user",
+      "to": "place",
+      "y": 740,
+      "label": "click back to group"
+    },
+    {
+      "id": "back-action",
+      "from": "place",
+      "to": "state",
+      "y": 798,
+      "label": "onClose \u2192 backToSamePoint()"
+    },
+    {
+      "id": "clear-place",
+      "from": "state",
+      "to": "panel",
+      "y": 856,
+      "label": "updateParams({ place: null }), keeps samePointSlugs"
+    },
+    {
+      "id": "chooser-again",
+      "from": "panel",
+      "to": "chooser",
+      "y": 914,
+      "label": "SamePointPanel visible again"
+    },
+    {
+      "id": "close-click",
+      "from": "user",
+      "to": "chooser",
+      "y": 972,
+      "label": "click chooser close (X)"
+    },
+    {
+      "id": "close-action",
+      "from": "chooser",
+      "to": "state",
+      "y": 1030,
+      "label": "onClose \u2192 closeSamePointChooser()"
+    },
+    {
+      "id": "reset-group",
+      "from": "state",
+      "to": "panel",
+      "y": 1088,
+      "label": "setSamePointSlugs(null); clear place if set",
+      "note": "clears group and selection"
+    },
+    {
+      "id": "map-reset",
+      "from": "state",
+      "to": "map",
+      "y": 1146,
+      "label": "activePointSlugs null \u2192 normal markers"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "user",
+      "from": 148,
+      "to": 984,
+      "type": "external"
+    },
+    {
+      "participant": "map",
+      "from": 148,
+      "to": 1158,
+      "type": "frontend"
+    },
+    {
+      "participant": "state",
+      "from": 206,
+      "to": 1158,
+      "type": "frontend"
+    },
+    {
+      "participant": "panel",
+      "from": 380,
+      "to": 1100,
+      "type": "frontend"
+    },
+    {
+      "participant": "chooser",
+      "from": 438,
+      "to": 1042,
+      "type": "frontend"
+    },
+    {
+      "participant": "place",
+      "from": 670,
+      "to": 810,
+      "type": "frontend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Group detection",
+      "items": [
+        "samePointSlugs compares coordinates within EPSILON and collects unique slugs; requireAll returns empty unless every feature shares the point.",
+        "A marker click combines event features with queryRenderedFeatures on the places layer; a cluster click reads its leaves and only opens the chooser when they are all co-located.",
+        "A cluster whose leaves differ falls back to map.easeTo with getClusterExpansionZoom."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Chooser behavior",
+      "items": [
+        "openSamePoint ignores groups smaller than two slugs and clears any current place param so the chooser takes the panel.",
+        "SamePointPanel orders by facets.referenceCount descending, then locale-sensitive name order, and shows confidence plus reference count.",
+        "Picking calls selectPlaceFromSamePoint, which writes place without clearing samePointSlugs; the place panel keeps a back-to-group label."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Exit paths",
+      "items": [
+        "Back to group clears place but keeps samePointSlugs, returning to SamePointPanel.",
+        "Closing the chooser clears samePointSlugs and any selected place; selectPlace, selectSearchResult and clearSelection also drop the group.",
+        "samePointPlaces is rebuilt from filteredPlaces, so filtering out group members shrinks the chooser immediately."
+      ]
+    }
+  ]
+}

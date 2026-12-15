@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Locale routing and content: two app trees, i18n config and localized data",
+    "locale": "en",
+    "output": "locale-routing.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "routes",
+        "label": "Locale route trees",
+        "focus": [
+          "en-tree",
+          "vi-tree",
+          "locale-layout",
+          "shell",
+          "providers"
+        ],
+        "note": "Both prerendered trees render the same LocaleLayout and Shell."
+      },
+      {
+        "id": "config",
+        "label": "next-intl config",
+        "focus": [
+          "routing",
+          "request",
+          "navigation",
+          "metadata",
+          "catalogs"
+        ],
+        "note": "Routing, messages, navigation wrappers and hreflang metadata."
+      },
+      {
+        "id": "content",
+        "label": "Localized content",
+        "focus": [
+          "catalogs",
+          "data",
+          "loader",
+          "shell"
+        ],
+        "note": "Chrome strings come from catalogs; biblical content from per-locale files."
+      }
+    ]
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "en-tree",
+      "type": "frontend",
+      "label": "English route tree",
+      "sublabel": "app/(en) · unprefixed /",
+      "sources": [
+        {
+          "path": "src/app/(en)/layout.tsx",
+          "line": 14,
+          "end_line": 16,
+          "label": "RootLayout locale en"
+        }
+      ]
+    },
+    {
+      "id": "vi-tree",
+      "type": "frontend",
+      "label": "Vietnamese route tree",
+      "sublabel": "app/(vi)/vi · /vi/",
+      "sources": [
+        {
+          "path": "src/app/(vi)/layout.tsx",
+          "line": 14,
+          "end_line": 16,
+          "label": "VietnameseLayout locale vi"
+        }
+      ]
+    },
+    {
+      "id": "locale-layout",
+      "type": "frontend",
+      "label": "LocaleLayout",
+      "sublabel": "html lang · NextIntlClientProvider",
+      "sources": [
+        {
+          "path": "src/app/_components/locale-layout.tsx",
+          "line": 16,
+          "end_line": 36,
+          "label": "locale shell"
+        }
+      ]
+    },
+    {
+      "id": "providers",
+      "type": "frontend",
+      "label": "AppProviders",
+      "sublabel": "theme · tooltip · toaster",
+      "sources": [
+        {
+          "path": "src/app/_components/app-providers.tsx",
+          "line": 10,
+          "end_line": 18,
+          "label": "shared providers"
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "Explore shell",
+      "sublabel": "chrome t() · locale datasets",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/shell.tsx",
+          "line": 30,
+          "end_line": 32,
+          "label": "useTranslations"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 36,
+          "end_line": 49,
+          "label": "locale resolution"
+        }
+      ]
+    },
+    {
+      "id": "routing",
+      "type": "backend",
+      "label": "Routing config",
+      "sublabel": "locales en, vi · prefix as-needed",
+      "sources": [
+        {
+          "path": "src/i18n/routing.ts",
+          "line": 3,
+          "end_line": 7,
+          "label": "defineRouting"
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "type": "backend",
+      "label": "Request config",
+      "sublabel": "requestLocale → messages",
+      "sources": [
+        {
+          "path": "src/i18n/request.ts",
+          "line": 8,
+          "end_line": 20,
+          "label": "getRequestConfig"
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "type": "frontend",
+      "label": "Navigation wrappers",
+      "sublabel": "Link · usePathname · useRouter",
+      "sources": [
+        {
+          "path": "src/i18n/navigation.ts",
+          "line": 5,
+          "end_line": 8,
+          "label": "createNavigation"
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "type": "backend",
+      "label": "Metadata + hreflang",
+      "sublabel": "canonical · alternates en/vi",
+      "sources": [
+        {
+          "path": "src/i18n/metadata.ts",
+          "line": 11,
+          "end_line": 48,
+          "label": "pageMetadata alternates"
+        }
+      ]
+    },
+    {
+      "id": "catalogs",
+      "type": "database",
+      "label": "Message catalogs",
+      "sublabel": "messages/en.json · vi.json",
+      "sources": [
+        {
+          "path": "messages/en.json",
+          "line": 1,
+          "label": "chrome strings"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "label": "Localized datasets",
+      "sublabel": "manifest v9 · per-locale JSON",
+      "sources": [
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 485,
+          "end_line": 504,
+          "label": "per-locale artifacts"
+        },
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 485,
+          "end_line": 500,
+          "label": "manifest v9 shape"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Dataset loader",
+      "sublabel": "manifest version · locale cache",
+      "sources": [
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 101,
+          "end_line": 121,
+          "label": "readDatasetPath"
+        },
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 127,
+          "end_line": 176,
+          "label": "loadDataset"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Next.js app router trees",
+      "wraps": [
+        "en-tree",
+        "vi-tree"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "next-intl configuration",
+      "wraps": [
+        "routing",
+        "request",
+        "navigation",
+        "metadata"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "en-layout",
+      "from": "en-tree",
+      "to": "locale-layout",
+      "label": "locale='en'"
+    },
+    {
+      "id": "vi-layout",
+      "from": "vi-tree",
+      "to": "locale-layout",
+      "label": "locale='vi'"
+    },
+    {
+      "id": "layout-providers",
+      "from": "locale-layout",
+      "to": "providers",
+      "label": "wraps AppProviders"
+    },
+    {
+      "id": "layout-shell",
+      "from": "locale-layout",
+      "to": "shell",
+      "label": "NextIntlClientProvider chrome text"
+    },
+    {
+      "id": "en-shell",
+      "from": "en-tree",
+      "to": "shell",
+      "label": "renders Shell"
+    },
+    {
+      "id": "vi-shell",
+      "from": "vi-tree",
+      "to": "shell",
+      "label": "renders Shell"
+    },
+    {
+      "id": "routing-request",
+      "from": "routing",
+      "to": "request",
+      "label": "locales + defaultLocale"
+    },
+    {
+      "id": "routing-navigation",
+      "from": "routing",
+      "to": "navigation",
+      "label": "createNavigation(routing)"
+    },
+    {
+      "id": "routing-metadata",
+      "from": "routing",
+      "to": "metadata",
+      "label": "locale paths"
+    },
+    {
+      "id": "catalogs-request",
+      "from": "catalogs",
+      "to": "request",
+      "label": "en/vi message imports"
+    },
+    {
+      "id": "request-layout",
+      "from": "request",
+      "to": "locale-layout",
+      "label": "messages for locale"
+    },
+    {
+      "id": "navigation-shell",
+      "from": "navigation",
+      "to": "shell",
+      "label": "Link · pathname · router"
+    },
+    {
+      "id": "en-metadata",
+      "from": "en-tree",
+      "to": "metadata",
+      "label": "generateMetadata('en')"
+    },
+    {
+      "id": "vi-metadata",
+      "from": "vi-tree",
+      "to": "metadata",
+      "label": "generateMetadata('vi')"
+    },
+    {
+      "id": "data-loader",
+      "from": "data",
+      "to": "loader",
+      "label": "manifest v9 locale paths"
+    },
+    {
+      "id": "loader-shell",
+      "from": "loader",
+      "to": "shell",
+      "label": "localized biblical content"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Static export routes",
+      "items": [
+        "output: export with trailingSlash builds English unprefixed at / from src/app/(en) and Vietnamese at /vi/ from src/app/(vi)/vi.",
+        "There is no proxy or middleware; public/_redirects only sends legacy /en URLs to / on the host.",
+        "Browser-language entry detection lives in the unprefixed page through LocaleDetection (ADR 0015)."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Two content channels",
+      "items": [
+        "Chrome strings come from messages/en.json and messages/vi.json through the request config and NextIntlClientProvider.",
+        "Biblical content is never in catalogs: the manifest v9 maps each locale to generated JSON files, and the loader caches by dataset and locale.",
+        "useAtlasExplorer normalizes useLocale() against routing.locales and falls back to the default locale before fetching datasets."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Metadata and wrappers",
+      "items": [
+        "pageMetadata builds a canonical URL plus hreflang alternates for every routing.locales value, with default unprefixed paths.",
+        "Navigation wrappers expose next-intl Link, usePathname and useRouter bound to the same routing config.",
+        "LocaleLayout sets html lang and wraps children in NextIntlClientProvider, then AppProviders adds shared theme, tooltip and toaster UI from src/shared."
+      ]
+    }
+  ]
+}

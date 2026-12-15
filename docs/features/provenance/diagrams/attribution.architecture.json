@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Provenance and attribution: snapshot locks, manifest, About sheet, map credit and reports",
+    "locale": "en",
+    "output": "attribution.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "metadata",
+        "label": "Snapshot to manifest",
+        "focus": [
+          "lock",
+          "generator",
+          "manifest",
+          "loader"
+        ],
+        "note": "Pinned snapshot, license and attributions become manifest v9 metadata."
+      },
+      {
+        "id": "about",
+        "label": "About sheet",
+        "focus": [
+          "shell",
+          "header",
+          "about",
+          "catalogs"
+        ],
+        "note": "Translated guide steps and the three source cards."
+      },
+      {
+        "id": "map-report",
+        "label": "Map and reports",
+        "focus": [
+          "shell",
+          "map",
+          "style",
+          "report",
+          "loader"
+        ],
+        "note": "Compact map attribution plus report drafts carrying the dataset version."
+      }
+    ]
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "lock",
+      "type": "database",
+      "label": "Snapshot lock and licenses",
+      "sublabel": "openbible.lock.json · SOURCES.md",
+      "sources": [
+        {
+          "path": "tools/data/openbible.lock.json",
+          "line": 1,
+          "end_line": 10,
+          "label": "commit, hashes, license"
+        },
+        {
+          "path": "tools/data/SOURCES.md",
+          "line": 1,
+          "end_line": 20,
+          "label": "license terms + ODbL note"
+        }
+      ]
+    },
+    {
+      "id": "generator",
+      "type": "backend",
+      "label": "Data generator",
+      "sublabel": "buildPlaceArtifacts · schema v9",
+      "sources": [
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 485,
+          "end_line": 537,
+          "label": "manifest sources and datasets"
+        }
+      ]
+    },
+    {
+      "id": "manifest",
+      "type": "database",
+      "label": "Generated manifest v9",
+      "sublabel": "sources · datasets · version",
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 462,
+          "end_line": 500,
+          "label": "manifest source types"
+        },
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 538,
+          "end_line": 600,
+          "label": "dataset licenses + write"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Dataset loader",
+      "sublabel": "useDataVersion()",
+      "sources": [
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 72,
+          "end_line": 99,
+          "label": "getManifest"
+        },
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 263,
+          "end_line": 288,
+          "label": "useDataVersion"
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "Explore shell",
+      "sublabel": "Header + map canvas",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/shell.tsx",
+          "line": 84,
+          "end_line": 120,
+          "label": "renders header and map"
+        }
+      ]
+    },
+    {
+      "id": "header",
+      "type": "frontend",
+      "label": "Atlas header",
+      "sublabel": "About and Report triggers",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/header.tsx",
+          "line": 104,
+          "end_line": 112,
+          "label": "header controls"
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "type": "frontend",
+      "label": "About sheet",
+      "sublabel": "guide steps · three source cards",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/about-sheet.tsx",
+          "line": 19,
+          "end_line": 126,
+          "label": "STEP_KEYS, SOURCE_KEYS and cards"
+        }
+      ]
+    },
+    {
+      "id": "catalogs",
+      "type": "database",
+      "label": "About copy (messages)",
+      "sublabel": "About.guide · About.data.sources",
+      "sources": [
+        {
+          "path": "messages/en.json",
+          "line": 232,
+          "end_line": 279,
+          "label": "About strings"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "type": "frontend",
+      "label": "Report issue dialog",
+      "sublabel": "draft includes dataset version",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue-dialog.tsx",
+          "line": 66,
+          "end_line": 99,
+          "label": "buildDraft with datasetVersion"
+        },
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue.ts",
+          "line": 42,
+          "end_line": 62,
+          "label": "Dataset line in body"
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "type": "database",
+      "label": "Map style",
+      "sublabel": "Natural Earth · OpenFreeMap · OSM",
+      "sources": [
+        {
+          "path": "public/styles/map.json",
+          "line": 1,
+          "end_line": 20,
+          "label": "source attributions"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "type": "frontend",
+      "label": "MapLibre map instance",
+      "sublabel": "compact AttributionControl, auto-collapsed",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/use-map-instance.ts",
+          "line": 90,
+          "end_line": 122,
+          "label": "map creation and attribution control"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "lock-generator",
+      "from": "lock",
+      "to": "generator",
+      "label": "pinned commit + hashes + license"
+    },
+    {
+      "id": "generator-manifest",
+      "from": "generator",
+      "to": "manifest",
+      "label": "writes schema v9 sources[] and licenses"
+    },
+    {
+      "id": "manifest-loader",
+      "from": "manifest",
+      "to": "loader",
+      "label": "manifest.json version + datasets"
+    },
+    {
+      "id": "loader-report",
+      "from": "loader",
+      "to": "report",
+      "label": "useDataVersion() → datasetVersion"
+    },
+    {
+      "id": "shell-header",
+      "from": "shell",
+      "to": "header",
+      "label": "renders Header"
+    },
+    {
+      "id": "shell-map",
+      "from": "shell",
+      "to": "map",
+      "label": "renders MapCanvas"
+    },
+    {
+      "id": "header-about",
+      "from": "header",
+      "to": "about",
+      "label": "opens About sheet"
+    },
+    {
+      "id": "header-report",
+      "from": "header",
+      "to": "report",
+      "label": "opens Report issue"
+    },
+    {
+      "id": "catalogs-about",
+      "from": "catalogs",
+      "to": "about",
+      "label": "About strings · steps + sources"
+    },
+    {
+      "id": "style-map",
+      "from": "style",
+      "to": "map",
+      "label": "style source attributions"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Snapshot to manifest",
+      "items": [
+        "openbible.lock.json pins commit 7eb18a5e… with per-file SHA-256, CC-BY-4.0 license and attribution; SOURCES.md records OpenBible credit, OpenStreetMap-derived coordinates under ODbL 1.0, and separate editorial licensing.",
+        "buildPlaceArtifacts embeds schemaVersion 9, the content version, manifest sources[] and per-dataset license and attribution fields, then writes /data/manifest.json atomically.",
+        "Raw snapshots and generated artifacts stay gitignored; the manifest is the machine-readable provenance record."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Attribution surfaces",
+      "items": [
+        "AboutSheet renders three source cards keyed by SOURCE_KEYS (openbible, openstreetmap, editorial) and three guide steps keyed by STEP_KEYS; its copy comes from messages/en.json and vi.json at runtime, not from the manifest.",
+        "MapLibre is created with attributionControl: false, then receives AttributionControl({ compact: true }); tile and source credits come from the bundled style and are collapsed after style, source and resize events.",
+        "ReportIssueDialog reads useDataVersion() from the manifest and adds 'Dataset: <version>' to the copied or emailed draft alongside place, locale and URL."
+      ]
+    }
+  ]
+}

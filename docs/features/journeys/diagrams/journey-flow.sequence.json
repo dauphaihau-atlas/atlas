@@ -1,0 +1,439 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Select a journey: URL params, map scope and guide stops",
+    "locale": "en",
+    "output": "journey-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "select",
+        "label": "Select journey",
+        "focus": [
+          "menu",
+          "explorer",
+          "router"
+        ],
+        "note": "selectJourney writes journey and place params into the URL."
+      },
+      {
+        "id": "map",
+        "label": "Scope and render",
+        "focus": [
+          "explorer",
+          "selector",
+          "map"
+        ],
+        "note": "journeySlugs narrows places; route, stops and lines reach the map."
+      },
+      {
+        "id": "guide",
+        "label": "Guide and clear",
+        "focus": [
+          "explorer",
+          "guide",
+          "router"
+        ],
+        "note": "Guide buttons move place between stops; clearJourney removes both params."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "menu",
+      "type": "frontend",
+      "label": "Journey menu",
+      "sublabel": "menu · list",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/journeys-menu.tsx",
+          "line": 204,
+          "end_line": 212,
+          "label": "select and clear callbacks"
+        },
+        {
+          "path": "src/features/explore/shell/header/journeys-menu.tsx",
+          "line": 275,
+          "end_line": 298,
+          "label": "journey item button"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/journey-list.tsx",
+          "line": 25,
+          "end_line": 35,
+          "label": "overview journey list button"
+        }
+      ]
+    },
+    {
+      "id": "explorer",
+      "type": "frontend",
+      "label": "Atlas shell",
+      "sublabel": "useAtlasExplorer",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 240,
+          "end_line": 259,
+          "label": "selectJourney and clearJourney"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 261,
+          "end_line": 281,
+          "label": "selectedJourneyGuide callbacks"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 73,
+          "end_line": 83,
+          "label": "journeySlugs restricts selectAtlasPlaces"
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "type": "frontend",
+      "label": "URL params",
+      "sublabel": "journey + place",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 119,
+          "end_line": 137,
+          "label": "updateParams router.replace"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 62,
+          "end_line": 68,
+          "label": "read journey param and match feature"
+        }
+      ]
+    },
+    {
+      "id": "selector",
+      "type": "frontend",
+      "label": "Place filter",
+      "sublabel": "selectAtlasPlaces",
+      "sources": [
+        {
+          "path": "src/domains/places/filters/select-places.ts",
+          "line": 75,
+          "end_line": 77,
+          "label": "journeySlugs restriction"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "type": "external",
+      "label": "MapLibre map",
+      "sublabel": "map layers",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/use-journey-layer.ts",
+          "line": 42,
+          "end_line": 100,
+          "label": "route and stops setData plus fitBounds"
+        },
+        {
+          "path": "src/features/explore/map/map-canvas-inner/use-lines-source.ts",
+          "line": 10,
+          "end_line": 27,
+          "label": "waterway line source setData"
+        },
+        {
+          "path": "src/features/explore/map/map-canvas-inner/layers.ts",
+          "line": 180,
+          "end_line": 216,
+          "label": "journey sources and line layers"
+        }
+      ]
+    },
+    {
+      "id": "guide",
+      "type": "frontend",
+      "label": "Guide card",
+      "sublabel": "previous · next",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/journey-guide-card.tsx",
+          "line": 16,
+          "end_line": 47,
+          "label": "guide progress and stop buttons"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Dataset hooks",
+      "sublabel": "journeys · lines",
+      "sources": [
+        {
+          "path": "src/domains/places/journeys/journeys-data.ts",
+          "line": 10,
+          "end_line": 20,
+          "label": "useJourneys localized dataset"
+        },
+        {
+          "path": "src/domains/places/lines/lines-data.ts",
+          "line": 10,
+          "end_line": 15,
+          "label": "useLines localized dataset"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 200,
+      "label": "Load datasets"
+    },
+    {
+      "from": 210,
+      "to": 355,
+      "label": "Select + URL"
+    },
+    {
+      "from": 365,
+      "to": 510,
+      "label": "Scope + render"
+    },
+    {
+      "from": 520,
+      "to": 680,
+      "label": "Guide navigation"
+    },
+    {
+      "from": 690,
+      "to": 800,
+      "label": "Clear journey"
+    }
+  ],
+  "messages": [
+    {
+      "id": "load-datasets",
+      "from": "explorer",
+      "to": "loader",
+      "y": 160,
+      "label": "useJourneys(locale) · useLines(locale)"
+    },
+    {
+      "id": "datasets-ready",
+      "from": "loader",
+      "to": "explorer",
+      "y": 190,
+      "label": "journey features + waterway lines",
+      "variant": "return"
+    },
+    {
+      "id": "select-journey",
+      "from": "menu",
+      "to": "explorer",
+      "y": 225,
+      "label": "selectJourney(journeyId)",
+      "variant": "emphasis",
+      "note": "menu or overview list"
+    },
+    {
+      "id": "write-params",
+      "from": "explorer",
+      "to": "router",
+      "y": 280,
+      "label": "updateParams(journey, place)",
+      "variant": "emphasis",
+      "note": "keeps stop, else stops[0]"
+    },
+    {
+      "id": "url-updated",
+      "from": "router",
+      "to": "explorer",
+      "y": 345,
+      "label": "?journey=<id>&place=<slug>",
+      "variant": "return"
+    },
+    {
+      "id": "scope-places",
+      "from": "explorer",
+      "to": "selector",
+      "y": 380,
+      "label": "selectAtlasPlaces({ journeySlugs })",
+      "variant": "emphasis"
+    },
+    {
+      "id": "scoped",
+      "from": "selector",
+      "to": "explorer",
+      "y": 410,
+      "label": "places restricted to stops",
+      "variant": "return"
+    },
+    {
+      "id": "render-map",
+      "from": "explorer",
+      "to": "map",
+      "y": 445,
+      "label": "places, journeys, selectedSlug",
+      "variant": "emphasis",
+      "note": "useJourneyLayer route + stops; usePlaceScope; useLinesSource"
+    },
+    {
+      "id": "guide",
+      "from": "explorer",
+      "to": "guide",
+      "y": 525,
+      "label": "selectedJourneyGuide",
+      "variant": "emphasis",
+      "note": "only when slug is a stop"
+    },
+    {
+      "id": "step-stop",
+      "from": "guide",
+      "to": "explorer",
+      "y": 580,
+      "label": "onPrevious / onNext → selectPlace",
+      "note": "updates ?place= only"
+    },
+    {
+      "id": "step-params",
+      "from": "explorer",
+      "to": "router",
+      "y": 630,
+      "label": "updateParams({ place })"
+    },
+    {
+      "id": "step-url",
+      "from": "router",
+      "to": "explorer",
+      "y": 660,
+      "label": "?place=<next stop>",
+      "variant": "return"
+    },
+    {
+      "id": "clear",
+      "from": "menu",
+      "to": "explorer",
+      "y": 700,
+      "label": "clearJourney()",
+      "variant": "emphasis",
+      "note": "menu clear button"
+    },
+    {
+      "id": "clear-params",
+      "from": "explorer",
+      "to": "router",
+      "y": 750,
+      "label": "updateParams(journey, place → null)"
+    },
+    {
+      "id": "cleared-url",
+      "from": "router",
+      "to": "explorer",
+      "y": 780,
+      "label": "URL without journey or place",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "explorer",
+      "from": 155,
+      "to": 785,
+      "type": "frontend"
+    },
+    {
+      "participant": "loader",
+      "from": 155,
+      "to": 195,
+      "type": "backend"
+    },
+    {
+      "participant": "menu",
+      "from": 220,
+      "to": 265,
+      "type": "frontend"
+    },
+    {
+      "participant": "router",
+      "from": 275,
+      "to": 350,
+      "type": "frontend"
+    },
+    {
+      "participant": "selector",
+      "from": 375,
+      "to": 415,
+      "type": "frontend"
+    },
+    {
+      "participant": "map",
+      "from": 440,
+      "to": 505,
+      "type": "external"
+    },
+    {
+      "participant": "guide",
+      "from": 520,
+      "to": 605,
+      "type": "frontend"
+    },
+    {
+      "participant": "router",
+      "from": 625,
+      "to": 665,
+      "type": "frontend"
+    },
+    {
+      "participant": "menu",
+      "from": 695,
+      "to": 735,
+      "type": "frontend"
+    },
+    {
+      "participant": "router",
+      "from": 745,
+      "to": 785,
+      "type": "frontend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "URL params are source of truth",
+      "items": [
+        "selectedJourney is derived from ?journey= against the journeys dataset; updateParams replaces the URL without scrolling.",
+        "selectJourney writes journey and place: the current place is kept when it is one of the stops, otherwise stops[0] is selected.",
+        "clearJourney removes both journey and place params in one replace."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Scope and map rendering",
+      "items": [
+        "journeySlugs is the set of stop slugs from the selected journey; selectAtlasPlaces filters places by it.",
+        "usePlaceScope narrows map place points to those stops and hides clusters while journey mode is active.",
+        "Route geometry and stops come from the JourneyFeature in the journeys dataset; useJourneyLayer fits bounds once per selected journey.",
+        "The lines dataset feeds the waterway source (LINES_SOURCE_ID) via useLinesSource, separate from the journey route."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Guide stops and edge cases",
+      "items": [
+        "selectedJourneyGuide exists only when selectedSlug matches a stop; previous/next call selectPlace on the adjacent stop.",
+        "Buttons are disabled at the first and last stop; moving stops changes ?place= only and leaves ?journey= intact.",
+        "A place outside the journey stops keeps its normal selection and panel but hides the guide card."
+      ]
+    }
+  ]
+}

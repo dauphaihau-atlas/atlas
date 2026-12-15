@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Locale detection on the unprefixed / entry and explicit switching",
+    "locale": "en",
+    "output": "locale-detection.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "detect",
+        "label": "Entry on /",
+        "focus": [
+          "browser",
+          "host",
+          "detection",
+          "cookie",
+          "navigator"
+        ],
+        "note": "The browser checks NEXT_LOCALE first, then navigator.languages."
+      },
+      {
+        "id": "switch",
+        "label": "Switch locale",
+        "focus": [
+          "browser",
+          "switcher",
+          "cookie",
+          "host"
+        ],
+        "note": "An explicit switcher choice writes the cookie and changes the URL."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Visitor browser",
+      "sublabel": "URL, query string and hash",
+      "sources": [
+        {
+          "path": "docs/adr/0015-browser-language-detection.md",
+          "line": 23,
+          "end_line": 33,
+          "label": "entry decision"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "type": "external",
+      "label": "Static host",
+      "sublabel": "prerendered static HTML",
+      "sources": [
+        {
+          "path": "docs/adr/0015-browser-language-detection.md",
+          "line": 9,
+          "end_line": 15,
+          "label": "static export"
+        },
+        {
+          "path": "next.config.ts",
+          "line": 4,
+          "end_line": 17,
+          "label": "output export"
+        },
+        {
+          "path": "src/app/(vi)/vi/page.tsx",
+          "line": 10,
+          "end_line": 14,
+          "label": "no detection on /vi"
+        }
+      ]
+    },
+    {
+      "id": "detection",
+      "type": "frontend",
+      "label": "LocaleDetection",
+      "sublabel": "route-local client component",
+      "sources": [
+        {
+          "path": "src/app/(en)/_components/locale-detection.tsx",
+          "line": 19,
+          "end_line": 35,
+          "label": "mount effect"
+        }
+      ]
+    },
+    {
+      "id": "cookie",
+      "type": "database",
+      "label": "NEXT_LOCALE cookie",
+      "sublabel": "explicit switcher choice",
+      "sources": [
+        {
+          "path": "src/i18n/locale-preference.ts",
+          "line": 5,
+          "end_line": 17,
+          "label": "read and write cookie"
+        }
+      ]
+    },
+    {
+      "id": "navigator",
+      "type": "external",
+      "label": "Browser language API",
+      "sublabel": "navigator.languages",
+      "sources": [
+        {
+          "path": "src/app/(en)/_components/locale-detection.tsx",
+          "line": 9,
+          "end_line": 17,
+          "label": "prefersVietnamese"
+        },
+        {
+          "path": "docs/adr/0015-browser-language-detection.md",
+          "line": 25,
+          "end_line": 28,
+          "label": "any vi tag"
+        }
+      ]
+    },
+    {
+      "id": "switcher",
+      "type": "frontend",
+      "label": "LanguageSwitcher",
+      "sublabel": "header locale links",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/language-switcher.tsx",
+          "line": 18,
+          "end_line": 24,
+          "label": "localeHref"
+        },
+        {
+          "path": "src/features/explore/shell/header/language-switcher.tsx",
+          "line": 31,
+          "end_line": 75,
+          "label": "switcher links"
+        },
+        {
+          "path": "src/i18n/routing.ts",
+          "line": 3,
+          "end_line": 7,
+          "label": "locales en and vi"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 540,
+      "label": "Unprefixed entry: client detection"
+    },
+    {
+      "from": 550,
+      "to": 760,
+      "label": "Explicit switch: cookie plus link"
+    }
+  ],
+  "messages": [
+    {
+      "id": "visit-root",
+      "from": "browser",
+      "to": "host",
+      "y": 160,
+      "label": "GET /?query#hash"
+    },
+    {
+      "id": "english-html",
+      "from": "host",
+      "to": "browser",
+      "y": 190,
+      "label": "English HTML, no server negotiation",
+      "variant": "return"
+    },
+    {
+      "id": "mount-detection",
+      "from": "browser",
+      "to": "detection",
+      "y": 220,
+      "label": "mount LocaleDetection",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cookie-check",
+      "from": "detection",
+      "to": "cookie",
+      "y": 255,
+      "label": "hasLocalePreference()"
+    },
+    {
+      "id": "cookie-result",
+      "from": "cookie",
+      "to": "detection",
+      "y": 285,
+      "label": "present → stop; absent → detect",
+      "variant": "return"
+    },
+    {
+      "id": "read-languages",
+      "from": "detection",
+      "to": "navigator",
+      "y": 320,
+      "label": "navigator.languages ?: [navigator.language]",
+      "note": "Runs only when NEXT_LOCALE is absent."
+    },
+    {
+      "id": "language-tags",
+      "from": "navigator",
+      "to": "detection",
+      "y": 375,
+      "label": "language tags",
+      "variant": "return"
+    },
+    {
+      "id": "stay-english",
+      "from": "detection",
+      "to": "browser",
+      "y": 405,
+      "label": "no vi tag → stay on English default",
+      "variant": "return"
+    },
+    {
+      "id": "redirect-vi",
+      "from": "detection",
+      "to": "browser",
+      "y": 440,
+      "label": "window.location.replace('/vi/' + search + hash)",
+      "variant": "emphasis",
+      "note": "Any tag starting with vi; ?query and #hash are preserved."
+    },
+    {
+      "id": "visit-vi",
+      "from": "browser",
+      "to": "host",
+      "y": 500,
+      "label": "GET /vi/?query#hash",
+      "variant": "emphasis"
+    },
+    {
+      "id": "vietnamese-page",
+      "from": "host",
+      "to": "browser",
+      "y": 530,
+      "label": "Vietnamese page, no LocaleDetection",
+      "variant": "return"
+    },
+    {
+      "id": "choose-locale",
+      "from": "browser",
+      "to": "switcher",
+      "y": 575,
+      "label": "click EN or VN",
+      "variant": "emphasis"
+    },
+    {
+      "id": "remember-locale",
+      "from": "switcher",
+      "to": "cookie",
+      "y": 605,
+      "label": "rememberLocale(value)",
+      "note": "NEXT_LOCALE; path=/; max-age 1 year; samesite=lax"
+    },
+    {
+      "id": "locale-link",
+      "from": "switcher",
+      "to": "browser",
+      "y": 660,
+      "label": "Link to localeHref(value, pathname, search)",
+      "variant": "emphasis",
+      "note": "Default en takes /; vi takes /vi/...; query string is kept."
+    },
+    {
+      "id": "visit-target",
+      "from": "browser",
+      "to": "host",
+      "y": 720,
+      "label": "GET target locale URL"
+    },
+    {
+      "id": "target-page",
+      "from": "host",
+      "to": "browser",
+      "y": 750,
+      "label": "target locale tree",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "browser",
+      "from": 155,
+      "to": 755,
+      "type": "external"
+    },
+    {
+      "participant": "host",
+      "from": 160,
+      "to": 195,
+      "type": "external"
+    },
+    {
+      "participant": "host",
+      "from": 495,
+      "to": 535,
+      "type": "external"
+    },
+    {
+      "participant": "host",
+      "from": 715,
+      "to": 755,
+      "type": "external"
+    },
+    {
+      "participant": "detection",
+      "from": 215,
+      "to": 445,
+      "type": "frontend"
+    },
+    {
+      "participant": "cookie",
+      "from": 250,
+      "to": 290,
+      "type": "database"
+    },
+    {
+      "participant": "cookie",
+      "from": 600,
+      "to": 625,
+      "type": "database"
+    },
+    {
+      "participant": "navigator",
+      "from": 315,
+      "to": 380,
+      "type": "external"
+    },
+    {
+      "participant": "switcher",
+      "from": 570,
+      "to": 665,
+      "type": "frontend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Detection order",
+      "items": [
+        "On /, LocaleDetection checks the NEXT_LOCALE cookie first; any presence returns early, so an explicit switcher choice wins.",
+        "With no cookie it reads navigator.languages, falling back to [navigator.language], and redirects when any tag lowercases to a vi prefix.",
+        "The redirect replaces / with /vi/ plus the current search and hash; every other language stays on the English default."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Route boundary",
+      "items": [
+        "Detection mounts only on the unprefixed English entry page; the /vi/ page renders Shell without LocaleDetection.",
+        "Deep English routes and not-found pages keep their route locale, so shared URLs stay stable across visitors."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Static export constraint",
+      "items": [
+        "output: export emits HTML, JS, CSS and JSON only; there is no middleware, edge function or server Accept-Language negotiation.",
+        "NEXT_LOCALE is read and written through document.cookie in the browser; switcher links also set lang, hrefLang and aria-current.",
+        "ADR 0015 accepts a brief English HTML flash before the client redirect instead of adding a runtime tier or pre-paint script."
+      ]
+    }
+  ]
+}

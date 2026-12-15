@@ -1,0 +1,249 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Journey selection lifecycle: URL-driven journey and place",
+    "locale": "en",
+    "output": "journey-selection.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "select",
+        "label": "Select journey",
+        "focus": [
+          "no_journey",
+          "journey_selected",
+          "place_outside_stops"
+        ],
+        "note": "Selecting a journey writes journey and place params; outside places stay selectable."
+      },
+      {
+        "id": "walk",
+        "label": "Walk and clear",
+        "focus": [
+          "journey_selected",
+          "stop_navigated",
+          "cleared"
+        ],
+        "note": "Guide moves place between stops; clearJourney removes journey and place."
+      }
+    ]
+  },
+  "mainPath": [
+    "no_journey",
+    "journey_selected",
+    "stop_navigated",
+    "cleared"
+  ],
+  "states": [
+    {
+      "id": "no_journey",
+      "type": "start",
+      "label": "No journey",
+      "sublabel": "URL without ?journey=; place optional",
+      "tag": "no scope",
+      "step": "01",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 62,
+          "end_line": 78,
+          "label": "selectedJourney and journeySlugs undefined"
+        },
+        {
+          "path": "src/domains/places/filters/select-places.ts",
+          "line": 75,
+          "end_line": 77,
+          "label": "no journeySlugs restriction"
+        }
+      ]
+    },
+    {
+      "id": "journey_selected",
+      "type": "active",
+      "label": "Journey selected",
+      "sublabel": "?journey=<id> \u00b7 first or kept stop",
+      "tag": "journey scope",
+      "step": "02",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 240,
+          "end_line": 255,
+          "label": "selectJourney chooses kept stop or stops[0]"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 73,
+          "end_line": 83,
+          "label": "journeySlugs restricts selectAtlasPlaces"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 99,
+          "end_line": 104,
+          "label": "selectedStopIndex from selectedSlug"
+        }
+      ]
+    },
+    {
+      "id": "stop_navigated",
+      "type": "active",
+      "label": "Stop navigated",
+      "sublabel": "guide prev/next updates ?place=",
+      "tag": "journey guide",
+      "step": "03",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 261,
+          "end_line": 281,
+          "label": "selectedJourneyGuide onPrevious/onNext"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/journey-guide-card.tsx",
+          "line": 7,
+          "end_line": 49,
+          "label": "guide progress and disabled ends"
+        }
+      ]
+    },
+    {
+      "id": "cleared",
+      "type": "neutral",
+      "label": "Journey cleared",
+      "sublabel": "journey and place params removed",
+      "tag": "URL reset",
+      "step": "04",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 257,
+          "end_line": 259,
+          "label": "clearJourney removes both params"
+        },
+        {
+          "path": "src/features/explore/shell/header/journeys-menu.tsx",
+          "line": 312,
+          "end_line": 324,
+          "label": "clear button shown when journey selected"
+        }
+      ]
+    },
+    {
+      "id": "place_outside_stops",
+      "type": "waiting",
+      "label": "Place outside stops",
+      "sublabel": "?place= kept; guide hidden",
+      "tag": "independent selection",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 100,
+          "end_line": 109,
+          "label": "stop index -1; selectedPlace resolves"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 173,
+          "end_line": 177,
+          "label": "selectPlace updates only place param"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "select-first",
+      "from": "no_journey",
+      "to": "journey_selected",
+      "label": "selectJourney(id)"
+    },
+    {
+      "id": "guide-step",
+      "from": "journey_selected",
+      "to": "stop_navigated",
+      "label": "guide next / prev"
+    },
+    {
+      "id": "clear-after-step",
+      "from": "stop_navigated",
+      "to": "cleared",
+      "label": "clearJourney()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "clear-selected",
+      "from": "journey_selected",
+      "to": "cleared",
+      "label": "clearJourney()"
+    },
+    {
+      "id": "select-outside",
+      "from": "journey_selected",
+      "to": "place_outside_stops",
+      "label": "select outside place",
+      "variant": "dashed"
+    },
+    {
+      "id": "outside-switch",
+      "from": "place_outside_stops",
+      "to": "journey_selected",
+      "label": "selectJourney(id)",
+      "variant": "dashed"
+    },
+    {
+      "id": "clear-outside",
+      "from": "place_outside_stops",
+      "to": "cleared",
+      "label": "clearJourney()"
+    },
+    {
+      "id": "select-after-clear",
+      "from": "cleared",
+      "to": "journey_selected",
+      "label": "selectJourney(id)"
+    },
+    {
+      "id": "place-after-clear",
+      "from": "cleared",
+      "to": "no_journey",
+      "label": "selectPlace(slug)"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "URL params are state",
+      "items": [
+        "?journey= selects a JourneyFeature from the journeys dataset; without it journeySlugs is undefined and places are not scoped.",
+        "?place= is resolved independently by findSelectedPlace, so a place outside the journey stops still opens its panel.",
+        "selectJourney keeps the current place when it is one of the stops, otherwise it falls back to stops[0]."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Guide navigation",
+      "items": [
+        "selectedJourneyGuide is defined only when selectedSlug matches a stop, giving stopIndex and stopCount.",
+        "Previous and next call selectPlace on the adjacent stop; they are disabled at the first and last stop.",
+        "Moving stops rewrites ?place= only, leaving ?journey= in place."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Outside stops and clearing",
+      "items": [
+        "A place outside stops keeps its selection handling and panel, but selectedStopIndex is -1 so no guide card shows.",
+        "clearJourney removes both journey and place params; the clear button is shown only when a journey is selected.",
+        "Selecting a journey after clearing starts from the first stop."
+      ]
+    }
+  ]
+}

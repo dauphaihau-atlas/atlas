@@ -1,0 +1,387 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Search ranking: normalized query to ranked place results",
+    "locale": "en",
+    "output": "search-ranking.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "match",
+        "label": "Normalize and match",
+        "focus": [
+          "query",
+          "normalize",
+          "matchBand"
+        ],
+        "note": "The palette query is normalized once, then matched against compacted name keys."
+      },
+      {
+        "id": "rank",
+        "label": "Rank and collapse",
+        "focus": [
+          "mappedCandidates",
+          "pendingCandidates",
+          "referenceCounts",
+          "collapseAlias",
+          "compareCandidates"
+        ],
+        "note": "Name and alias bands feed mapped and pending candidates; references break ties."
+      },
+      {
+        "id": "deliver",
+        "label": "Limit and select",
+        "focus": [
+          "searchResults",
+          "selectResult"
+        ],
+        "note": "Results are sliced after ranking and a chosen slug is written to the URL."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "ui",
+      "label": "Palette UI"
+    },
+    {
+      "id": "normalize",
+      "label": "Normalize"
+    },
+    {
+      "id": "match",
+      "label": "Band match"
+    },
+    {
+      "id": "mapped",
+      "label": "Mapped places"
+    },
+    {
+      "id": "pending",
+      "label": "Pending places"
+    },
+    {
+      "id": "rank",
+      "label": "Rank + collapse"
+    },
+    {
+      "id": "result",
+      "label": "Results"
+    }
+  ],
+  "phases": [
+    {
+      "id": "query",
+      "label": "Query + normalize",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "gather",
+      "label": "Match + gather",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "sort",
+      "label": "Collapse + rank",
+      "fromCol": 4,
+      "toCol": 4
+    },
+    {
+      "id": "deliver",
+      "label": "Limit + select",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "query",
+    "normalize",
+    "matchBand",
+    "mappedCandidates",
+    "collapseAlias",
+    "compareCandidates",
+    "searchResults",
+    "selectResult"
+  ],
+  "nodes": [
+    {
+      "id": "query",
+      "lane": "ui",
+      "col": 0,
+      "type": "frontend",
+      "label": "Palette query",
+      "sublabel": "useDeferredValue(query)",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/command-palette.tsx",
+          "line": 121,
+          "end_line": 124,
+          "label": "query state + deferred value"
+        }
+      ]
+    },
+    {
+      "id": "normalize",
+      "lane": "normalize",
+      "col": 1,
+      "type": "backend",
+      "label": "normalizeSearchText",
+      "sublabel": "NFD strip · đ→d · lowercase · spaces",
+      "sources": [
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 39,
+          "end_line": 47,
+          "label": "normalizeSearchText"
+        }
+      ]
+    },
+    {
+      "id": "matchBand",
+      "lane": "match",
+      "col": 2,
+      "type": "backend",
+      "label": "matchBandOffset",
+      "sublabel": "bands 0 exact · 1 prefix · 2 word · 3 includes",
+      "tag": "compactSearchText strips separators",
+      "sources": [
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 51,
+          "end_line": 108,
+          "label": "compact key + match bands"
+        }
+      ]
+    },
+    {
+      "id": "mappedCandidates",
+      "lane": "mapped",
+      "col": 3,
+      "type": "backend",
+      "label": "buildMappedCandidates",
+      "sublabel": "name band 0-3 · alias band 4-7",
+      "tag": "PlaceFeature",
+      "sources": [
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 265,
+          "end_line": 324,
+          "label": "mapped candidate builder"
+        },
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 122,
+          "end_line": 143,
+          "label": "findAliasMatch"
+        }
+      ]
+    },
+    {
+      "id": "pendingCandidates",
+      "lane": "pending",
+      "col": 3,
+      "type": "backend",
+      "label": "buildPendingCandidates",
+      "sublabel": "name band on pending places",
+      "tag": "PendingPlace",
+      "sources": [
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 326,
+          "end_line": 358,
+          "label": "pending candidate builder"
+        }
+      ]
+    },
+    {
+      "id": "referenceCounts",
+      "lane": "rank",
+      "col": 3,
+      "type": "database",
+      "label": "Facet reference counts",
+      "sublabel": "optional slug → referenceCount",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/command-palette.tsx",
+          "line": 152,
+          "end_line": 159,
+          "label": "facets to referenceCounts map"
+        }
+      ]
+    },
+    {
+      "id": "collapseAlias",
+      "lane": "mapped",
+      "col": 4,
+      "type": "backend",
+      "label": "collapseAliasCandidates",
+      "sublabel": "same-site aliases → one canonical row",
+      "sources": [
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 195,
+          "end_line": 263,
+          "label": "collapseAliasCandidates"
+        }
+      ]
+    },
+    {
+      "id": "compareCandidates",
+      "lane": "rank",
+      "col": 4,
+      "type": "backend",
+      "label": "compareCandidates",
+      "sublabel": "band · references · tier · name",
+      "sources": [
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 161,
+          "end_line": 170,
+          "label": "candidate comparator"
+        }
+      ]
+    },
+    {
+      "id": "searchResults",
+      "lane": "result",
+      "col": 5,
+      "type": "backend",
+      "label": "searchPlaces",
+      "sublabel": "mapped + pending · slice limit 8",
+      "tag": "kind: mapped | pending",
+      "sources": [
+        {
+          "path": "src/domains/places/search/search.ts",
+          "line": 360,
+          "end_line": 390,
+          "label": "searchPlaces"
+        }
+      ]
+    },
+    {
+      "id": "selectResult",
+      "lane": "ui",
+      "col": 5,
+      "type": "frontend",
+      "label": "selectSearchResult",
+      "sublabel": "updateParams({ place: slug })",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 184,
+          "end_line": 189,
+          "label": "selectSearchResult"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "query-normalize",
+      "from": "query",
+      "to": "normalize",
+      "label": "typed query",
+      "variant": "emphasis"
+    },
+    {
+      "id": "normalize-match",
+      "from": "normalize",
+      "to": "matchBand",
+      "label": "normalizedQuery",
+      "variant": "emphasis"
+    },
+    {
+      "id": "match-mapped",
+      "from": "matchBand",
+      "to": "mappedCandidates",
+      "label": "name bands + alias offset 4",
+      "variant": "emphasis"
+    },
+    {
+      "id": "match-pending",
+      "from": "matchBand",
+      "to": "pendingCandidates",
+      "label": "pending name bands"
+    },
+    {
+      "id": "mapped-collapse",
+      "from": "mappedCandidates",
+      "to": "collapseAlias",
+      "label": "mapped candidates",
+      "variant": "emphasis"
+    },
+    {
+      "id": "collapse-compare",
+      "from": "collapseAlias",
+      "to": "compareCandidates",
+      "label": "canonical rows",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pending-compare",
+      "from": "pendingCandidates",
+      "to": "compareCandidates",
+      "label": "pending candidates"
+    },
+    {
+      "id": "refs-compare",
+      "from": "referenceCounts",
+      "to": "compareCandidates",
+      "label": "reference tie-break"
+    },
+    {
+      "id": "compare-results",
+      "from": "compareCandidates",
+      "to": "searchResults",
+      "label": "sorted · slice to limit",
+      "variant": "emphasis"
+    },
+    {
+      "id": "results-select",
+      "from": "searchResults",
+      "to": "selectResult",
+      "label": "chosen result slug",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Normalization and bands",
+      "items": [
+        "normalizeSearchText applies NFD, strips combining marks, maps đ/Đ to d/D, lowercases, collapses whitespace and trims.",
+        "compactSearchText removes every non-letter/number so gieru matches Giê-ru-sa-lem; separators never affect a match.",
+        "matchBandOffset checks exact (0), prefix (1), word-start (2), then contains (3) in both normalized and compact forms."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Alias handling and ranking",
+      "items": [
+        "A primary name match uses band 0-3; an alternative-name match uses 4 + offset and records matchedAlternativeName.",
+        "Same-site mapped records (modernSiteId) collapse into a canonical row only when members list its name as an alternative; aliases stay separate.",
+        "compareCandidates orders by band, reference count (desc), tier (asc), locale name, then input index; limit defaults to 8."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Result kinds and UI",
+      "items": [
+        "mapped results carry the PlaceFeature; pending results carry the PendingPlace and render an unlocated badge.",
+        "The command palette splits mapped results into named rows and alias-only rows, showing aliasSummary or alsoCalled.",
+        "selectSearchResult clears same-point state and writes ?place=slug through updateParams."
+      ]
+    }
+  ]
+}
