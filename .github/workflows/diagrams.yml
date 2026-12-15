@@ -8,8 +8,16 @@ name: Diagrams
 # The `--browser-check` gate runs on `production` pushes only: it is the check
 # that catches a diagram which validates but renders blank or overlapping, and
 # it needs a real Chrome. Manual dispatches skip it for faster recovery.
+# Pull requests render every candidate and run the index/slug checks without
+# the browser gate, and never deploy.
 
 on:
+  pull_request:
+    paths:
+      - "docs/**/diagrams/*.json"
+      - ".archify-version"
+      - "tools/docs/build-diagram-index.mjs"
+      - ".github/workflows/diagrams.yml"
   push:
     branches:
       - production
@@ -139,6 +147,7 @@ jobs:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-24.04
     environment:
