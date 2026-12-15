@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Atlas map composition: shell, datasets, MapLibre sources and layers",
+    "locale": "en",
+    "output": "map-composition.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "9bcb40d4f8e8e10dbd041e32bd97facbf1ba681d"
+    },
+    "views": [
+      {
+        "id": "shell",
+        "label": "Shell and panel",
+        "focus": [
+          "shell",
+          "header",
+          "placelist",
+          "placepanel",
+          "datasources"
+        ],
+        "note": "The client shell owns URL state, search, filters and the place panel."
+      },
+      {
+        "id": "data",
+        "label": "Static datasets",
+        "focus": [
+          "datasets",
+          "loader"
+        ],
+        "note": "Manifest v9 points at summaries, details and facets; the loader caches per locale."
+      },
+      {
+        "id": "map",
+        "label": "MapLibre",
+        "focus": [
+          "wrapper",
+          "inner",
+          "sources",
+          "layers"
+        ],
+        "note": "Filtered summaries become GeoJSON sources and map layers."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "header",
+      "type": "frontend",
+      "label": "Atlas header",
+      "sublabel": "search \u00b7 journeys \u00b7 filters",
+      "pos": [
+        40,
+        100
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/header.tsx",
+          "line": 38,
+          "end_line": 105,
+          "label": "Header"
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "AtlasShell",
+      "sublabel": "URL query \u00b7 filters \u00b7 selection",
+      "pos": [
+        40,
+        260
+      ],
+      "size": [
+        220,
+        100
+      ],
+      "tag": "ShellContent",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/shell.tsx",
+          "line": 65,
+          "end_line": 103,
+          "label": "startup datasets"
+        }
+      ]
+    },
+    {
+      "id": "placelist",
+      "type": "frontend",
+      "label": "Place list",
+      "sublabel": "filtered places \u00b7 sort",
+      "pos": [
+        40,
+        400
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/place-list.tsx",
+          "line": 43,
+          "end_line": 79,
+          "label": "PlaceList"
+        }
+      ]
+    },
+    {
+      "id": "placepanel",
+      "type": "frontend",
+      "label": "Place panel",
+      "sublabel": "overview \u00b7 location \u00b7 refs",
+      "pos": [
+        40,
+        520
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 29,
+          "end_line": 60,
+          "label": "PlacePanel"
+        }
+      ]
+    },
+    {
+      "id": "datasources",
+      "type": "frontend",
+      "label": "Data-sources sheet",
+      "sublabel": "attribution \u00b7 right-side sheet",
+      "pos": [
+        40,
+        640
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "datasets",
+      "type": "database",
+      "label": "Static /data",
+      "sublabel": "manifest v9 \u00b7 summaries \u00b7 details \u00b7 facets",
+      "pos": [
+        340,
+        100
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "tag": "placeDetails \u00b7 references lazy",
+      "sources": [
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 506,
+          "end_line": 576,
+          "label": "manifest datasets"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Dataset hooks",
+      "sublabel": "manifest + cached JSON",
+      "pos": [
+        340,
+        280
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "tag": "in-flight dedupe",
+      "sources": [
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 127,
+          "end_line": 185,
+          "label": "deduped loader"
+        },
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 202,
+          "end_line": 274,
+          "label": "hook cache"
+        }
+      ]
+    },
+    {
+      "id": "wrapper",
+      "type": "frontend",
+      "label": "MapCanvas",
+      "sublabel": "client-only dynamic wrapper",
+      "pos": [
+        640,
+        280
+      ],
+      "size": [
+        220,
+        90
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas.tsx",
+          "line": 7,
+          "end_line": 13,
+          "label": "dynamic map"
+        }
+      ]
+    },
+    {
+      "id": "inner",
+      "type": "frontend",
+      "label": "MapCanvasInner",
+      "sublabel": "MapLibre lifecycle + clicks",
+      "pos": [
+        640,
+        440
+      ],
+      "size": [
+        220,
+        90
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/map-canvas-inner.tsx",
+          "line": 19,
+          "end_line": 30,
+          "label": "map hooks"
+        },
+        {
+          "path": "src/features/explore/map/map-canvas-inner/use-map-instance.ts",
+          "line": 1,
+          "end_line": 40,
+          "label": "map instance"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "database",
+      "label": "MapLibre sources",
+      "sublabel": "places \u00b7 selected \u00b7 lines \u00b7 route/stops",
+      "pos": [
+        900,
+        440
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/layers.ts",
+          "line": 120,
+          "end_line": 136,
+          "label": "toMapPlaces"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "type": "frontend",
+      "label": "Map layers",
+      "sublabel": "clusters \u00b7 markers \u00b7 labels \u00b7 routes",
+      "pos": [
+        900,
+        600
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/layers.ts",
+          "line": 150,
+          "end_line": 200,
+          "label": "addMapSourcesAndLayers"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Atlas shell (client)",
+      "wraps": [
+        "shell",
+        "header",
+        "placelist",
+        "placepanel",
+        "datasources"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Static /data export",
+      "wraps": [
+        "datasets"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "datasets-loader",
+      "from": "datasets",
+      "to": "loader",
+      "label": "manifest v9 paths",
+      "variant": "emphasis"
+    },
+    {
+      "id": "loader-shell",
+      "from": "loader",
+      "to": "shell",
+      "label": "localized data",
+      "variant": "emphasis"
+    },
+    {
+      "id": "shell-header",
+      "from": "shell",
+      "to": "header",
+      "label": "search + journeys"
+    },
+    {
+      "id": "shell-placelist",
+      "from": "shell",
+      "to": "placelist",
+      "label": "filtered places"
+    },
+    {
+      "id": "shell-placepanel",
+      "from": "shell",
+      "to": "placepanel",
+      "label": "selection + guide"
+    },
+    {
+      "id": "shell-datasources",
+      "from": "shell",
+      "to": "datasources",
+      "label": "attribution"
+    },
+    {
+      "id": "shell-wrapper",
+      "from": "shell",
+      "to": "wrapper",
+      "label": "filtered map data"
+    },
+    {
+      "id": "wrapper-inner",
+      "from": "wrapper",
+      "to": "inner",
+      "label": "client-only import",
+      "variant": "dashed"
+    },
+    {
+      "id": "inner-sources",
+      "from": "inner",
+      "to": "sources",
+      "label": "adds sources"
+    },
+    {
+      "id": "sources-layers",
+      "from": "sources",
+      "to": "layers",
+      "label": "layers per source"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Static datasets",
+      "items": [
+        "Manifest schema v9 maps locale paths for places, placeDetails, modernSites, pending, lines, books and journeys, plus shared references and facets.",
+        "places carries summaries only; placeDetails and references load when a panel opens.",
+        "facets is precomputed from references and books; books and journeys are editorial; lines currently holds zero features."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Selection and filters",
+      "items": [
+        "The URL query owns place, journey and filter state; changed params re-run dataset selection.",
+        "Search, a place-list row and a map click all resolve to the same place slug and update the panel.",
+        "Filters cover testament, book, confidence and category; list counts come from facets, not references."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Map composition",
+      "items": [
+        "places is clustered, so point and cluster layers read one source while selected-place stays unclustered.",
+        "Journey mode scopes places to its stops and hides the generic cluster and selection overlays; journey-route and journey-stops carry the route and numbered stops.",
+        "The data-sources sheet is attribution UI for OpenBible, OpenStreetMap and Elora content; it adds no map layer."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Source model for the Atlas",
+    "locale": "en",
+    "output": "source-model.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "9bcb40d4f8e8e10dbd041e32bd97facbf1ba681d"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 96,
+    "gapY": 44
+  },
+  "entities": [
+    {
+      "id": "place",
+      "label": "Place",
+      "tag": "Places & ground truth",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "slug",
+          "type": "TEXT \u00b7 lowercase id",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "LOCALIZED \u00b7 en required, vi optional"
+        },
+        {
+          "name": "alternativeNames",
+          "type": "TEXT[] \u00b7 optional"
+        },
+        {
+          "name": "category",
+          "type": "ENUM \u00b7 city | region | landmark | waterway"
+        },
+        {
+          "name": "tier",
+          "type": "INTEGER \u00b7 display priority 1\u20133"
+        },
+        {
+          "name": "geometry",
+          "type": "OBJECT \u00b7 optional LineString, [lon,lat][]"
+        },
+        {
+          "name": "identifications",
+          "type": "Identification[] \u00b7 embedded rows"
+        },
+        {
+          "name": "externalIds",
+          "type": "OBJECT \u00b7 openbible / wikidata / pleiades"
+        },
+        {
+          "name": "source",
+          "type": "PlaceSource \u00b7 dataset, license, url"
+        }
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 116,
+          "end_line": 138,
+          "label": "Place"
+        }
+      ],
+      "width": 400
+    },
+    {
+      "id": "identification",
+      "label": "Identification",
+      "tag": "Places & ground truth",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "TEXT \u00b7 identification id",
+          "key": "pk"
+        },
+        {
+          "name": "modernSiteId",
+          "type": "TEXT \u00b7 target site",
+          "key": "fk",
+          "references": "modern_site.id"
+        },
+        {
+          "name": "status",
+          "type": "ENUM \u00b7 identified | proposed | pending"
+        },
+        {
+          "name": "confidence",
+          "type": "ENUM \u00b7 high | medium | low | uncertain"
+        },
+        {
+          "name": "primary",
+          "type": "BOOLEAN \u00b7 optional; one per place"
+        },
+        {
+          "name": "score",
+          "type": "OBJECT \u00b7 time, vote and path scores, optional"
+        },
+        {
+          "name": "source",
+          "type": "PlaceSource \u00b7 optional"
+        }
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 87,
+          "end_line": 100,
+          "label": "Identification"
+        }
+      ],
+      "width": 380
+    },
+    {
+      "id": "modern_site",
+      "label": "ModernSite",
+      "tag": "Places & ground truth",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "TEXT \u00b7 modern site id",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "LOCALIZED \u00b7 en required, vi optional"
+        },
+        {
+          "name": "coordinates",
+          "type": "TUPLE \u00b7 [lon, lat]"
+        },
+        {
+          "name": "precisionMeters",
+          "type": "REAL \u00b7 optional radius"
+        },
+        {
+          "name": "coordSource",
+          "type": "ENUM \u00b7 manual | osm | wikidata | dataset, optional"
+        },
+        {
+          "name": "source",
+          "type": "PlaceSource \u00b7 optional"
+        }
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 75,
+          "end_line": 85,
+          "label": "ModernSite"
+        }
+      ],
+      "width": 460
+    },
+    {
+      "id": "book",
+      "label": "Book",
+      "tag": "Scripture",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "TEXT \u00b7 canon book id",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "LOCALIZED \u00b7 vi and en"
+        },
+        {
+          "name": "abbreviation",
+          "type": "LOCALIZED \u00b7 vi and en"
+        },
+        {
+          "name": "order",
+          "type": "INTEGER \u00b7 Catholic canon 1\u201373"
+        },
+        {
+          "name": "testament",
+          "type": "ENUM \u00b7 old | new"
+        },
+        {
+          "name": "deuterocanonical",
+          "type": "BOOLEAN \u00b7 canon flag"
+        }
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 139,
+          "end_line": 147,
+          "label": "Book"
+        }
+      ],
+      "width": 340
+    },
+    {
+      "id": "reference",
+      "label": "Reference",
+      "tag": "Scripture",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "TEXT \u00b7 reference id",
+          "key": "pk"
+        },
+        {
+          "name": "bookId",
+          "type": "TEXT \u00b7 canon book",
+          "key": "fk",
+          "references": "book.id"
+        },
+        {
+          "name": "chapter",
+          "type": "INTEGER \u00b7 display edition chapter"
+        },
+        {
+          "name": "verseStart",
+          "type": "INTEGER \u00b7 display edition start"
+        },
+        {
+          "name": "verseEnd",
+          "type": "INTEGER \u00b7 optional, \u2265 verseStart"
+        },
+        {
+          "name": "placeSlugs",
+          "type": "TEXT[] \u00b7 at least one place",
+          "key": "fk",
+          "references": "place.slug"
+        },
+        {
+          "name": "journeyIds",
+          "type": "TEXT[] \u00b7 optional",
+          "key": "fk",
+          "references": "journey.id"
+        },
+        {
+          "name": "sourceRef",
+          "type": "OBJECT \u00b7 OSIS book, chapter, verse, optional"
+        },
+        {
+          "name": "editionRefs",
+          "type": "RECORD \u00b7 per-edition numbering, optional"
+        },
+        {
+          "name": "source",
+          "type": "PlaceSource \u00b7 optional"
+        }
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 174,
+          "end_line": 194,
+          "label": "Reference"
+        }
+      ],
+      "width": 400
+    },
+    {
+      "id": "journey_era",
+      "label": "JourneyEra",
+      "tag": "Itineraries",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "TEXT \u00b7 era id",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "LOCALIZED \u00b7 vi and en"
+        },
+        {
+          "name": "order",
+          "type": "INTEGER \u00b7 narrative order"
+        }
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 196,
+          "end_line": 203,
+          "label": "JourneyEra"
+        }
+      ],
+      "width": 340
+    },
+    {
+      "id": "journey",
+      "label": "Journey",
+      "tag": "Itineraries",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "TEXT \u00b7 journey id",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "LOCALIZED \u00b7 vi and en"
+        },
+        {
+          "name": "description",
+          "type": "LOCALIZED \u00b7 vi and en, optional"
+        },
+        {
+          "name": "eraId",
+          "type": "TEXT \u00b7 grouping era",
+          "key": "fk",
+          "references": "journey_era.id"
+        },
+        {
+          "name": "order",
+          "type": "INTEGER \u00b7 order within era"
+        },
+        {
+          "name": "stopSlugs",
+          "type": "TEXT[] \u00b7 ordered, at least two",
+          "key": "fk",
+          "references": "place.slug"
+        },
+        {
+          "name": "referenceIds",
+          "type": "TEXT[] \u00b7 empty in the v8 seed",
+          "key": "fk",
+          "references": "reference.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 205,
+          "end_line": 216,
+          "label": "Journey"
+        }
+      ],
+      "width": 340
+    }
+  ],
+  "relationships": [
+    {
+      "id": "place_identifications",
+      "from": "place",
+      "to": "identification",
+      "label": "embeds identifications[]",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "identification_site",
+      "from": "modern_site",
+      "to": "identification",
+      "label": "modernSiteId",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "reference_book",
+      "from": "book",
+      "to": "reference",
+      "label": "bookId",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "reference_places",
+      "from": "reference",
+      "to": "place",
+      "label": "placeSlugs[]",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "journey_stops",
+      "from": "journey",
+      "to": "place",
+      "label": "stopSlugs[] \u00b7 ordered",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false,
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "journey_era",
+      "from": "journey_era",
+      "to": "journey",
+      "label": "eraId",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "reference_journeys",
+      "from": "reference",
+      "to": "journey",
+      "label": "journeyIds[] \u2194 referenceIds[]",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Logical source model, not SQL",
+      "items": [
+        "This is a logical ERD over the Zod/TypeScript records in packages/data/src/schema.ts, not a physical database.",
+        "Place.identifications, Reference.placeSlugs, Reference.journeyIds, Journey.stopSlugs and Journey.referenceIds are embedded arrays. No child or junction tables are implied, and the many-to-many edges are logical associations.",
+        "Book, Reference, JourneyEra and Journey are schema-validated records; manifest schema v9 publishes places, place-details, facets, modern sites, pending places, lines, books, journeys and references."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "How the map gets geometry",
+      "items": [
+        "A map point is emitted only for a Place with a primary Identification; that Identification's ModernSite supplies the coordinates.",
+        "Place.geometry is an independent LineString feature and does not need an Identification.",
+        "A Journey line follows stopSlugs order through each stop's primary Identification \u2192 ModernSite coordinates; an unmapped stop is rejected."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Schema v9, OpenBible-only",
+      "items": [
+        "Places and modern sites are adapted from the pinned OpenBible snapshot; coordinates remain approximate editorial/gazetteer positions, not a survey.",
+        "Books, eras and journeys are editorial seed data layered on the imported records; the seven deuterocanonical books are the only flagged ones.",
+        "Reference numbering keeps the dataset's OSIS identity in sourceRef alongside per-edition numbering in editionRefs; sourceRef is omitted from the client artifact."
+      ]
+    }
+  ]
+}

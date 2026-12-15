@@ -1,0 +1,341 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Build workflow: source to schema v9 artifacts",
+    "locale": "en",
+    "output": "build-workflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "9bcb40d4f8e8e10dbd041e32bd97facbf1ba681d"
+    },
+    "views": [
+      {
+        "id": "inputs",
+        "label": "Pinned inputs",
+        "focus": [
+          "snapshot",
+          "adapter",
+          "editorial"
+        ],
+        "note": "One pinned OpenBible snapshot plus editorial seed data."
+      },
+      {
+        "id": "build",
+        "label": "Build and gate",
+        "focus": [
+          "places",
+          "validate",
+          "generate"
+        ],
+        "note": "Adapter records and seed data pass one generation gate."
+      },
+      {
+        "id": "artifacts",
+        "label": "Artifacts and delivery",
+        "focus": [
+          "manifest",
+          "export"
+        ],
+        "note": "Schema v9 artifacts are written atomically into public/data."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "inputs",
+      "label": "Pinned inputs"
+    },
+    {
+      "id": "import",
+      "label": "Import + adapt"
+    },
+    {
+      "id": "editorial",
+      "label": "Editorial source"
+    },
+    {
+      "id": "gate",
+      "label": "Validation gate"
+    },
+    {
+      "id": "artifacts",
+      "label": "Artifacts"
+    },
+    {
+      "id": "delivery",
+      "label": "Static delivery"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ingest",
+      "label": "Ingest",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "compose",
+      "label": "Compose source",
+      "fromCol": 1,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "validate",
+      "label": "Validate",
+      "fromCol": 3,
+      "toCol": 3
+    },
+    {
+      "id": "emit",
+      "label": "Emit + deliver",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "snapshot",
+    "adapter",
+    "places",
+    "validate",
+    "generate",
+    "manifest",
+    "export"
+  ],
+  "nodes": [
+    {
+      "id": "snapshot",
+      "lane": "inputs",
+      "col": 0,
+      "type": "database",
+      "label": "OpenBible snapshot",
+      "sublabel": "ancient + modern + source",
+      "tag": "commit + SHA-256",
+      "sources": [
+        {
+          "path": "tools/data/openbible.lock.json",
+          "line": 1,
+          "end_line": 12,
+          "label": "pinned snapshot"
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "lane": "import",
+      "col": 1,
+      "type": "backend",
+      "label": "OpenBible adapter",
+      "sublabel": "Zod \u00b7 OSIS \u2192 NABRE/KPV",
+      "sources": [
+        {
+          "path": "tools/data/src/import/openbible/adapter.ts",
+          "line": 443,
+          "label": "openBibleToPlacesSource"
+        }
+      ]
+    },
+    {
+      "id": "editorial",
+      "lane": "editorial",
+      "col": 1,
+      "type": "database",
+      "label": "Editorial seed",
+      "sublabel": "books \u00b7 eras \u00b7 journeys",
+      "sources": [
+        {
+          "path": "tools/data/src/sources/books.ts",
+          "line": 16,
+          "label": "BOOKS"
+        },
+        {
+          "path": "tools/data/src/sources/eras.ts",
+          "line": 7,
+          "label": "JOURNEY_ERAS"
+        },
+        {
+          "path": "tools/data/src/sources/journeys.ts",
+          "line": 8,
+          "label": "JOURNEYS"
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "lane": "import",
+      "col": 2,
+      "type": "backend",
+      "label": "PlacesSource",
+      "sublabel": "adapter records + editorial seed",
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 218,
+          "end_line": 227,
+          "label": "placesSourceSchema"
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "lane": "gate",
+      "col": 3,
+      "type": "backend",
+      "label": "validateSource",
+      "sublabel": "Zod + cross-record gates",
+      "sources": [
+        {
+          "path": "tools/data/src/validate.ts",
+          "line": 31,
+          "label": "validateSource"
+        }
+      ]
+    },
+    {
+      "id": "generate",
+      "lane": "artifacts",
+      "col": 4,
+      "type": "backend",
+      "label": "generate.ts",
+      "sublabel": "schema v9 artifacts",
+      "tag": "deterministic version",
+      "sources": [
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 477,
+          "end_line": 491,
+          "label": "buildPlaceArtifacts"
+        },
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 597,
+          "end_line": 640,
+          "label": "atomic writes"
+        }
+      ]
+    },
+    {
+      "id": "manifest",
+      "lane": "artifacts",
+      "col": 5,
+      "type": "database",
+      "label": "public/data",
+      "sublabel": "places \u00b7 place-details \u00b7 facets",
+      "tag": "manifest v9",
+      "sources": [
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 506,
+          "end_line": 576,
+          "label": "manifest datasets"
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "lane": "delivery",
+      "col": 5,
+      "type": "backend",
+      "label": "Next static export",
+      "sublabel": "output: 'export'",
+      "sources": [
+        {
+          "path": "next.config.ts",
+          "line": 5,
+          "label": "static export"
+        },
+        {
+          "path": "package.json",
+          "line": 35,
+          "end_line": 38,
+          "label": "prebuild data"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "snapshot-adapter",
+      "from": "snapshot",
+      "to": "adapter",
+      "label": "pinned JSONL",
+      "variant": "emphasis"
+    },
+    {
+      "id": "editorial-places",
+      "from": "editorial",
+      "to": "places",
+      "label": "seed records",
+      "variant": "default"
+    },
+    {
+      "id": "adapter-places",
+      "from": "adapter",
+      "to": "places",
+      "label": "OpenBible records",
+      "variant": "emphasis"
+    },
+    {
+      "id": "places-validate",
+      "from": "places",
+      "to": "validate",
+      "label": "PlacesSource",
+      "variant": "default"
+    },
+    {
+      "id": "validate-generate",
+      "from": "validate",
+      "to": "generate",
+      "label": "validated source",
+      "variant": "emphasis"
+    },
+    {
+      "id": "generate-manifest",
+      "from": "generate",
+      "to": "manifest",
+      "label": "atomic writes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "manifest-export",
+      "from": "manifest",
+      "to": "export",
+      "label": "copied to /data",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Artifact contract",
+      "items": [
+        "Schema v9 writes places summaries, place-details keyed by slug, shared facets, slim references and the manifest.",
+        "places keeps only map/list/search fields; place-details holds identifications, counts, context and source ids.",
+        "facets carries book ids, testaments and reference counts so startup does not need references.json."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Determinism",
+      "items": [
+        "The version is a SHA-256 of the canonical source; the same source produces the same bytes and version.",
+        "Artifacts are written atomically after validation; a failed gate writes nothing.",
+        "Prebuild regenerates data before Next exports the static site."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Entry points",
+      "items": [
+        "bun run generate:data runs packages/data/src/generate.ts.",
+        "apps/atlas prebuild runs prepare:assets and check:style before next build.",
+        "scripts/verify runs the data and web checks from the repo root."
+      ]
+    }
+  ]
+}

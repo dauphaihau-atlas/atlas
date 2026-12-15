@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Atlas data pipeline",
+    "locale": "en",
+    "output": "atlas-data-pipeline.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "inputs",
+        "label": "Pinned inputs",
+        "focus": [
+          "snapshot",
+          "books",
+          "eras",
+          "journeys"
+        ],
+        "note": "One pinned OpenBible snapshot plus three editorial source modules."
+      },
+      {
+        "id": "build",
+        "label": "Build and validate",
+        "focus": [
+          "adapter",
+          "places",
+          "validate",
+          "generate"
+        ],
+        "note": "Adapter records and editorial seed data pass one generation gate."
+      },
+      {
+        "id": "runtime",
+        "label": "Static delivery",
+        "focus": [
+          "static-export",
+          "atlas"
+        ],
+        "note": "The manifest v9 points at startup summaries, facets, and lazy detail/reference files."
+      }
+    ],
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "9bcb40d4f8e8e10dbd041e32bd97facbf1ba681d"
+    }
+  },
+  "components": [
+    {
+      "id": "snapshot",
+      "type": "database",
+      "label": "OpenBible snapshot",
+      "sublabel": "ancient + modern + source",
+      "tag": "commit + SHA-256",
+      "pos": [
+        70,
+        100
+      ],
+      "size": [
+        200,
+        88
+      ],
+      "sources": [
+        {
+          "path": "tools/data/openbible.lock.json",
+          "line": 1,
+          "end_line": 12,
+          "label": "pinned commit"
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "type": "database",
+      "label": "books.ts",
+      "sublabel": "73-book Catholic canon",
+      "pos": [
+        300,
+        100
+      ],
+      "size": [
+        190,
+        88
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/sources/books.ts",
+          "line": 16,
+          "label": "BOOKS"
+        }
+      ]
+    },
+    {
+      "id": "eras",
+      "type": "database",
+      "label": "eras.ts",
+      "sublabel": "journey eras",
+      "pos": [
+        520,
+        100
+      ],
+      "size": [
+        190,
+        88
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/sources/eras.ts",
+          "line": 7,
+          "label": "JOURNEY_ERAS"
+        }
+      ]
+    },
+    {
+      "id": "journeys",
+      "type": "database",
+      "label": "journeys.ts",
+      "sublabel": "stops-only \u00b7 36 journeys",
+      "pos": [
+        740,
+        100
+      ],
+      "size": [
+        200,
+        88
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/sources/journeys.ts",
+          "line": 8,
+          "label": "JOURNEYS"
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "type": "backend",
+      "label": "OpenBible adapter",
+      "sublabel": "Zod \u00b7 OSIS \u2192 NABRE/KPV",
+      "tag": "places + modern sites + refs",
+      "pos": [
+        70,
+        260
+      ],
+      "size": [
+        200,
+        88
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/import/openbible/adapter.ts",
+          "line": 443,
+          "label": "openBibleToPlacesSource"
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "type": "backend",
+      "label": "PlacesSource",
+      "sublabel": "adapter records + editorial seed",
+      "pos": [
+        385,
+        450
+      ],
+      "size": [
+        240,
+        96
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/schema.ts",
+          "line": 249,
+          "end_line": 266,
+          "label": "artifact contracts"
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "type": "backend",
+      "label": "validateSource",
+      "sublabel": "Zod schema + cross-record gates",
+      "pos": [
+        395,
+        606
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/validate.ts",
+          "line": 31,
+          "label": "validateSource"
+        }
+      ]
+    },
+    {
+      "id": "generate",
+      "type": "backend",
+      "label": "generate.ts",
+      "sublabel": "schema v9: summaries + details + facets",
+      "tag": "deterministic version",
+      "pos": [
+        365,
+        744
+      ],
+      "size": [
+        280,
+        100
+      ],
+      "sources": [
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 477,
+          "end_line": 491,
+          "label": "artifact split"
+        },
+        {
+          "path": "tools/data/src/generate.ts",
+          "line": 285,
+          "end_line": 329,
+          "label": "facets builder"
+        }
+      ]
+    },
+    {
+      "id": "static-export",
+      "type": "backend",
+      "label": "Next static export",
+      "sublabel": "output: 'export' \u2192 /data",
+      "pos": [
+        395,
+        900
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "sources": [
+        {
+          "path": "next.config.ts",
+          "line": 5,
+          "label": "output export"
+        }
+      ]
+    },
+    {
+      "id": "atlas",
+      "type": "frontend",
+      "label": "Atlas app",
+      "sublabel": "MapLibre \u00b7 search \u00b7 filters \u00b7 place panel",
+      "tag": "eager summaries/facets \u00b7 lazy details/refs",
+      "pos": [
+        325,
+        1040
+      ],
+      "size": [
+        360,
+        110
+      ],
+      "sources": [
+        {
+          "path": "src/features/explore/shell/shell.tsx",
+          "line": 65,
+          "end_line": 103,
+          "label": "startup datasets"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 52,
+          "label": "lazy detail"
+        },
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 127,
+          "end_line": 185,
+          "label": "deduped loader"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Pinned inputs",
+      "wraps": [
+        "snapshot",
+        "books",
+        "eras",
+        "journeys"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "snapshot-to-adapter",
+      "from": "snapshot",
+      "to": "adapter",
+      "label": "pinned JSONL",
+      "labelAt": [
+        170,
+        240
+      ]
+    },
+    {
+      "id": "adapter-to-places",
+      "from": "adapter",
+      "to": "places",
+      "label": "OpenBible records",
+      "variant": "emphasis"
+    },
+    {
+      "id": "books-to-places",
+      "from": "books",
+      "to": "places"
+    },
+    {
+      "id": "eras-to-places",
+      "from": "eras",
+      "to": "places"
+    },
+    {
+      "id": "journeys-to-places",
+      "from": "journeys",
+      "to": "places"
+    },
+    {
+      "id": "places-to-validate",
+      "from": "places",
+      "to": "validate",
+      "label": "places source"
+    },
+    {
+      "id": "validate-to-generate",
+      "from": "validate",
+      "to": "generate",
+      "label": "validated source",
+      "variant": "emphasis"
+    },
+    {
+      "id": "generate-to-export",
+      "from": "generate",
+      "to": "static-export",
+      "label": "manifest v9 + split JSON",
+      "variant": "emphasis"
+    },
+    {
+      "id": "export-to-atlas",
+      "from": "static-export",
+      "to": "atlas",
+      "label": "fetches /data",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Artifact split",
+      "items": [
+        "places carries only startup fields: slug, name, aliases, category, tier, geometry and primary identification.",
+        "place-details is keyed by slug and holds identifications, counts, context, source ids and external ids.",
+        "facets is precomputed from references and books; references.json is slim and loaded on demand."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Contracts",
+      "items": [
+        "Manifest schema v9: malformed records, duplicate ids and broken cross-record references abort generation.",
+        "OpenBible-only provenance: pinned commit and per-file SHA-256; no traditions artifact.",
+        "OSIS source references display as NABRE (en) and KPV (vi); sourceRef stays out of the client artifact."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Runtime split",
+      "items": [
+        "Startup loads places, pending, journeys, lines, books and facets.",
+        "A place panel lazily loads place-details, references and modernSites.",
+        "In-flight dataset requests are deduped before the shared cache resolves."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+name: Diagrams
+
+# Renders every committed diagram candidate to a static site and publishes it to
+# GitHub Pages. The JSON candidates are the source of truth; the HTML is never
+# committed. Archify is fetched at the exact commit recorded in
+# `.archify-version`, so a renderer upgrade is a one-line, reviewable diff.
+#
+# The `--browser-check` gate runs on `production` pushes only: it is the check
+# that catches a diagram which validates but renders blank or overlapping, and
+# it needs a real Chrome. Manual dispatches skip it for faster recovery.
+
+on:
+  push:
+    branches:
+      - production
+    paths:
+      - "docs/**/diagrams/*.json"
+      - ".archify-version"
+      - "tools/docs/build-diagram-index.mjs"
+      - ".github/workflows/diagrams.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Cache Archify checkout
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/archify
+          key: archify-${{ runner.os }}-${{ hashFiles('.archify-version') }}
+
+      - name: Fetch pinned Archify
+        env:
+          ARCHIFY_REPOSITORY: https://github.com/tt-a1i/archify.git
+        run: |
+          set -euo pipefail
+
+          read -r SHA VERSION < .archify-version
+          if [ -z "${SHA:-}" ] || [ -z "${VERSION:-}" ]; then
+            echo "::error::.archify-version must hold '<commit-sha> <semver>'."
+            exit 1
+          fi
+
+          target="$RUNNER_TEMP/archify"
+          if [ ! -f "$target/.pinned-sha" ] || [ "$(cat "$target/.pinned-sha")" != "$SHA" ]; then
+            rm -rf "$target"
+            mkdir -p "$target"
+            git -C "$target" init -q
+            git -C "$target" remote add origin "$ARCHIFY_REPOSITORY"
+            git -C "$target" fetch -q --depth 1 origin "$SHA"
+            git -C "$target" checkout -q FETCH_HEAD
+            printf '%s\n' "$SHA" > "$target/.pinned-sha"
+          fi
+
+          test "$(git -C "$target" rev-parse HEAD)" = "$SHA"
+          actual="$(node -p "require('$target/archify/package.json').version")"
+          if [ "$actual" != "$VERSION" ]; then
+            echo "::error::Archify reports $actual but .archify-version pins $VERSION."
+            exit 1
+          fi
+          echo "Archify $actual at $SHA."
+
+      - name: Assert Chrome for the render gate
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          if [ -z "$chrome" ]; then
+            echo "::error::No Chrome or Chromium on PATH; the --browser-check gate cannot run."
+            exit 1
+          fi
+          echo "Using $chrome"
+
+      - name: Render diagrams
+        run: |
+          set -euo pipefail
+
+          ARCHIFY="$RUNNER_TEMP/archify/archify/bin/archify.mjs"
+          rm -rf _site
+          mkdir -p _site
+
+          shopt -s nullglob globstar
+          candidates=(docs/**/diagrams/*.json)
+          if [ "${#candidates[@]}" -eq 0 ]; then
+            echo "::error::No diagram candidates found."
+            exit 1
+          fi
+
+          for f in "${candidates[@]}"; do
+            case "$f" in
+              *.visual-check.json) continue ;;
+            esac
+            base="${f##*/}"
+            type="${base%.json}"
+            type="${type##*.}"
+            slug="${base%.$type.json}"
+            echo "::group::${slug} (${type})"
+            # Source evidence is verified against a repository revision. Pin the
+            # candidate to this checkout so a shallow clone can resolve it.
+            if jq -e '.meta.repository.revision' "$f" >/dev/null 2>&1; then
+              jq --arg sha "$GITHUB_SHA" '.meta.repository.revision = $sha' "$f" > "$f.tmp"
+              mv "$f.tmp" "$f"
+            fi
+            args=(finalize "$type" "$f" "_site/$slug.html" --quality showcase --json
+                  --no-update-notice --repo-root . --out-dir "$RUNNER_TEMP/archify-receipts/$slug")
+            if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+              args+=(--browser-check)
+            fi
+            node "$ARCHIFY" "${args[@]}"
+            echo "::endgroup::"
+          done
+
+          # Delivery receipts embed absolute runner paths; they are not part of the site.
+          find _site -maxdepth 1 -name '*.delivery.json' -delete
+
+          node tools/docs/build-diagram-index.mjs _site docs
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

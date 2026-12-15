@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Archify diagram workspace and verification receipts
 /.archify/
+
+# Rendered diagram HTML is published to GitHub Pages by .github/workflows/diagrams.yml
+docs/**/diagrams/*.html

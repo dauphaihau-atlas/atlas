@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Browser dataset load: startup summaries to lazy detail",
+    "locale": "en",
+    "output": "runtime-load.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "9bcb40d4f8e8e10dbd041e32bd97facbf1ba681d"
+    },
+    "views": [
+      {
+        "id": "startup",
+        "label": "Startup load",
+        "focus": [
+          "shell",
+          "loader",
+          "host"
+        ],
+        "note": "Manifest v9 then places summaries, facets and the small datasets."
+      },
+      {
+        "id": "render",
+        "label": "Select and render",
+        "focus": [
+          "selector",
+          "canvas",
+          "maplibre"
+        ],
+        "note": "Filtered summaries feed the map and place list."
+      },
+      {
+        "id": "detail",
+        "label": "Open a place",
+        "focus": [
+          "shell",
+          "loader",
+          "host"
+        ],
+        "note": "place-details and references load only when a panel opens."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "Atlas shell",
+      "sublabel": "ShellContent \u00b7 hooks",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/shell.tsx",
+          "line": 65,
+          "end_line": 103,
+          "label": "startup datasets"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Dataset loader",
+      "sublabel": "datasets.ts \u00b7 cache + fetch",
+      "sources": [
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 127,
+          "end_line": 185,
+          "label": "deduped loader"
+        },
+        {
+          "path": "src/domains/places/datasets.ts",
+          "line": 202,
+          "end_line": 274,
+          "label": "hook cache"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "type": "external",
+      "label": "Static host",
+      "sublabel": "/data + /styles",
+      "sources": [
+        {
+          "path": "public/_headers",
+          "line": 1,
+          "end_line": 16,
+          "label": "data caching"
+        }
+      ]
+    },
+    {
+      "id": "selector",
+      "type": "frontend",
+      "label": "Place selector",
+      "sublabel": "selectAtlasPlaces",
+      "sources": [
+        {
+          "path": "src/domains/places/filters/select-places.ts",
+          "line": 25,
+          "label": "selectAtlasPlaces"
+        }
+      ]
+    },
+    {
+      "id": "canvas",
+      "type": "frontend",
+      "label": "MapCanvasInner",
+      "sublabel": "dynamic \u00b7 ssr:false",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas.tsx",
+          "line": 7,
+          "end_line": 13,
+          "label": "dynamic map"
+        }
+      ]
+    },
+    {
+      "id": "maplibre",
+      "type": "external",
+      "label": "MapLibre GL",
+      "sublabel": "style + GeoJSON sources",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/layers.ts",
+          "line": 120,
+          "end_line": 136,
+          "label": "toMapPlaces"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "read-manifest",
+      "from": "shell",
+      "to": "loader",
+      "y": 160,
+      "label": "read manifest"
+    },
+    {
+      "id": "get-manifest",
+      "from": "loader",
+      "to": "host",
+      "y": 185,
+      "label": "GET /data/manifest.json"
+    },
+    {
+      "id": "manifest-reply",
+      "from": "host",
+      "to": "loader",
+      "y": 220,
+      "label": "schema v9 + version",
+      "variant": "return"
+    },
+    {
+      "id": "get-startup",
+      "from": "loader",
+      "to": "host",
+      "y": 250,
+      "label": "GET startup datasets",
+      "variant": "emphasis",
+      "note": "places \u00b7 pending \u00b7 journeys \u00b7 lines \u00b7 books \u00b7 facets"
+    },
+    {
+      "id": "startup-reply",
+      "from": "host",
+      "to": "loader",
+      "y": 320,
+      "label": "summaries + facets",
+      "variant": "return"
+    },
+    {
+      "id": "snapshots",
+      "from": "loader",
+      "to": "shell",
+      "y": 350,
+      "label": "cached snapshots",
+      "variant": "return"
+    },
+    {
+      "id": "select",
+      "from": "shell",
+      "to": "selector",
+      "y": 385,
+      "label": "selectAtlasPlaces",
+      "variant": "emphasis",
+      "note": "summaries + facets + URL filters"
+    },
+    {
+      "id": "filtered",
+      "from": "selector",
+      "to": "shell",
+      "y": 440,
+      "label": "filtered places",
+      "variant": "return"
+    },
+    {
+      "id": "render",
+      "from": "shell",
+      "to": "canvas",
+      "y": 475,
+      "label": "render map + list"
+    },
+    {
+      "id": "sources",
+      "from": "canvas",
+      "to": "maplibre",
+      "y": 510,
+      "label": "style + GeoJSON sources"
+    },
+    {
+      "id": "first-frame",
+      "from": "maplibre",
+      "to": "canvas",
+      "y": 540,
+      "label": "first frame",
+      "variant": "return"
+    },
+    {
+      "id": "open-place",
+      "from": "shell",
+      "to": "loader",
+      "y": 575,
+      "label": "open place",
+      "variant": "emphasis",
+      "note": "lazy detail + references"
+    },
+    {
+      "id": "get-detail",
+      "from": "loader",
+      "to": "host",
+      "y": 620,
+      "label": "GET place-details + references"
+    },
+    {
+      "id": "detail-reply",
+      "from": "host",
+      "to": "loader",
+      "y": 655,
+      "label": "detail + verse JSON",
+      "variant": "return"
+    },
+    {
+      "id": "panel-detail",
+      "from": "loader",
+      "to": "shell",
+      "y": 685,
+      "label": "panel detail",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "shell",
+      "from": 155,
+      "to": 690,
+      "type": "frontend"
+    },
+    {
+      "participant": "loader",
+      "from": 160,
+      "to": 355,
+      "type": "backend"
+    },
+    {
+      "participant": "loader",
+      "from": 570,
+      "to": 690,
+      "type": "backend"
+    },
+    {
+      "participant": "host",
+      "from": 185,
+      "to": 325,
+      "type": "external"
+    },
+    {
+      "participant": "host",
+      "from": 615,
+      "to": 660,
+      "type": "external"
+    },
+    {
+      "participant": "selector",
+      "from": 380,
+      "to": 425,
+      "type": "frontend"
+    },
+    {
+      "participant": "canvas",
+      "from": 470,
+      "to": 545,
+      "type": "frontend"
+    },
+    {
+      "participant": "maplibre",
+      "from": 505,
+      "to": 545,
+      "type": "external"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Startup set",
+      "items": [
+        "places carries summaries: slug, name, aliases, category, tier, geometry and primary identification.",
+        "pending, journeys, lines and books stay small; facets replaces eager references for filters and counts.",
+        "The manifest version is appended to every dataset URL for immutable caching."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Lazy set",
+      "items": [
+        "place-details is keyed by slug and loads on the first selected place.",
+        "references.json is slim and loads with the panel; modernSites loads with the overview/location tabs.",
+        "A locale switch refetches only the localized files."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Cache behavior",
+      "items": [
+        "Resolved datasets are cached per dataset and locale in module memory.",
+        "In-flight requests are deduped before the cache resolves, so Shell and PlaceList share one load.",
+        "The static host marks /data immutable; only manifest.json revalidates."
+      ]
+    }
+  ]
+}
