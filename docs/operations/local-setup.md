@@ -13,7 +13,7 @@ No database, cache, container runtime, or application server is needed.
 ## Clone
 
 ```bash
-git clone --branch production https://github.com/dauphaihau-atlas/web.git
+git clone --branch production https://github.com/dauphaihau-atlas/atlas.git
 cd web
 ```
 

@@ -8,7 +8,7 @@
     "output": "selection-url.html",
     "quality_profile": "showcase",
     "repository": {
-      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "url": "https://github.com/dauphaihau-atlas/atlas.git",
       "provider": "github",
       "link_mode": "local-only",
       "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"

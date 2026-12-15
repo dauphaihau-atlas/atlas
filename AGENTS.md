@@ -36,7 +36,7 @@ all  data  web  app  e2e  generate  export
 
 ### Issue tracker
 
-Issues and specs are tracked in GitHub Issues for `dauphaihau-atlas/web`. See `docs/agents/issue-tracker.md`.
+Issues and specs are tracked in GitHub Issues for `dauphaihau-atlas/atlas`. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 

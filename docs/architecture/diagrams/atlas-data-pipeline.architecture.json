@@ -40,7 +40,7 @@
       }
     ],
     "repository": {
-      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "url": "https://github.com/dauphaihau-atlas/atlas.git",
       "provider": "github",
       "link_mode": "local-only",
       "revision": "9bcb40d4f8e8e10dbd041e32bd97facbf1ba681d"
