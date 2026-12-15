@@ -42,7 +42,7 @@ bun run build   # static export in out/
 - [Architecture decisions](./docs/adr/) — all ADRs
 - [Application structure](./docs/architecture/application-structure.md) — app, domain, and shared ownership
 - [Design system](./docs/architecture/design-system/design-system.md) — tokens and primitives
-- [Architecture diagrams](./docs/architecture/diagrams/README.md) — interactive pipeline and map diagrams
+- [Architecture diagrams](https://dauphaihau-atlas.github.io/atlas/) — rendered pipeline and map diagrams (sources in `docs/architecture/diagrams/`)
 - [Agent guide](./AGENTS.md) — repository routing and web rules
 - [Verification and evidence](./docs/agents/evidence.md) — checks and change-class evidence
 
