@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Filters serialize to URL params and re-select places",
+    "subtitle": "testament \u00b7 book \u00b7 confidence \u00b7 type round-trip through parseFilters and selectAtlasPlaces",
+    "locale": "en",
+    "output": "filter-url.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "apply",
+        "label": "Apply draft filters",
+        "focus": [
+          "filter-panel",
+          "explorer",
+          "filter-domain",
+          "url"
+        ],
+        "note": "Draft filters are serialized, written to the URL and parsed back on the params change."
+      },
+      {
+        "id": "consume",
+        "label": "Filtered output",
+        "focus": [
+          "explorer",
+          "filter-domain",
+          "consumers"
+        ],
+        "note": "selectAtlasPlaces applies facets and journey stops; the collection feeds the map and panel."
+      },
+      {
+        "id": "reset",
+        "label": "Reset and chips",
+        "focus": [
+          "filter-panel",
+          "explorer",
+          "url",
+          "consumers"
+        ],
+        "note": "Chips call applyFilters directly; the panel reset only clears its local draft."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "browser"
+    },
+    {
+      "id": "filter-panel",
+      "type": "frontend",
+      "label": "FilterPanel + chips",
+      "sublabel": "draft \u00b7 counts \u00b7 apply",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/filters/filter-panel.tsx",
+          "line": 117,
+          "end_line": 152,
+          "label": "draft + countFilterOptions"
+        },
+        {
+          "path": "src/features/explore/shell/filters/filter-panel.tsx",
+          "line": 275,
+          "end_line": 278,
+          "label": "resetDraft"
+        },
+        {
+          "path": "src/features/explore/shell/filters/filter-panel.tsx",
+          "line": 462,
+          "end_line": 479,
+          "label": "reset + apply buttons"
+        }
+      ]
+    },
+    {
+      "id": "explorer",
+      "type": "frontend",
+      "label": "useAtlasExplorer",
+      "sublabel": "applyFilters \u00b7 resetFilters",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 69,
+          "end_line": 83,
+          "label": "parse filters + select places"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 119,
+          "end_line": 170,
+          "label": "updateParams + applyFilters + resetFilters"
+        }
+      ]
+    },
+    {
+      "id": "filter-domain",
+      "type": "frontend",
+      "label": "Filter domain",
+      "sublabel": "parse \u00b7 serialize \u00b7 select",
+      "sources": [
+        {
+          "path": "src/domains/places/filters/filter-url.ts",
+          "line": 9,
+          "end_line": 9,
+          "label": "FILTER_PARAM_KEYS"
+        },
+        {
+          "path": "src/domains/places/filters/filter-url.ts",
+          "line": 33,
+          "end_line": 85,
+          "label": "parseFilters + serializeFilters"
+        },
+        {
+          "path": "src/domains/places/filters/select-places.ts",
+          "line": 24,
+          "end_line": 91,
+          "label": "selectAtlasPlaces"
+        }
+      ]
+    },
+    {
+      "id": "url",
+      "type": "external",
+      "label": "URL query",
+      "sublabel": "4 filter params",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 119,
+          "end_line": 137,
+          "label": "router.replace"
+        }
+      ]
+    },
+    {
+      "id": "consumers",
+      "type": "frontend",
+      "label": "Map + panel",
+      "sublabel": "map + place list",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/map-overlay.tsx",
+          "line": 65,
+          "end_line": 71,
+          "label": "ActiveFilterChips props"
+        },
+        {
+          "path": "src/features/explore/shell/shell.tsx",
+          "line": 118,
+          "end_line": 174,
+          "label": "map and selection props"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "edit-draft",
+      "from": "user",
+      "to": "filter-panel",
+      "y": 160,
+      "label": "open drawer, edit draft filters",
+      "note": "testament \u00b7 book \u00b7 confidence \u00b7 type"
+    },
+    {
+      "id": "count-options",
+      "from": "filter-panel",
+      "to": "filter-domain",
+      "y": 218,
+      "label": "countFilterOptions(places, draft, { facets, journeySlugs })",
+      "note": "counts from draft + facets"
+    },
+    {
+      "id": "option-counts",
+      "from": "filter-domain",
+      "to": "filter-panel",
+      "y": 276,
+      "label": "type \u00b7 confidence \u00b7 testament \u00b7 book counts",
+      "variant": "return"
+    },
+    {
+      "id": "press-apply",
+      "from": "user",
+      "to": "filter-panel",
+      "y": 334,
+      "label": "press Show places",
+      "note": "applies the draft, not per click"
+    },
+    {
+      "id": "call-apply",
+      "from": "filter-panel",
+      "to": "explorer",
+      "y": 392,
+      "label": "onApply(draft) \u2192 applyFilters(next)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "serialize",
+      "from": "explorer",
+      "to": "filter-domain",
+      "y": 450,
+      "label": "serializeFilters(next)"
+    },
+    {
+      "id": "filter-params",
+      "from": "filter-domain",
+      "to": "explorer",
+      "y": 508,
+      "label": "testament, book, confidence, type params",
+      "variant": "return"
+    },
+    {
+      "id": "check-selection",
+      "from": "explorer",
+      "to": "filter-domain",
+      "y": 566,
+      "label": "selectAtlasPlaces(features, next, { facets, journeySlugs })",
+      "note": "does selected place survive?"
+    },
+    {
+      "id": "check-result",
+      "from": "filter-domain",
+      "to": "explorer",
+      "y": 624,
+      "label": "filtered features",
+      "variant": "return"
+    },
+    {
+      "id": "replace-url",
+      "from": "explorer",
+      "to": "url",
+      "y": 682,
+      "label": "updateParams \u2192 router.replace(..., { scroll: false })",
+      "variant": "emphasis",
+      "note": "delete keys \u00b7 drop place \u00b7 close drawer"
+    },
+    {
+      "id": "params-change",
+      "from": "url",
+      "to": "explorer",
+      "y": 740,
+      "label": "paramsString changes",
+      "variant": "return"
+    },
+    {
+      "id": "parse",
+      "from": "explorer",
+      "to": "filter-domain",
+      "y": 798,
+      "label": "parseFilters(new URLSearchParams(paramsString))"
+    },
+    {
+      "id": "parsed-filters",
+      "from": "filter-domain",
+      "to": "explorer",
+      "y": 856,
+      "label": "AtlasFilters (types canonicalized)",
+      "variant": "return"
+    },
+    {
+      "id": "select-places",
+      "from": "explorer",
+      "to": "filter-domain",
+      "y": 914,
+      "label": "selectAtlasPlaces(features, filters, { facets, journeySlugs })",
+      "variant": "emphasis",
+      "note": "types \u00b7 confidence \u00b7 facets \u00b7 journey"
+    },
+    {
+      "id": "filtered-places",
+      "from": "filter-domain",
+      "to": "explorer",
+      "y": 972,
+      "label": "filteredPlaces",
+      "variant": "return"
+    },
+    {
+      "id": "to-consumers",
+      "from": "explorer",
+      "to": "consumers",
+      "y": 1030,
+      "label": "filteredCollection \u2192 map; filteredPlaces \u2192 place list",
+      "note": "filtered collection to map + list"
+    },
+    {
+      "id": "chip-action",
+      "from": "user",
+      "to": "consumers",
+      "y": 1088,
+      "label": "remove chip or press Reset on map overlay",
+      "note": "removes one filter or resets all"
+    },
+    {
+      "id": "direct-apply",
+      "from": "consumers",
+      "to": "explorer",
+      "y": 1146,
+      "label": "onChange(next) or onReset() \u2192 resetFilters()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "reset-empty",
+      "from": "explorer",
+      "to": "filter-domain",
+      "y": 1204,
+      "label": "applyFilters(EMPTY_FILTERS)",
+      "note": "serialize yields no filter keys"
+    },
+    {
+      "id": "url-cleared",
+      "from": "explorer",
+      "to": "url",
+      "y": 1262,
+      "label": "router.replace(path without filter keys)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "unfiltered",
+      "from": "url",
+      "to": "explorer",
+      "y": 1320,
+      "label": "paramsString re-parses to empty filters",
+      "variant": "return",
+      "note": "params re-parse to empty filters"
+    },
+    {
+      "id": "full-collection",
+      "from": "explorer",
+      "to": "consumers",
+      "y": 1378,
+      "label": "unfiltered collection to map and list"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "user",
+      "from": 148,
+      "to": 1100,
+      "type": "external"
+    },
+    {
+      "participant": "filter-panel",
+      "from": 148,
+      "to": 404,
+      "type": "frontend"
+    },
+    {
+      "participant": "explorer",
+      "from": 380,
+      "to": 1390,
+      "type": "frontend"
+    },
+    {
+      "participant": "filter-domain",
+      "from": 206,
+      "to": 1216,
+      "type": "frontend"
+    },
+    {
+      "participant": "url",
+      "from": 670,
+      "to": 1332,
+      "type": "external"
+    },
+    {
+      "participant": "consumers",
+      "from": 1018,
+      "to": 1390,
+      "type": "frontend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Draft vs applied",
+      "items": [
+        "FilterPanel keeps a local draft seeded from appliedFilters when the drawer opens; option counts compute from the draft.",
+        "The drawer Reset button only clears the draft and type query; the draft is written by Show places through onApply(draft).",
+        "ActiveFilterChips on the map overlay call onChange or onReset directly, which reaches applyFilters without the drawer."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "URL param contract",
+      "items": [
+        "FILTER_PARAM_KEYS are testament, book, confidence and type; serializeFilters canonicalizes types by trimmed, unique, sorted values.",
+        "applyFilters deletes old filter keys before setting new ones and only deletes place when the selected slug is outside the newly selected set.",
+        "parseFilters ignores unknown testament/confidence values and rejects malformed types by filtering empty tokens."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Selection semantics",
+      "items": [
+        "selectAtlasPlaces requires facets when testament or book is set; missing facets yield an empty list.",
+        "Journey mode passes journeySlugs, so filters and journey stops intersect before reaching the map and list.",
+        "applyFilters clears samePointSlugs, closes the filter drawer and reruns selection on every paramsString change."
+      ]
+    }
+  ]
+}

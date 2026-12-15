@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Explore shell composition and state ownership",
+    "subtitle": "useAtlasExplorer owns filters, selection, same-point groups and panel flags",
+    "locale": "en",
+    "output": "explore-state.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "shell",
+        "label": "Shell composition",
+        "focus": [
+          "app-route",
+          "shell",
+          "header",
+          "map-canvas",
+          "map-overlay",
+          "selection-panel",
+          "filter-panel"
+        ],
+        "note": "ShellContent wires the header, map, overlay, side panel and filter drawer."
+      },
+      {
+        "id": "state",
+        "label": "State and URL",
+        "focus": [
+          "explorer-state",
+          "url-params",
+          "filter-domain",
+          "data-hooks"
+        ],
+        "note": "useAtlasExplorer reads URL params, filters the dataset and writes changes back with router.replace."
+      },
+      {
+        "id": "panels",
+        "label": "Panel dispatch",
+        "focus": [
+          "selection-panel",
+          "place-panel",
+          "place-list",
+          "same-point-panel"
+        ],
+        "note": "SelectionPanel chooses place details, place list or same-point chooser."
+      }
+    ],
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    }
+  },
+  "components": [
+    {
+      "id": "app-route",
+      "type": "frontend",
+      "label": "Home route",
+      "sublabel": "(en)/page.tsx",
+      "sources": [
+        {
+          "path": "src/app/(en)/page.tsx",
+          "line": 12,
+          "end_line": 20,
+          "label": "HomePage renders Shell"
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "ShellContent",
+      "sublabel": "layout + props wiring",
+      "tag": "shell.tsx",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/shell.tsx",
+          "line": 30,
+          "end_line": 225,
+          "label": "ShellContent layout"
+        }
+      ]
+    },
+    {
+      "id": "explorer-state",
+      "type": "frontend",
+      "label": "useAtlasExplorer",
+      "sublabel": "single state owner",
+      "tag": "filters \u00b7 selection \u00b7 panel flags",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 36,
+          "end_line": 117,
+          "label": "derived state"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 119,
+          "end_line": 237,
+          "label": "actions"
+        }
+      ]
+    },
+    {
+      "id": "url-params",
+      "type": "external",
+      "label": "URL query",
+      "sublabel": "place \u00b7 journey \u00b7 filters",
+      "tag": "router.replace \u00b7 useSearchParams",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 50,
+          "end_line": 72,
+          "label": "params + updateParams"
+        }
+      ]
+    },
+    {
+      "id": "filter-domain",
+      "type": "frontend",
+      "label": "Filter domain",
+      "sublabel": "parse \u00b7 select \u00b7 serialize",
+      "tag": "filters/*",
+      "sources": [
+        {
+          "path": "src/domains/places/filters/filter-url.ts",
+          "line": 33,
+          "end_line": 85,
+          "label": "parse + serialize filters"
+        }
+      ]
+    },
+    {
+      "id": "header",
+      "type": "frontend",
+      "label": "Header",
+      "sublabel": "journeys menu \u00b7 search trigger",
+      "tag": "Header + CommandPalette",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/header.tsx",
+          "line": 34,
+          "end_line": 80,
+          "label": "Header"
+        }
+      ]
+    },
+    {
+      "id": "map-canvas",
+      "type": "frontend",
+      "label": "MapCanvas",
+      "sublabel": "dynamic \u00b7 ssr:false",
+      "tag": "MapCanvasInner",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas.tsx",
+          "line": 9,
+          "end_line": 16,
+          "label": "dynamic wrapper"
+        },
+        {
+          "path": "src/features/explore/map/map-canvas-inner/map-canvas-inner.tsx",
+          "line": 21,
+          "end_line": 108,
+          "label": "map hooks"
+        }
+      ]
+    },
+    {
+      "id": "maplibre",
+      "type": "external",
+      "label": "MapLibre GL",
+      "sublabel": "sources \u00b7 layers \u00b7 pointer events",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/layers.ts",
+          "line": 120,
+          "end_line": 160,
+          "label": "places source"
+        }
+      ]
+    },
+    {
+      "id": "selection-panel",
+      "type": "frontend",
+      "label": "SelectionPanel",
+      "sublabel": "panel dispatcher",
+      "tag": "desktop aside + mobile sheet",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/selection-panel.tsx",
+          "line": 57,
+          "end_line": 110,
+          "label": "panel branching"
+        }
+      ]
+    },
+    {
+      "id": "place-panel",
+      "type": "frontend",
+      "label": "PlacePanel",
+      "sublabel": "overview \u00b7 references \u00b7 location",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 116,
+          "end_line": 284,
+          "label": "tabs or PlaceList"
+        }
+      ]
+    },
+    {
+      "id": "place-list",
+      "type": "frontend",
+      "label": "PlaceList",
+      "sublabel": "filtered places \u00b7 sort",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/place-list.tsx",
+          "line": 180,
+          "end_line": 224,
+          "label": "rows call onSelect"
+        }
+      ]
+    },
+    {
+      "id": "same-point-panel",
+      "type": "frontend",
+      "label": "SamePointPanel",
+      "sublabel": "reference-count order",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/place-panel/same-point-panel.tsx",
+          "line": 33,
+          "end_line": 140,
+          "label": "sort + rows"
+        }
+      ]
+    },
+    {
+      "id": "filter-panel",
+      "type": "frontend",
+      "label": "FilterPanel",
+      "sublabel": "draft filters \u00b7 counts",
+      "tag": "Filter drawer",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/filters/filter-panel.tsx",
+          "line": 117,
+          "end_line": 152,
+          "label": "draft + counts"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Explore shell (client)",
+      "wraps": [
+        "shell",
+        "explorer-state",
+        "header",
+        "map-canvas",
+        "selection-panel",
+        "place-panel",
+        "place-list",
+        "same-point-panel",
+        "filter-panel"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "URL and place domain",
+      "wraps": [
+        "url-params",
+        "filter-domain"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "route-shell",
+      "from": "app-route",
+      "to": "shell",
+      "label": "renders <Shell/>"
+    },
+    {
+      "id": "shell-state",
+      "from": "shell",
+      "to": "explorer-state",
+      "label": "calls hook; receives state + callbacks",
+      "variant": "emphasis"
+    },
+    {
+      "id": "state-url",
+      "from": "explorer-state",
+      "to": "url-params",
+      "label": "reads params \u00b7 router.replace",
+      "variant": "dashed"
+    },
+    {
+      "id": "state-filters",
+      "from": "explorer-state",
+      "to": "filter-domain",
+      "label": "parseFilters \u00b7 selectAtlasPlaces",
+      "variant": "emphasis"
+    },
+    {
+      "id": "shell-header",
+      "from": "shell",
+      "to": "header",
+      "label": "journeys \u00b7 search"
+    },
+    {
+      "id": "shell-map",
+      "from": "shell",
+      "to": "map-canvas",
+      "label": "filteredCollection \u00b7 selectedSlug \u00b7 activePointSlugs"
+    },
+    {
+      "id": "shell-selection",
+      "from": "shell",
+      "to": "selection-panel",
+      "label": "selectedPlace \u00b7 samePointPlaces \u00b7 callbacks"
+    },
+    {
+      "id": "shell-filter-panel",
+      "from": "shell",
+      "to": "filter-panel",
+      "label": "draft \u00b7 books \u00b7 facets"
+    },
+    {
+      "id": "filter-apply",
+      "from": "filter-panel",
+      "to": "explorer-state",
+      "label": "onApply \u2192 applyFilters",
+      "variant": "dashed"
+    },
+    {
+      "id": "selection-place",
+      "from": "selection-panel",
+      "to": "place-panel",
+      "label": "selected place or list"
+    },
+    {
+      "id": "selection-same-point",
+      "from": "selection-panel",
+      "to": "same-point-panel",
+      "label": "samePointPlaces.length > 1"
+    },
+    {
+      "id": "place-list",
+      "from": "place-panel",
+      "to": "place-list",
+      "label": "no selected place"
+    },
+    {
+      "id": "map-maplibre",
+      "from": "map-canvas",
+      "to": "maplibre",
+      "label": "GeoJSON sources \u00b7 layers \u00b7 clicks"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One state owner",
+      "items": [
+        "useAtlasExplorer keeps all panel flags (filtersOpen, searchOpen, mobileListOpen, focusListToken) and samePointSlugs in React state alongside URL-derived selection.",
+        "Derived values stay memoized: parsed filters, journey stop slugs, filteredPlaces, samePointPlaces, selectedPlace and selectedJourneyGuide.",
+        "ShellContent only wires props from the hook to Header, MapCanvas, MapOverlay, SelectionPanel and FilterPanel."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "URL as source of truth",
+      "items": [
+        "place and journey live in the query string; selectedSlug and selectedJourneyId are read from useSearchParams.",
+        "updateParams copies current params, sets or deletes changed keys and calls router.replace(..., { scroll: false }).",
+        "filters are parsed from the same query on every paramsString change; applyFilters writes them and may drop place when it falls outside the result."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Panel dispatch",
+      "items": [
+        "SelectionPanel picks SamePointPanel when samePointPlaces has more than one entry, otherwise PlacePanel.",
+        "When the selected place belongs to the same-point group, PlacePanel gets a back label and returns to the chooser via backToSamePoint.",
+        "PlacePanel renders tabs for a selected place or PlaceList when place is undefined; the mobile sheet is mounted below the desktop breakpoint when selection or list is open."
+      ]
+    }
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

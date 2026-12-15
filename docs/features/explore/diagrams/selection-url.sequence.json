@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Place selection round-trips through the URL query",
+    "subtitle": "Marker, list row, search result and same-point pick all call updateParams({ place })",
+    "locale": "en",
+    "output": "selection-url.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "load",
+        "label": "Deep link load",
+        "focus": [
+          "user",
+          "state",
+          "url",
+          "panel",
+          "map"
+        ],
+        "note": "?place=<slug> is read directly from useSearchParams and resolved with findSelectedPlace."
+      },
+      {
+        "id": "select",
+        "label": "Select a place",
+        "focus": [
+          "user",
+          "ui",
+          "state",
+          "url",
+          "panel",
+          "map"
+        ],
+        "note": "Every trigger resolves to a slug and writes it through updateParams \u2192 router.replace."
+      },
+      {
+        "id": "clear",
+        "label": "Clear selection",
+        "focus": [
+          "user",
+          "ui",
+          "state",
+          "url",
+          "panel",
+          "map"
+        ],
+        "note": "Deleting place returns the panel to the filtered PlaceList and empties the selected source."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "browser"
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Selection sources",
+      "sublabel": "marker \u00b7 list \u00b7 search \u00b7 group",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/map-interactions.ts",
+          "line": 33,
+          "end_line": 52,
+          "label": "marker/group click"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/place-list.tsx",
+          "line": 189,
+          "end_line": 196,
+          "label": "row onSelect(slug)"
+        },
+        {
+          "path": "src/features/explore/shell/header/command-palette.tsx",
+          "line": 220,
+          "end_line": 224,
+          "label": "choosePlace(result)"
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "type": "frontend",
+      "label": "useAtlasExplorer",
+      "sublabel": "selectPlace \u00b7 updateParams",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 62,
+          "end_line": 72,
+          "label": "read selectedSlug + filters"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 119,
+          "end_line": 137,
+          "label": "updateParams"
+        },
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 173,
+          "end_line": 194,
+          "label": "selectPlace/selectSearchResult/clearSelection"
+        }
+      ]
+    },
+    {
+      "id": "url",
+      "type": "external",
+      "label": "URL query",
+      "sublabel": "replace \u00b7 searchParams",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/use-atlas-explorer.ts",
+          "line": 50,
+          "end_line": 52,
+          "label": "useSearchParams"
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "type": "frontend",
+      "label": "SelectionPanel",
+      "sublabel": "PlacePanel or PlaceList",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/explorer/selection-panel.tsx",
+          "line": 57,
+          "end_line": 110,
+          "label": "panel branching"
+        },
+        {
+          "path": "src/features/explore/shell/place-panel/place-panel.tsx",
+          "line": 37,
+          "end_line": 61,
+          "label": "PlacePanel or PlaceList"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "type": "frontend",
+      "label": "MapCanvas",
+      "sublabel": "selected source \u00b7 flyTo",
+      "sources": [
+        {
+          "path": "src/features/explore/map/map-canvas-inner/use-selected-place.ts",
+          "line": 31,
+          "end_line": 84,
+          "label": "selected marker sync"
+        },
+        {
+          "path": "src/features/explore/map/map-canvas-inner/map-canvas-inner.tsx",
+          "line": 21,
+          "end_line": 50,
+          "label": "MapCanvasInner props"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "deep-link",
+      "from": "user",
+      "to": "url",
+      "y": 160,
+      "label": "open /?place=<slug>"
+    },
+    {
+      "id": "read-place",
+      "from": "url",
+      "to": "state",
+      "y": 218,
+      "label": "useSearchParams().get('place')",
+      "variant": "return"
+    },
+    {
+      "id": "resolve-place",
+      "from": "state",
+      "to": "panel",
+      "y": 276,
+      "label": "selectedPlace = findSelectedPlace(slug)",
+      "note": "mapped first, then pending place"
+    },
+    {
+      "id": "map-selection",
+      "from": "state",
+      "to": "map",
+      "y": 334,
+      "label": "selectedSlug prop",
+      "note": "selected marker + flyTo (no journey)"
+    },
+    {
+      "id": "trigger",
+      "from": "user",
+      "to": "ui",
+      "y": 392,
+      "label": "click marker / list row / search result"
+    },
+    {
+      "id": "dispatch-select",
+      "from": "ui",
+      "to": "state",
+      "y": 450,
+      "label": "selectPlace(slug) or selectSearchResult(result)",
+      "variant": "emphasis",
+      "note": "clears group, closes mobile list"
+    },
+    {
+      "id": "write-url",
+      "from": "state",
+      "to": "url",
+      "y": 508,
+      "label": "updateParams({ place: slug }) \u2192 router.replace(..., { scroll: false })",
+      "variant": "emphasis",
+      "note": "copies params, sets or deletes place"
+    },
+    {
+      "id": "params-change",
+      "from": "url",
+      "to": "state",
+      "y": 566,
+      "label": "paramsString updates \u2192 useSearchParams re-renders",
+      "variant": "return"
+    },
+    {
+      "id": "same-point-pick",
+      "from": "state",
+      "to": "url",
+      "y": 624,
+      "label": "selectPlaceFromSamePoint(slug): updateParams({ place: slug })",
+      "variant": "dashed",
+      "note": "keeps group; place shows back label"
+    },
+    {
+      "id": "panel-selected",
+      "from": "state",
+      "to": "panel",
+      "y": 682,
+      "label": "selectedPlace \u2192 PlacePanel",
+      "note": "PlacePanel tabs + details"
+    },
+    {
+      "id": "map-selected",
+      "from": "state",
+      "to": "map",
+      "y": 740,
+      "label": "selectedSlug \u2192 selected source + flyTo"
+    },
+    {
+      "id": "clear-trigger",
+      "from": "user",
+      "to": "ui",
+      "y": 798,
+      "label": "close panel / clear selection"
+    },
+    {
+      "id": "dispatch-clear",
+      "from": "ui",
+      "to": "state",
+      "y": 856,
+      "label": "clearSelection()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "delete-url",
+      "from": "state",
+      "to": "url",
+      "y": 914,
+      "label": "updateParams({ place: null })",
+      "variant": "emphasis"
+    },
+    {
+      "id": "place-removed",
+      "from": "url",
+      "to": "state",
+      "y": 972,
+      "label": "place removed from query",
+      "variant": "return"
+    },
+    {
+      "id": "panel-list",
+      "from": "state",
+      "to": "panel",
+      "y": 1030,
+      "label": "selectedPlace undefined \u2192 PlaceList"
+    },
+    {
+      "id": "map-cleared",
+      "from": "state",
+      "to": "map",
+      "y": 1088,
+      "label": "selectedSlug null \u2192 selected source empty"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "user",
+      "from": 148,
+      "to": 810,
+      "type": "external"
+    },
+    {
+      "participant": "ui",
+      "from": 380,
+      "to": 868,
+      "type": "frontend"
+    },
+    {
+      "participant": "state",
+      "from": 206,
+      "to": 1100,
+      "type": "frontend"
+    },
+    {
+      "participant": "url",
+      "from": 148,
+      "to": 984,
+      "type": "external"
+    },
+    {
+      "participant": "panel",
+      "from": 264,
+      "to": 1042,
+      "type": "frontend"
+    },
+    {
+      "participant": "map",
+      "from": 322,
+      "to": 1100,
+      "type": "frontend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Four triggers, one write",
+      "items": [
+        "Map marker click calls onSelectPlace(slug); a co-located group calls onSelectPointGroup(slugs) instead.",
+        "PlaceList rows call onSelect(slug), the search palette calls onSelectPlace(result) \u2192 selectSearchResult.",
+        "SamePointPanel rows call onSelectSamePointPlace(slug) \u2192 selectPlaceFromSamePoint, which updates place but keeps samePointSlugs."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "URL owns selection",
+      "items": [
+        "selectPlace, selectPlaceFromSamePoint and selectSearchResult all call updateParams({ place }) and close the mobile list.",
+        "updateParams copies the current query, sets or deletes keys and calls router.replace with scroll disabled.",
+        "On a deep link useSearchParams supplies place; findSelectedPlace resolves mapped summaries or pending places without extra state."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Downstream render",
+      "items": [
+        "SelectionPanel renders PlacePanel when selectedPlace exists and PlaceList when it is undefined.",
+        "useSelectedPlace sets the unclustered selected source and flies to the place unless a journey owns the viewport.",
+        "Clearing selection deletes place and resets samePointSlugs, so the panel falls back to the filtered list."
+      ]
+    }
+  ]
+}

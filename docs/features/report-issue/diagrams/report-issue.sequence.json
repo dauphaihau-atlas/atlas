@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Report issue: form input, draft provenance and mailto or copy fallback",
+    "locale": "en",
+    "output": "report-issue.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dauphaihau-atlas/web.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "b1b1a0d42fab0ab22d99da781e839ec674274c0b"
+    },
+    "views": [
+      {
+        "id": "setup",
+        "label": "Open and configure",
+        "focus": [
+          "header",
+          "dialog",
+          "env"
+        ],
+        "note": "The dialog receives the selected place and reads optional report email configuration."
+      },
+      {
+        "id": "copy",
+        "label": "Copy report",
+        "focus": [
+          "dialog",
+          "payload",
+          "browser"
+        ],
+        "note": "buildReportText composes subject and body for the clipboard."
+      },
+      {
+        "id": "mailto",
+        "label": "Open email",
+        "focus": [
+          "dialog",
+          "payload",
+          "browser"
+        ],
+        "note": "When the address is set, the submit path encodes a mailto URL."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User"
+    },
+    {
+      "id": "header",
+      "type": "frontend",
+      "label": "Explore header",
+      "sublabel": "selected place → ReportPlace",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/header.tsx",
+          "line": 45,
+          "end_line": 52,
+          "label": "reportPlace mapping"
+        },
+        {
+          "path": "src/features/explore/shell/header/header.tsx",
+          "line": 111,
+          "label": "ReportIssueDialog place prop"
+        }
+      ]
+    },
+    {
+      "id": "dialog",
+      "type": "frontend",
+      "label": "ReportIssueDialog",
+      "sublabel": "form · buildDraft",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue-dialog.tsx",
+          "line": 69,
+          "end_line": 99,
+          "label": "state and buildDraft"
+        },
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue-dialog.tsx",
+          "line": 101,
+          "end_line": 121,
+          "label": "copy and submit handlers"
+        },
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue-fields.tsx",
+          "line": 63,
+          "end_line": 103,
+          "label": "IncludedDetails provenance"
+        }
+      ]
+    },
+    {
+      "id": "payload",
+      "type": "backend",
+      "label": "report-issue.ts",
+      "sublabel": "subject · body · text · mailto",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue.ts",
+          "line": 1,
+          "end_line": 8,
+          "label": "REPORT_CATEGORIES"
+        },
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue.ts",
+          "line": 34,
+          "end_line": 62,
+          "label": "buildReportSubject + buildReportBody"
+        },
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue.ts",
+          "line": 64,
+          "end_line": 76,
+          "label": "buildReportText + buildReportMailto"
+        }
+      ]
+    },
+    {
+      "id": "env",
+      "type": "external",
+      "label": "Report email env",
+      "sublabel": "config gate",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue.ts",
+          "line": 78,
+          "end_line": 82,
+          "label": "readReportEmail"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "clipboard · mailto navigation",
+      "sources": [
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue-dialog.tsx",
+          "line": 101,
+          "end_line": 112,
+          "label": "clipboard write + copy state"
+        },
+        {
+          "path": "src/features/explore/shell/header/report-issue-dialog/report-issue-dialog.tsx",
+          "line": 114,
+          "end_line": 120,
+          "label": "window.location mailto"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "place-prop",
+      "from": "header",
+      "to": "dialog",
+      "y": 165,
+      "label": "ReportPlace | undefined",
+      "note": "selected mapped or pending place"
+    },
+    {
+      "id": "read-email",
+      "from": "dialog",
+      "to": "env",
+      "y": 215,
+      "label": "readReportEmail()"
+    },
+    {
+      "id": "email-result",
+      "from": "env",
+      "to": "dialog",
+      "y": 245,
+      "label": "trimmed address with @ or null",
+      "variant": "return"
+    },
+    {
+      "id": "fill-form",
+      "from": "user",
+      "to": "dialog",
+      "y": 285,
+      "label": "category · message · reply-to",
+      "note": "defaults: data-error (place) / other (app)"
+    },
+    {
+      "id": "copy-click",
+      "from": "user",
+      "to": "dialog",
+      "y": 340,
+      "label": "Copy report",
+      "variant": "emphasis",
+      "note": "needs non-empty message"
+    },
+    {
+      "id": "build-text",
+      "from": "dialog",
+      "to": "payload",
+      "y": 380,
+      "label": "buildReportText(buildDraft())",
+      "note": "draft: locale, URL, datasetVersion, place"
+    },
+    {
+      "id": "text-result",
+      "from": "payload",
+      "to": "dialog",
+      "y": 435,
+      "label": "Subject: … + body",
+      "variant": "return"
+    },
+    {
+      "id": "clipboard",
+      "from": "dialog",
+      "to": "browser",
+      "y": 475,
+      "label": "navigator.clipboard.writeText(text)"
+    },
+    {
+      "id": "clipboard-result",
+      "from": "browser",
+      "to": "dialog",
+      "y": 505,
+      "label": "copied or failed",
+      "variant": "return"
+    },
+    {
+      "id": "email-click",
+      "from": "user",
+      "to": "dialog",
+      "y": 550,
+      "label": "Open email",
+      "variant": "emphasis",
+      "note": "email set + replyTo filled"
+    },
+    {
+      "id": "build-mailto",
+      "from": "dialog",
+      "to": "payload",
+      "y": 590,
+      "label": "buildReportMailto(draft + email)"
+    },
+    {
+      "id": "mailto-result",
+      "from": "payload",
+      "to": "dialog",
+      "y": 635,
+      "label": "mailto:…?subject&body (encoded)",
+      "variant": "return"
+    },
+    {
+      "id": "open-mailto",
+      "from": "dialog",
+      "to": "browser",
+      "y": 675,
+      "label": "window.location.href = mailto"
+    },
+    {
+      "id": "compose",
+      "from": "browser",
+      "to": "user",
+      "y": 710,
+      "label": "mail client compose",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "dialog",
+      "from": 160,
+      "to": 700,
+      "type": "frontend"
+    },
+    {
+      "participant": "header",
+      "from": 160,
+      "to": 185,
+      "type": "frontend"
+    },
+    {
+      "participant": "env",
+      "from": 210,
+      "to": 250,
+      "type": "external"
+    },
+    {
+      "participant": "payload",
+      "from": 375,
+      "to": 420,
+      "type": "backend"
+    },
+    {
+      "participant": "browser",
+      "from": 470,
+      "to": 510,
+      "type": "external"
+    },
+    {
+      "participant": "payload",
+      "from": 585,
+      "to": 640,
+      "type": "backend"
+    },
+    {
+      "participant": "browser",
+      "from": 670,
+      "to": 715,
+      "type": "external"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Draft provenance",
+      "items": [
+        "buildDraft shares category, trimmed message and reply-to, current locale, window.location.href and datasetVersion.",
+        "Scope defaults to place when a place is selected; app scope omits the place from the draft.",
+        "IncludedDetails previews the active place slug+name, dataset version and locale before sending."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Payload builders",
+      "items": [
+        "buildReportSubject renders [Atlas] <Category> — <name> (<slug>) or App.",
+        "buildReportBody lists category, optional place, dataset, locale, URL, optional Reply to and the message under What's wrong:.",
+        "buildReportText prefixes the subject line; buildReportMailto URI-encodes subject and body into mailto:<email>?subject=…&body=…."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Delivery modes",
+      "items": [
+        "readReportEmail accepts NEXT_PUBLIC_REPORT_EMAIL only when trimmed and containing @.",
+        "Copy report is always available for a non-empty message and falls back cleanly when clipboard write rejects.",
+        "Open email appears only when an address exists and both message and reply-to are non-empty; otherwise reporting stays copy-only."
+      ]
+    }
+  ]
+}
