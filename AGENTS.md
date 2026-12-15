@@ -1,4 +1,61 @@
-# Web Agent Notes
+# Atlas Agent Index
+
+Start here, then open the nearest guide for the area you are changing.
+
+This repository is the single Atlas repository: the Next.js web app, the
+build-time data generator, shared domain documentation, and agent harness live
+here together.
+
+## Navigation
+
+- `AGENTS.md` - repository routing and web app guidance (this file)
+- `agent-skills/` - focused agent guidance for the web app
+- `tools/data/` - deterministic build-time data generator
+- `docs/` - implementation, architecture, operations, ADRs, and agent workflow docs
+
+For known domain areas, prefer `./tools/agent/repo-map <topic>` before broad
+repository search. Topics cover the app surfaces: `map`, `place`, `places`,
+`journey`, `bible-reference`, `provenance`, and `search`.
+
+Use `./scripts/verify` from the repository root for the default verification
+path, or pass a focused target:
+
+```text
+all  data  web  app  e2e  generate  export
+```
+
+## Domain docs
+
+- `CONTEXT-MAP.md` - domain contexts and their directional relationships
+- `docs/domain/<context>/CONTEXT.md` - glossary, scope, and relationships per context
+- `docs/adr/` - architectural decisions
+- `docs/architecture/harness-engineering.md` - how this repository guides agents
+- `docs/operations/local-setup.md` - running the web app locally
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked in GitHub Issues for `dauphaihau-atlas/web`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+This repo uses a multi-context domain-doc layout: root `CONTEXT-MAP.md`,
+context-specific `CONTEXT.md` files under `docs/domain/`, and root
+`docs/adr/`. See `docs/agents/domain.md`.
+
+### Evidence
+
+After a change verifies, capture the proof its change class requires and
+publish it to the pull request comment. See `docs/agents/evidence.md`.
+
+### Pull requests
+
+PR bodies follow `.github/pull_request_template.md`: Summary, Evidence, Merge
+Danger. The `pr` skill owns that shape; `docs/agents/evidence.md` owns what
+counts as evidence.
+
+## Web Agent Notes
 
 Follow the focused rules in [`agent-skills/`](./agent-skills/).
 
@@ -56,9 +113,10 @@ Editorial data is versioned source code; generated artifacts are not committed.
 
 ## Verification and evidence
 
-From the repository root, `bun run check` runs typecheck, lint, and unit tests;
-`bun run test:data` runs generator tests. Focused scripts include `typecheck`,
-`test`, `test:e2e`, `generate:data`, and `build`.
+From the repository root, `./scripts/verify` runs the workspace checks;
+`bun run check` runs typecheck, lint, and unit tests; `bun run test:data` runs
+generator tests. Focused scripts include `typecheck`, `test`, `test:e2e`,
+`generate:data`, and `build`.
 
 After a change verifies, capture the evidence its class requires: a screenshot
 pair for UI, generator summary and version for `tools/data`, none for docs.

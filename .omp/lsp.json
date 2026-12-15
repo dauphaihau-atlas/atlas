@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "typescript-language-server": {
+      "rootMarkers": [
+        "tsconfig.json"
+      ],
+      "args": ["--stdio"]
+    }
+  }
+}

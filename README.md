@@ -5,8 +5,10 @@ Bun + Next.js static export for the Atlas web client. The app is exported with
 repository.
 
 - [Local setup](./docs/operations/local-setup.md)
-- [Web ADRs](./docs/adr/)
+- [Domain model](./CONTEXT-MAP.md)
+- [ADRs](./docs/adr/)
 - [Agent notes](./AGENTS.md)
+- [Verification and evidence](./docs/agents/evidence.md)
 
 ## Layout
 

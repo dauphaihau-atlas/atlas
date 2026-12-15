@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: ./tools/agent/repo-map <topic>
+
+Prints the docs, web surfaces, focused guidance, and verification commands for
+a stable atlas domain topic.
+
+Topics:
+  map
+  place
+  places
+  journey
+  bible-reference
+  provenance
+  search
+
+Plural aliases are accepted for journey and bible-reference. Use this before
+broad repository search when starting work on a known domain area.
+`./tools/agent/repo-map --help` prints this list.
+USAGE
+}
+
+common_web_guidance() {
+  cat <<'EOF'
+Web guidance:
+  AGENTS.md
+  agent-skills/src-structure.md
+  agent-skills/co-located-files.md
+  agent-skills/clean-react-component.md
+EOF
+}
+
+print_topic() {
+  local title="$1"
+  local docs="$2"
+  local web="$3"
+  local verify="$4"
+
+  printf '%s\n\n' "$title"
+
+  if [[ -n "$docs" ]]; then
+    printf 'Docs:\n%s\n\n' "$docs"
+  fi
+
+  if [[ -n "$web" ]]; then
+    printf 'Web surfaces:\n%s\n\n' "$web"
+    common_web_guidance
+    printf '\n'
+  fi
+
+  printf 'Verification:\n%s\n' "$verify"
+}
+
+topic="${1:-}"
+
+case "$topic" in
+  map)
+    print_topic \
+      "Map" \
+      "  CONTEXT-MAP.md
+  docs/domain/places/CONTEXT.md
+  docs/architecture/harness-engineering.md" \
+      "  src/features/explore
+  src/domains/places
+  tools/data/src/generate.ts" \
+      "  ./scripts/verify data
+  ./scripts/verify web"
+    ;;
+  place|places)
+    print_topic \
+      "Places" \
+      "  docs/domain/places/CONTEXT.md" \
+      "  src/domains/places
+  tools/data/src/import/openbible" \
+      "  ./scripts/verify data
+  ./scripts/verify web"
+    ;;
+  journey|journeys)
+    print_topic \
+      "Journeys" \
+      "  docs/domain/journeys/CONTEXT.md
+  docs/domain/places/CONTEXT.md" \
+      "  src/domains/places/journeys
+  src/features/explore/map
+  tools/data/src/sources/journeys.ts" \
+      "  ./scripts/verify data
+  ./scripts/verify web"
+    ;;
+  bible-reference|bible-references)
+    print_topic \
+      "Bible References" \
+      "  docs/domain/bible-references/CONTEXT.md
+  docs/domain/places/CONTEXT.md" \
+      "  src/domains/places/references
+  src/domains/places/books
+  src/features/explore/shell/place-panel
+  tools/data/src/import/openbible" \
+      "  ./scripts/verify data
+  ./scripts/verify web"
+    ;;
+  provenance)
+    print_topic \
+      "Provenance" \
+      "  docs/domain/provenance/CONTEXT.md
+  docs/domain/places/CONTEXT.md" \
+      "  src/domains/places/datasets.ts
+  src/features/explore/shell/header/about-sheet.tsx
+  tools/data/src/import/openbible
+  tools/data/src/generate.ts" \
+      "  ./scripts/verify data
+  ./scripts/verify web"
+    ;;
+  search)
+    print_topic \
+      "Search" \
+      "  docs/domain/search/CONTEXT.md
+  docs/domain/places/CONTEXT.md" \
+      "  src/domains/places/search
+  src/domains/places/filters
+  src/features/explore/shell/header" \
+      "  ./scripts/verify web"
+    ;;
+  -h|--help|help|"")
+    usage
+    ;;
+  *)
+    echo "Unknown repo-map topic: $topic" >&2
+    echo >&2
+    usage >&2
+    exit 2
+    ;;
+esac
